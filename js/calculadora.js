@@ -1,6 +1,7 @@
 (() => {
   "use strict";
 
+  const { promediar, clasificar, elegirImpacto } = riesgoOWASP;
   const formulario = document.getElementById("formulario-riesgo");
   const resultado = document.getElementById("severidad");
   const matriz = document.getElementById("matriz-severidad");
@@ -14,31 +15,12 @@
     maximumFractionDigits: 3,
   });
 
-  function promediar(factores) {
-    let suma = 0;
-
-    for (const factor of factores) {
+  function leerPromedio(factores) {
+    const puntuaciones = Array.from(factores, (factor) => {
       const puntuacion = factor.selectedOptions[0]?.dataset.puntuacion?.trim();
-      const valor = Number(puntuacion);
-
-      if (!puntuacion || !Number.isInteger(valor) || valor < 0 || valor > 9) {
-        return null;
-      }
-
-      suma += valor;
-    }
-
-    return suma / factores.length;
-  }
-
-  function clasificar(promedio) {
-    if (promedio < 3) {
-      return "bajo";
-    }
-    if (promedio < 6) {
-      return "medio";
-    }
-    return "alto";
+      return puntuacion ? Number(puntuacion) : null;
+    });
+    return promediar(puntuaciones);
   }
 
   function obtenerCelda(probabilidad, impacto) {
@@ -96,10 +78,10 @@
   formulario.addEventListener("submit", (evento) => {
     evento.preventDefault();
 
-    const probabilidad = promediar(factoresProbabilidad);
-    const impactoTecnico = promediar(factoresTecnicos);
-    const impactoNegocio = promediar(factoresNegocio);
-    const impacto = impactoNegocio ?? impactoTecnico;
+    const probabilidad = leerPromedio(factoresProbabilidad);
+    const impactoTecnico = leerPromedio(factoresTecnicos);
+    const impactoNegocio = leerPromedio(factoresNegocio);
+    const impacto = elegirImpacto(impactoTecnico, impactoNegocio);
     let celda = null;
     let mensaje;
 
@@ -108,10 +90,9 @@
     } else if (impacto === null) {
       mensaje = "Completa los cuatro factores de al menos un bloque de impacto.";
     } else {
-      celda = obtenerCelda(probabilidad, impacto);
+      celda = obtenerCelda(probabilidad, impacto.promedio);
       const severidad = celda.textContent.trim();
-      const tipoImpacto = impactoNegocio === null ? "técnico" : "de negocio";
-      mensaje = `Severidad: ${severidad}. Impacto utilizado: ${tipoImpacto}.`;
+      mensaje = `Severidad: ${severidad}. Impacto utilizado: ${impacto.tipo}.`;
     }
 
     mostrarResultado(mensaje, probabilidad, impactoTecnico, impactoNegocio);

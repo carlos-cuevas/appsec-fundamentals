@@ -18,10 +18,27 @@ Para calcular una severidad, completa los ocho factores de probabilidad y los cu
 |---|---|
 | [index.html](index.html) | Contenido, navegación, formulario y matriz de severidad. |
 | [css/estilos.css](css/estilos.css) | Presentación, distribución adaptable y resaltado de la matriz. |
+| [js/riesgo.js](js/riesgo.js) | Promedios, niveles y elección del impacto que se aplica. |
 | [js/calculadora.js](js/calculadora.js) | Validación de selecciones, cálculo y actualización del resultado. |
 | [.github/workflows/seguridad.yml](.github/workflows/seguridad.yml) | Revisión de seguridad en GitHub Actions. |
 | [.github/security/evaluar.sh](.github/security/evaluar.sh) | Ejecución de los mismos analizadores en local y en GitHub. |
 | [.github/security/validar-semgrep.py](.github/security/validar-semgrep.py) | Lectura del informe de Semgrep y bloqueo según la severidad. |
+
+## Ejecutar las pruebas de la calculadora
+
+Para comprobar los promedios, los umbrales y la elección del impacto, ejecuta las pruebas unitarias desde la raíz con Node.js.
+
+```bash
+node --test pruebas/calculadora.unitarias.test.js
+```
+
+Para la prueba de integración, inicia un servidor estático local desde la raíz.
+
+```bash
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+Abre `http://127.0.0.1:8000/pruebas/calculadora.integracion.html`. La página carga la calculadora real, ejecuta los casos y muestra el resultado de cada uno.
 
 ## Revisar los cambios antes de subirlos
 
