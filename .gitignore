@@ -1,0 +1,20 @@
+# Configuración y credenciales del entorno local
+/.agents/
+/.aws/
+/.codex/
+.env
+.env.*
+!.env.example
+
+# Copia local de este mismo repositorio
+/appsec-fundamentals/
+
+# Archivos generados durante las verificaciones
+__pycache__/
+/gitleaks.json
+/semgrep.json
+*.log
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
