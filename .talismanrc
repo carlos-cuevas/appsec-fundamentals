@@ -1,0 +1,6 @@
+fileignoreconfig:
+- filename: .github/security/validar-semgrep.py
+  checksum: dfcd93468fd20c71e8e780c8c79e92a871ac5dd972777a2ae7f97d8d21488e63
+- filename: .github/workflows/seguridad.yml
+  checksum: cc52f87e0345dd5fed28f641a10c50625cdb2348d9613b828d74b3f3de28bc97
+version: "1.0"
