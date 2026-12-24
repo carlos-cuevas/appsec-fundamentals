@@ -8,6 +8,8 @@
 
 Con PostgreSQL en ejecución, `pnpm test:api` utiliza esquemas temporales aislados. Comprueba la importación completa, la conservación de cambios editoriales al repetirla, los pilotos, la validación, el alta y la edición, el conflicto de versiones y la reversión ante un fallo durante la escritura de referencias. No requiere iniciar el servidor HTTP.
 
+`pnpm test` también comprueba sin base de datos el rechazo de equipos y orígenes ajenos, las cabeceras de seguridad y las longitudes máximas. `pnpm test:api` comprueba además que un corte de conexión con PostgreSQL no detenga el proceso.
+
 Las seis pruebas unitarias de la calculadora cubren los promedios, los límites y la elección de impacto. Playwright ejecuta los cuatro casos de integración en Chromium con tamaños de escritorio y móvil sobre `dist/`. También comprueba las nueve combinaciones de la matriz, el menú móvil con teclado, las 40 anclas de categorías, la navegación desde el disco y las redirecciones. Las pruebas del validador de Semgrep incluyen un informe que omite un archivo TypeScript.
 
 Para la primera ejecución instala Chromium con `pnpm exec playwright install --only-shell chromium`. Playwright inicia un servidor temporal con Python 3 en `127.0.0.1:4173` que solo publica `dist/`.

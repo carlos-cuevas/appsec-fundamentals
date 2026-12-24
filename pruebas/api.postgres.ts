@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { after, before, test } from "node:test";
+import { setTimeout } from "node:timers/promises";
 import { crearAplicacion } from "../api/aplicacion.ts";
 import { abrirBase } from "../api/base.ts";
 import { prepararCatalogo } from "../api/categorias.ts";
@@ -160,4 +161,20 @@ test("dos altas equivalentes en categorías distintas y una edición duplicada d
     method: "PUT", url, payload: { ...datos, nombre: ficha.nombre, version: ficha.version },
   });
   assert.equal(propia.statusCode, 200);
+});
+
+test("un corte de conexión no detiene el proceso, con la conexión libre u ocupada", async () => {
+  async function cortar(pid: number) {
+    await administrador.query("SELECT pg_terminate_backend($1)", [pid]);
+    await setTimeout(200);
+  }
+  const consultaPid = "SELECT pg_backend_pid() AS pid";
+
+  await cortar((await base.query<{ pid: number }>(consultaPid)).rows[0].pid);
+
+  const ocupada = await base.connect();
+  await cortar((await ocupada.query<{ pid: number }>(consultaPid)).rows[0].pid);
+  ocupada.release();
+
+  assert.equal((await api.inject("/api/categorias")).statusCode, 200);
 });

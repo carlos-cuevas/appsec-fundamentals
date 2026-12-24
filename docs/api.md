@@ -21,4 +21,8 @@ Cada ficha pertenece a una categoría. El nombre, la descripción, el impacto t�
 
 El objeto `ejemplos` exige las claves `Java`, `C#`, `PHP` y `TypeScript`. Cada ejemplo tiene `tipo` (`codigo` o `pseudocodigo`), `contenido`, `contexto` opcional y sus propias `referencias`. Las referencias generales van en la raíz. Cada lista de referencias debe contener al menos una URL HTTP o HTTPS en texto plano, sin formato Markdown.
 
+El nombre admite 200 caracteres. La descripción, el impacto técnico, el contexto y cada recomendación admiten 5000. El código de cada ejemplo admite 20 000 y cada URL 2048. Cada lista admite 50 elementos.
+
+La API solo responde a solicitudes dirigidas a `127.0.0.1` o `localhost`. Las escrituras que declaren una cabecera `Origin` distinta de la propia dirección reciben 403. Los comandos de terminal, que no envían `Origin`, siguen funcionando.
+
 La validación devuelve 400 para campos incorrectos, 422 para una categoría inexistente y 404 para un hallazgo inexistente. Una versión desactualizada devuelve 409 y requiere consultar la ficha actual. Un nombre duplicado devuelve 409 con `campos: ["nombre"]`. La comparación es global e ignora mayúsculas, acentos en vocales, diéresis de la u y espacios repetidos. Conserva la ñ y la puntuación. El formulario mantiene el borrador y marca el nombre en conflicto. La ficha, los ejemplos y las referencias se guardan en una única transacción.

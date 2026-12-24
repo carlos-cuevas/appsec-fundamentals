@@ -8,6 +8,8 @@ La aplicación está pensada para uso local. La API permite consultar y editar e
 
 El instalador genera la contraseña de PostgreSQL en un archivo `.env` privado. Conserva el archivo con el volumen y los respaldos fuera del control de versiones. Quien administra Docker puede inspeccionar las variables de los contenedores. Consulta la [configuración de credenciales](operacion.md#configuración) si necesitas usar un archivo montado para los servicios Node.
 
+Aunque el uso sea local, el navegador también visita otros sitios. Por eso la aplicación rechaza nombres de equipo ajenos y escrituras de otro origen, y envía cabeceras CSP, `nosniff` y de referencia. Las [reglas están en un solo módulo](../api/proteccion.ts). No sustituyen a la autenticación.
+
 ## Revisar los cambios antes de subirlos
 
 Después de crear el commit, ejecuta la revisión local antes de subir los cambios.
@@ -36,6 +38,6 @@ trivy image --image-src docker --scanners vuln --pkg-types os,library --severity
 trivy image --image-src docker --scanners vuln --pkg-types os,library --severity HIGH,CRITICAL --exit-code 1 seguridad-aplicaciones-inicializar:local
 ```
 
-El [flujo de GitHub Actions](../.github/workflows/seguridad.yml) comprueba las dos etapas del Dockerfile por separado con Trivy 0.77.0, fijado por digest. Cada ejecución construye la imagen del cambio propuesto y entrega a Trivy un archivo de solo lectura sin acceso al socket de Docker. El informe de cada etapa aparece en su registro. Los resultados se limitan a las imágenes propias del proyecto. La imagen externa de PostgreSQL queda fuera de esta comprobación.
+El [flujo de GitHub Actions](../.github/workflows/seguridad.yml) comprueba las dos etapas del Dockerfile por separado con Trivy 0.77.0, fijado por digest. Cada ejecución construye la imagen del cambio propuesto y entrega a Trivy un archivo de solo lectura sin acceso al socket de Docker. El informe de cada etapa aparece en su registro. Los resultados se limitan a las imágenes propias del proyecto. La imagen externa de PostgreSQL, fijada por digest en Compose, se analiza en un trabajo aparte que informa sin bloquear. Dependabot propone actualizaciones cada semana desde que su configuración está en la rama principal.
 
 Para renovar Trivy, comprueba el digest de la versión elegida con `docker buildx imagetools inspect ghcr.io/aquasecurity/trivy:0.77.0`, ajustando la etiqueta. Actualiza juntos la versión y el digest del flujo y prueba ambas etapas. Si Trivy avisa que desconoce la fecha de fin de soporte de una versión de Alpine, consulta el [calendario oficial de Alpine](https://alpinelinux.org/releases/). La ausencia de vulnerabilidades altas o críticas no confirma la vigencia del soporte.

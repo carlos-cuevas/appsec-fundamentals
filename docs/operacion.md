@@ -50,6 +50,8 @@ El inicializador agrega los hallazgos nuevos y conserva las fichas existentes. E
 
 Conserva el archivo `.env` junto con su volumen. Quien tenga acceso al motor Docker puede inspeccionar las variables de los contenedores. Los servicios Node admiten `PGPASSWORD_FILE` si montas el archivo del secreto en modo de solo lectura y adaptas [Compose](../compose.yaml). El servicio de PostgreSQL tiene su propia configuración de contraseña.
 
+Compose limita la memoria y los procesos de cada servicio, y reinicia la aplicación si termina con un error. PostgreSQL cancela las consultas que superan 10 segundos.
+
 ## Operación habitual
 
 | Tarea | Comando |

@@ -1,7 +1,7 @@
 # Excepciones por contenido para referencias públicas, ejemplos y variables de entorno revisados.
 fileignoreconfig:
 - filename: .github/workflows/seguridad.yml
-  checksum: ed0eb1ea7f9381cf394df67dac04dd76ffe78d17aa260d2823253aeeb6c862d8
+  checksum: 38bc1aff2a057b944397b181955ca428bfb637e25e90a6b6771dc2836935db7c
 - filename: Dockerfile
   checksum: 99a289a622066a4f135f1fbf5f9f2bdc5115d3e1cd338e8f741ce54fe2295dab
 - filename: README.md
@@ -11,7 +11,7 @@ fileignoreconfig:
 - filename: api/esquema.sql
   checksum: 5265f46b2534c0b258d933f4f4aae78c0f02189586917e08d7770bd5b0751079
 - filename: compose.yaml
-  checksum: d8beb95724951abc74abefc3c56d1191f64e0dbf1b85183b1277763cbeafe1e4
+  checksum: 3583aaf1a174451725616b0cbc765015b326d244ebe042017cb31d1872992acd
 - filename: investigacion/propuestas-fase-9.json
   checksum: 26682bc1f70c81945da42ee5762162dc4a06f0b07bdc9d9839d791b6995b97fb
 - filename: investigacion/revision-owasp.json

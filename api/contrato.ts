@@ -1,35 +1,60 @@
 import { z } from "zod";
 
-const texto = z.string().trim().min(1).refine(valor => !valor.includes("\0"));
+// Zod intenta generar código en tiempo de ejecución para validar más rápido. La
+// política de seguridad del sitio lo bloquea, así que se desactiva ese modo.
+z.config({ jitless: true });
+
+// Los máximos dejan margen amplio y evitan fichas que la pantalla no puede manejar.
+export const limites = {
+  nombre: 200,
+  texto: 5_000,
+  codigo: 20_000,
+  url: 2_048,
+  elementosPorLista: 50,
+};
+
+const excedeTexto = (maximo: number) => `Usa como máximo ${maximo} caracteres.`;
+const excedeLista = `Usa como máximo ${limites.elementosPorLista} líneas.`;
+
+function textoLimitado(maximo: number) {
+  return z.string().trim().max(maximo, excedeTexto(maximo)).refine(valor => !valor.includes("\0"));
+}
+
+function textoObligatorio(maximo: number) {
+  return textoLimitado(maximo).pipe(z.string().min(1));
+}
+
 const identificador = z.int32().positive();
 const parametroId = z.string().regex(/^[1-9]\d*$/).transform(Number).pipe(identificador);
 
-const url = texto.refine(valor => {
+const url = textoObligatorio(limites.url).refine(valor => {
   if (!/^https?:\/\//i.test(valor) || /[\s\\]/.test(valor)) return false;
   if (!URL.canParse(valor)) return false;
   const direccion = new URL(valor);
   return !direccion.username && !direccion.password;
 }, "Se espera una URL HTTP o HTTPS sin credenciales.");
 
-const referencias = z.array(url).min(1).refine(
+const referencias = z.array(url).min(1).max(limites.elementosPorLista, excedeLista).refine(
   urls => new Set(urls).size === urls.length,
   "Hay referencias repetidas.",
 );
 
 const ejemplo = z.strictObject({
   tipo: z.enum(["codigo", "pseudocodigo"]),
-  contexto: z.string().trim().refine(valor => !valor.includes("\0")).default(""),
+  contexto: textoLimitado(limites.texto).default(""),
   // Conserva los espacios y saltos de línea del código original.
-  contenido: z.string().refine(valor => valor.trim() !== "" && !valor.includes("\0")),
+  contenido: z.string().max(limites.codigo, excedeTexto(limites.codigo))
+    .refine(valor => valor.trim() !== "" && !valor.includes("\0")),
   referencias,
 });
 
 export const nuevaFicha = z.strictObject({
   categoriaId: identificador,
-  nombre: texto,
-  descripcion: texto,
-  impactoTecnico: texto,
-  recomendaciones: z.array(texto).min(1),
+  nombre: textoObligatorio(limites.nombre),
+  descripcion: textoObligatorio(limites.texto),
+  impactoTecnico: textoObligatorio(limites.texto),
+  recomendaciones: z.array(textoObligatorio(limites.texto)).min(1)
+    .max(limites.elementosPorLista, excedeLista),
   referencias,
   ejemplos: z.strictObject({
     Java: ejemplo,

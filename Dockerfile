@@ -45,7 +45,7 @@ CMD ["sh", "-ec", "node api/preparar.ts && node api/cargar-pilotos.ts && node sc
 
 FROM comun AS aplicacion
 ENV API_HOST=0.0.0.0 PORT=3100
-COPY api/aplicacion.ts api/exportar.ts api/servidor.ts ./api/
+COPY api/aplicacion.ts api/exportar.ts api/proteccion.ts api/servidor.ts ./api/
 COPY --from=compilacion /app/dist/ ./dist/
 EXPOSE 3100
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \

@@ -10,9 +10,11 @@ import {
   CategoriaInvalida, HallazgoInexistente, VersionDesactualizada,
   crearFicha, editarFicha, listarHallazgos, obtenerFicha,
 } from "./hallazgos.ts";
+import { protegerAplicacion } from "./proteccion.ts";
 
 export function crearAplicacion(base: Pool, registrar = false) {
   const api = Fastify({ logger: registrar });
+  protegerAplicacion(api);
   // Solo se publica el sitio compilado. La configuración y el código del servidor quedan fuera.
   api.register(archivosEstaticos, { root: join(import.meta.dirname, "../dist") });
 

@@ -95,7 +95,8 @@ export function mostrarFormulario(categorias: Categoria[], categoria?: Categoria
     for (const boton of editor.botones.values()) boton.classList.remove("con-error");
   }
 
-  function marcarErrores(nombres: string[], mensaje?: string) {
+  // "mensajes" reemplaza el aviso genérico de los campos indicados.
+  function marcarErrores(nombres: string[], mensajes = new Map<string, string>()) {
     let primero: Campo | undefined;
     for (const nombre of nombres) {
       // Una URL inválida se asocia al área de texto que contiene esa lista.
@@ -111,7 +112,7 @@ export function mostrarFormulario(categorias: Categoria[], categoria?: Categoria
       const error = document.createElement("span");
       error.id = "error-" + ruta;
       error.className = "error-campo";
-      error.textContent = mensaje ?? (ruta.endsWith("referencias")
+      error.textContent = mensajes.get(nombre) ?? (ruta.endsWith("referencias")
         ? "Escribe al menos una URL HTTP o HTTPS válida por línea, sin repetirla ni incluir credenciales."
         : "Completa este campo.");
       campoActual.after(error);
@@ -130,7 +131,13 @@ export function mostrarFormulario(categorias: Categoria[], categoria?: Categoria
     if (!resultado.success) {
       aviso.hidden = false;
       aviso.textContent = "Revisa los campos marcados en la ficha y en los ejemplos.";
-      marcarErrores(resultado.error.issues.map(problema => problema.path.join(".")));
+      const problemas = resultado.error.issues.map(problema => ({ ...problema, campo: problema.path.join(".") }));
+      // Los excesos de longitud ya traen un mensaje que explica el límite.
+      const excesos = problemas.filter(problema => problema.code === "too_big");
+      marcarErrores(
+        problemas.map(problema => problema.campo),
+        new Map(excesos.map(problema => [problema.campo, problema.message])),
+      );
       return;
     }
 
@@ -148,7 +155,7 @@ export function mostrarFormulario(categorias: Categoria[], categoria?: Categoria
       aviso.hidden = false;
       aviso.textContent = error instanceof ErrorCatalogo ? error.message : "No se pudo contactar al servidor. Inténtalo de nuevo.";
       if (error instanceof ErrorCatalogo && error.estado === 409 && error.campos.includes("nombre")) {
-        marcarErrores(["nombre"], "Elige un nombre distinto o edita la ficha existente.");
+        marcarErrores(["nombre"], new Map([["nombre", "Elige un nombre distinto o edita la ficha existente."]]));
         return;
       }
       if (error instanceof ErrorCatalogo && error.estado === 409 && ficha) {
