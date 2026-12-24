@@ -21,8 +21,87 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Buscar secretos con Gitleaks
-        run: bash .github/security/evaluar.sh secretos
+      - name: Configurar Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          package-manager-cache: false
 
-      - name: Analizar HTML y JavaScript con Semgrep
-        run: bash .github/security/evaluar.sh codigo
+      - name: Buscar secretos con Gitleaks
+        run: node scripts/evaluar.ts secretos
+
+      - name: Analizar HTML, JavaScript y TypeScript con Semgrep
+        run: node scripts/evaluar.ts codigo
+
+  compilacion:
+    name: Compilación y pruebas
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Descargar el proyecto
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Instalar pnpm
+        run: npm install --global pnpm@11.25.0 --ignore-scripts
+
+      - name: Instalar las dependencias fijadas
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Comprobar tipos y compilar el sitio
+        run: pnpm build
+
+      - name: Ejecutar pruebas unitarias
+        run: pnpm test
+
+      - name: Preparar PostgreSQL en Docker y probar la API
+        run: |
+          pnpm db:iniciar
+          pnpm test:api
+
+      - name: Instalar Chromium
+        run: pnpm exec playwright install --with-deps --only-shell chromium
+
+      - name: Probar el sitio en escritorio y móvil
+        run: pnpm test:integracion
+
+      - name: Probar el catálogo en Chromium con PostgreSQL
+        run: pnpm test:catalogo
+
+  imagenes:
+    name: Trivy · ${{ matrix.etapa }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        etapa: [aplicacion, inicializar]
+    env:
+      ETAPA: ${{ matrix.etapa }}
+      TRIVY: ghcr.io/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+    steps:
+      - name: Descargar el proyecto
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Construir la imagen del proyecto
+        run: |
+          docker build --target "$ETAPA" --tag "catalogo:$ETAPA" .
+          docker image save --output "$RUNNER_TEMP/imagen.tar" "catalogo:$ETAPA"
+
+      # Trivy solo recibe el archivo de la imagen. No necesita el socket de Docker.
+      - name: Bloquear vulnerabilidades altas o críticas
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" \
+            --cap-drop ALL --security-opt no-new-privileges \
+            --mount "type=bind,source=$RUNNER_TEMP/imagen.tar,target=/imagen.tar,readonly" \
+            "$TRIVY" image --cache-dir /tmp/trivy --input /imagen.tar \
+            --scanners vuln --pkg-types os,library --severity HIGH,CRITICAL --exit-code 1

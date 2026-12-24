@@ -1,0 +1,221 @@
+{
+  "categoria": {
+    "lista": "api",
+    "anio": 2023,
+    "codigo": "API4:2023",
+    "nombre": "Consumo de recursos sin restricciones"
+  },
+  "revision": {
+    "estado": "Revisión técnica completada",
+    "fechaInvestigacion": "2026-12-24",
+    "alcance": "Límites de carga, presupuestos de trabajo, tamaño de las consultas y gasto de servicios por unidad.",
+    "criterio": "Cada ficha pertenece a esta categoría. Las referencias generales documentan la debilidad y las de cada lenguaje respaldan el ejemplo. En el pseudocódigo, las operaciones de dominio representan servicios de la aplicación.",
+    "variantesAgrupadas": []
+  },
+  "hallazgos": [
+    {
+      "nombre": "Paginación sin límites de resultados",
+      "descripcion": "El consumidor puede solicitar una cantidad arbitraria de registros por respuesta o activar una consulta sin paginación mediante valores especiales.",
+      "impactoTecnico": "Una sola solicitud podría retener memoria, saturar la conexión o bloquear otros trabajos mientras se construye la respuesta.",
+      "recomendaciones": [
+        "Establecer un tamaño predeterminado y un máximo.",
+        "Rechazar tamaños inválidos antes de consultar.",
+        "Aplicar el límite en el origen de datos y entregar una referencia de continuación."
+      ],
+      "referencias": [
+        "https://api-security.owasp.org/editions/2023/en/0xa4-unrestricted-resource-consumption/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Denial_of_Service_Cheat_Sheet.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html",
+        "https://cwe.mitre.org/data/definitions/770.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "codigo",
+          "contexto": "El servicio aplica un máximo ilustrativo de cien registros por página. El valor cero no significa solicitar todos los datos.",
+          "contenido": "static boolean paginaAdmitida(long cantidad) {\n    return cantidad >= 1\n        && cantidad <= 100;\n}",
+          "referencias": [
+            "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/op2.html"
+          ]
+        },
+        "C#": {
+          "tipo": "codigo",
+          "contexto": "El servicio aplica un máximo ilustrativo de cien registros por página. El valor cero no significa solicitar todos los datos.",
+          "contenido": "static bool PaginaAdmitida(long cantidad) {\n    return cantidad >= 1\n        && cantidad <= 100;\n}",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/boolean-logical-operators",
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/comparison-operators"
+          ]
+        },
+        "PHP": {
+          "tipo": "codigo",
+          "contexto": "El servicio aplica un máximo ilustrativo de cien registros por página. El valor cero no significa solicitar todos los datos.",
+          "contenido": "function paginaAdmitida(int $cantidad): bool {\n    return $cantidad >= 1\n        && $cantidad <= 100;\n}",
+          "referencias": [
+            "https://www.php.net/manual/es/language.operators.comparison.php",
+            "https://www.php.net/manual/es/language.operators.logical.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "codigo",
+          "contexto": "El servicio aplica un máximo ilustrativo de cien registros por página. El valor cero no significa solicitar todos los datos.",
+          "contenido": "function paginaAdmitida(cantidad: number): boolean {\n    return Number.isSafeInteger(cantidad)\n        && cantidad >= 1\n        && cantidad <= 100;\n}",
+          "referencias": [
+            "https://www.typescriptlang.org/docs/handbook/2/narrowing",
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isSafeInteger"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Consultas anidadas con costo acumulado sin controlar",
+      "descripcion": "El servicio limita el número de solicitudes, pero una consulta individual puede combinar relaciones, repeticiones y operaciones con costos muy distintos.",
+      "impactoTecnico": "La expansión de relaciones podría multiplicar las llamadas internas, agotar conexiones y aumentar los tiempos de respuesta de otras personas.",
+      "recomendaciones": [
+        "Estimar el costo del plan completo con los límites de cada colección.",
+        "Acotar profundidad y cantidad de operaciones.",
+        "Cancelar la ejecución cuando se alcance el presupuesto real."
+      ],
+      "referencias": [
+        "https://api-security.owasp.org/editions/2023/en/0xa4-unrestricted-resource-consumption/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/GraphQL_Cheat_Sheet.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Denial_of_Service_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El analizador limita el tamaño y la profundidad antes de expandir fragmentos o relaciones. El costo considera repeticiones y cardinalidad máxima de cada lista. La ejecución también se interrumpe si vence el plazo o se agota el presupuesto.",
+          "contenido": "var plan = consultas.compilarConLimites(documento, maximoBytes, 6);\nvar costo = estimador.calcularConLimite(plan, presupuesto);\nif (!(plan.profundidad() <= 6 && costo.cabeEn(presupuesto))) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nreturn motor.ejecutarAcotado(plan, presupuesto, plazo);",
+          "referencias": [
+            "https://www.graphql-java.com/documentation/instrumentation/",
+            "https://github.com/graphql-java/graphql-java/blob/master/src/main/java/graphql/analysis/MaxQueryComplexityInstrumentation.java"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El analizador limita el tamaño y la profundidad antes de expandir fragmentos o relaciones. El costo considera repeticiones y cardinalidad máxima de cada lista. La ejecución también se interrumpe si vence el plazo o se agota el presupuesto.",
+          "contenido": "var plan = consultas.CompilarConLimites(documento, maximoBytes, 6);\nvar costo = estimador.CalcularConLimite(plan, presupuesto);\nif (!(plan.Profundidad() <= 6 && costo.CabeEn(presupuesto))) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nreturn motor.EjecutarAcotado(plan, presupuesto, plazo);",
+          "referencias": [
+            "https://chillicream.com/docs/hotchocolate/v15/security/cost-analysis/"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El analizador limita el tamaño y la profundidad antes de expandir fragmentos o relaciones. El costo considera repeticiones y cardinalidad máxima de cada lista. La ejecución también se interrumpe si vence el plazo o se agota el presupuesto.",
+          "contenido": "$plan = $consultas->compilarConLimites($documento, $maximoBytes, 6);\n$costo = $estimador->calcularConLimite($plan, $presupuesto);\nif (!($plan->profundidad() <= 6 && $costo->cabeEn($presupuesto))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nreturn $motor->ejecutarAcotado($plan, $presupuesto, $plazo);",
+          "referencias": [
+            "https://webonyx.github.io/graphql-php/security/"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El analizador limita el tamaño y la profundidad antes de expandir fragmentos o relaciones. El costo considera repeticiones y cardinalidad máxima de cada lista. La ejecución también se interrumpe si vence el plazo o se agota el presupuesto.",
+          "contenido": "const plan = consultas.compilarConLimites(documento, maximoBytes, 6);\nconst costo = estimador.calcularConLimite(plan, presupuesto);\nif (!(plan.profundidad() <= 6 && costo.cabeEn(presupuesto))) {\n    throw new Error(\"Operación rechazada\");\n}\nreturn motor.ejecutarAcotado(plan, presupuesto, plazo);",
+          "referencias": [
+            "https://github.com/slicknode/graphql-query-complexity"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Operaciones de pago por uso sin presupuesto de consumo",
+      "descripcion": "Una operación inicia servicios facturados por unidad sin reservar una cuota de gasto ni controlar ejecuciones simultáneas.",
+      "impactoTecnico": "Las solicitudes podrían agotar el saldo del servicio externo y suspender funciones que dependen del mismo presupuesto.",
+      "recomendaciones": [
+        "Calcular el gasto máximo antes de iniciar cada trabajo.",
+        "Reservar la cuota de forma atómica por consumidor y por servicio.",
+        "Conciliar el gasto real y configurar alertas de consumo."
+      ],
+      "referencias": [
+        "https://api-security.owasp.org/editions/2023/en/0xa4-unrestricted-resource-consumption/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Denial_of_Service_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "La reserva se identifica por cuenta, servicio y trabajo. Tanto la reserva como el mensaje pendiente se guardan en una misma transacción. El envío externo se realiza después de confirmar los cambios y el saldo se ajusta al conocer el cargo definitivo.",
+          "contenido": "var maximo = tarifas.costoMaximo(trabajo);\nif (!(maximo > 0)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nvar reserva = cuotas.reservarSiDisponible(cuenta, servicio, trabajo.id(), maximo);\nif (!reserva.confirmada()) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nbuzon.guardarUnaVez(trabajo, reserva.id());\ntransaccion.confirmar();\nreturn reserva.id();",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/Connection.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "La reserva se identifica por cuenta, servicio y trabajo. Tanto la reserva como el mensaje pendiente se guardan en una misma transacción. El envío externo se realiza después de confirmar los cambios y el saldo se ajusta al conocer el cargo definitivo.",
+          "contenido": "var maximo = tarifas.CostoMaximo(trabajo);\nif (!(maximo > 0)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nvar reserva = cuotas.ReservarSiDisponible(cuenta, servicio, trabajo.Id(), maximo);\nif (!reserva.Confirmada()) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nbuzon.GuardarUnaVez(trabajo, reserva.Id());\ntransaccion.Confirmar();\nreturn reserva.Id();",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/ef/core/saving/transactions"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "La reserva se identifica por cuenta, servicio y trabajo. Tanto la reserva como el mensaje pendiente se guardan en una misma transacción. El envío externo se realiza después de confirmar los cambios y el saldo se ajusta al conocer el cargo definitivo.",
+          "contenido": "$maximo = $tarifas->costoMaximo($trabajo);\nif (!($maximo > 0)) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\n$reserva = $cuotas->reservarSiDisponible($cuenta, $servicio, $trabajo->id(), $maximo);\nif (!($reserva->confirmada())) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\n$buzon->guardarUnaVez($trabajo, $reserva->id());\n$transaccion->confirmar();\nreturn $reserva->id();",
+          "referencias": [
+            "https://www.php.net/manual/es/pdo.transactions.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "La reserva se identifica por cuenta, servicio y trabajo. Tanto la reserva como el mensaje pendiente se guardan en una misma transacción. El envío externo se realiza después de confirmar los cambios y el saldo se ajusta al conocer el cargo definitivo. Las operaciones representan pasos secuenciales. Si son asíncronas, se debe esperar su finalización.",
+          "contenido": "const maximo = tarifas.costoMaximo(trabajo);\nif (!(maximo > 0)) {\n    throw new Error(\"Operación rechazada\");\n}\nconst reserva = cuotas.reservarSiDisponible(cuenta, servicio, trabajo.id(), maximo);\nif (!reserva.confirmada()) {\n    throw new Error(\"Operación rechazada\");\n}\nbuzon.guardarUnaVez(trabajo, reserva.id());\ntransaccion.confirmar();\nreturn reserva.id();",
+          "referencias": [
+            "https://node-postgres.com/features/transactions"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Cargas entrantes sin límite de tamaño acumulado",
+      "descripcion": "El servicio acepta datos de entrada sin limitar el volumen total que puede recibir y procesar en una sola solicitud. Un límite por elemento puede resultar insuficiente cuando se admiten varias partes.",
+      "impactoTecnico": "Una solicitud podría ocupar el almacenamiento temporal, agotar la memoria o retener conexiones hasta interrumpir otras operaciones.",
+      "recomendaciones": [
+        "Definir límites para el cuerpo completo, cada elemento y la cantidad de partes desde la primera capa que recibe la solicitud.",
+        "Contabilizar los bytes realmente procesados durante la lectura y limitar también el volumen después de descomprimir.",
+        "Interrumpir las cargas que excedan el presupuesto y eliminar los datos parciales antes de liberar la reserva."
+      ],
+      "referencias": [
+        "https://api-security.owasp.org/editions/2023/en/0xa4-unrestricted-resource-consumption/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Denial_of_Service_Cheat_Sheet.html",
+        "https://cwe.mitre.org/data/definitions/770.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El lector aplica los límites mientras recibe los datos, antes de almacenarlos o decodificarlos por completo. Cuenta todas las partes, detecta el primer byte excedente, descarta temporales al fallar y devuelve un error de tamaño. No depende de la longitud declarada.",
+          "contenido": "var limites = politica.limitesDeCarga(ruta);\ntry (var lote = receptor.leerPorPartesAcotadas(solicitud, limites)) {\n    lote.exigirRecepcionCompleta();\n    return almacen.publicarUnaVez(lote);\n}",
+          "referencias": [
+            "https://docs.spring.io/spring-boot/api/java/org/springframework/boot/servlet/autoconfigure/MultipartProperties.html",
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/InputStream.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El lector aplica los límites mientras recibe los datos, antes de almacenarlos o decodificarlos por completo. Cuenta todas las partes, detecta el primer byte excedente, descarta temporales al fallar y devuelve un error de tamaño. No depende de la longitud declarada.",
+          "contenido": "var limites = politica.LimitesDeCarga(ruta);\nawait using var lote = await receptor.LeerAcotadoAsync(solicitud, limites, cancelacion);\nlote.ExigirRecepcionCompleta();\nreturn await almacen.PublicarUnaVezAsync(lote, cancelacion);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/aspnet/core/mvc/models/file-uploads",
+            "https://learn.microsoft.com/en-us/dotnet/api/system.io.stream"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El lector aplica los límites mientras recibe los datos, antes de almacenarlos o decodificarlos por completo. Cuenta todas las partes, detecta el primer byte excedente, descarta temporales al fallar y devuelve un error de tamaño. No depende de la longitud declarada.",
+          "contenido": "$limites = $politica->limitesDeCarga($ruta);\n$lote = $receptor->leerPorPartesAcotadas($solicitud, $limites);\ntry {\n    $lote->exigirRecepcionCompleta();\n    return $almacen->publicarUnaVez($lote);\n} finally {\n    $lote->cerrar();\n}",
+          "referencias": [
+            "https://www.php.net/manual/en/ini.core.php",
+            "https://www.php.net/manual/en/function.fread.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El lector aplica los límites mientras recibe los datos, antes de almacenarlos o decodificarlos por completo. Cuenta todas las partes, detecta el primer byte excedente, descarta temporales al fallar y devuelve un error de tamaño. No depende de la longitud declarada.",
+          "contenido": "const limites = politica.limitesDeCarga(ruta);\nconst lote = await receptor.leerPorPartesAcotadas(solicitud, limites);\ntry {\n    lote.exigirRecepcionCompleta();\n    return await almacen.publicarUnaVez(lote);\n} finally {\n    await lote.cerrar();\n}",
+          "referencias": [
+            "https://github.com/expressjs/multer",
+            "https://nodejs.org/api/stream.html"
+          ]
+        }
+      }
+    }
+  ]
+}

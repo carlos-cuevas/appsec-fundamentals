@@ -1,0 +1,163 @@
+{
+  "categoria": {
+    "lista": "llm",
+    "anio": 2026,
+    "codigo": "LLM01:2026",
+    "nombre": "Inyección de instrucciones al modelo"
+  },
+  "revision": {
+    "estado": "Revisión técnica completada",
+    "fechaInvestigacion": "2026-12-23",
+    "alcance": "Separación de instrucciones y datos externos en mensajes directos, documentos y memoria persistente.",
+    "criterio": "Cada ficha pertenece a esta categoría. Las referencias generales documentan la debilidad y las de cada lenguaje respaldan el ejemplo. En el pseudocódigo, las operaciones de dominio representan servicios de la aplicación.",
+    "variantesAgrupadas": []
+  },
+  "hallazgos": [
+    {
+      "nombre": "Mensajes externos con privilegios de instrucción del sistema",
+      "descripcion": "La aplicación acepta que la persona solicitante determine el rol o la prioridad de los mensajes que envía al modelo. Una entrada ordinaria puede adquirir el mismo tratamiento que una instrucción interna.",
+      "impactoTecnico": "El modelo podría cambiar el objetivo de la tarea o ignorar restricciones de presentación y procesamiento definidas por la aplicación.",
+      "recomendaciones": [
+        "Construir en el servidor los mensajes con autoridad sobre la tarea.",
+        "Aceptar de la persona únicamente el contenido del rol permitido.",
+        "Comprobar los permisos de cualquier acción fuera del modelo."
+      ],
+      "referencias": [
+        "https://genai.owasp.org/llm2026/llm012026-prompt-injection/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El servicio crea un mensaje de usuario nuevo a partir de texto y descarta cualquier rol externo. La respuesta se limita a un borrador sin herramientas.",
+          "contenido": "var mensajes = dialogo.crearConPolitica(politicaInterna);\nvar texto = entrada.leerTextoAcotado();\nmensajes.agregarComoUsuario(texto);\nreturn modelo.generarSinHerramientas(mensajes);",
+          "referencias": [
+            "https://docs.spring.io/spring-ai/reference/api/chatclient.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El servicio crea un mensaje de usuario nuevo a partir de texto y descarta cualquier rol externo. La respuesta se limita a un borrador sin herramientas.",
+          "contenido": "var mensajes = dialogo.CrearConPolitica(politicaInterna);\nvar texto = entrada.LeerTextoAcotado();\nmensajes.AgregarComoUsuario(texto);\nreturn modelo.GenerarSinHerramientas(mensajes);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/ai/microsoft-extensions-ai"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El servicio crea un mensaje de usuario nuevo a partir de texto y descarta cualquier rol externo. La respuesta se limita a un borrador sin herramientas.",
+          "contenido": "$mensajes = $dialogo->crearConPolitica($politicaInterna);\n$texto = $entrada->leerTextoAcotado();\n$mensajes->agregarComoUsuario($texto);\nreturn $modelo->generarSinHerramientas($mensajes);",
+          "referencias": [
+            "https://symfony.com/doc/current/ai/components/agent.html"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El servicio crea un mensaje de usuario nuevo a partir de texto y descarta cualquier rol externo. La respuesta se limita a un borrador sin herramientas.",
+          "contenido": "const mensajes = dialogo.crearConPolitica(politicaInterna);\nconst texto = entrada.leerTextoAcotado();\nmensajes.agregarComoUsuario(texto);\nreturn modelo.generarSinHerramientas(mensajes);",
+          "referencias": [
+            "https://ai-sdk.dev/docs/ai-sdk-core/prompts"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Instrucciones indirectas procedentes de documentos recuperados",
+      "descripcion": "La aplicación incorpora documentos de terceros al contexto y permite que su contenido influya en las instrucciones de operación. La procedencia del texto se pierde durante la recuperación.",
+      "impactoTecnico": "Un documento podría desviar el resumen hacia otro objetivo o inducir al sistema a solicitar datos y acciones que la persona no pidió.",
+      "recomendaciones": [
+        "Conservar el origen y el nivel de confianza de cada fragmento.",
+        "Separar la extracción de datos de la ejecución de acciones.",
+        "Restringir la salida a una estructura comprobable y exigir autorización independiente para efectos externos."
+      ],
+      "referencias": [
+        "https://genai.owasp.org/llm2026/llm012026-prompt-injection/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/RAG_Security_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "Una tarea aislada extrae citas sin acceso a herramientas. Solo entrega fragmentos literales que se encuentran en el documento autorizado.",
+          "contenido": "var fuente = repositorio.leerAutorizado(persona, documento);\nvar propuesta = extractor.sinHerramientas(fuente);\nif (!esquema.soloCitas(propuesta)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nif (!fuente.contieneTodasLasCitas(propuesta)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nreturn vista.mostrarComoTexto(propuesta);",
+          "referencias": [
+            "https://docs.spring.io/spring-ai/reference/api/chatclient.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "Una tarea aislada extrae citas sin acceso a herramientas. Solo entrega fragmentos literales que se encuentran en el documento autorizado.",
+          "contenido": "var fuente = repositorio.LeerAutorizado(persona, documento);\nvar propuesta = extractor.SinHerramientas(fuente);\nif (!esquema.SoloCitas(propuesta)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nif (!fuente.ContieneTodasLasCitas(propuesta)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nreturn vista.MostrarComoTexto(propuesta);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/ai/microsoft-extensions-ai"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "Una tarea aislada extrae citas sin acceso a herramientas. Solo entrega fragmentos literales que se encuentran en el documento autorizado.",
+          "contenido": "$fuente = $repositorio->leerAutorizado($persona, $documento);\n$propuesta = $extractor->sinHerramientas($fuente);\nif (!($esquema->soloCitas($propuesta))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nif (!($fuente->contieneTodasLasCitas($propuesta))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nreturn $vista->mostrarComoTexto($propuesta);",
+          "referencias": [
+            "https://symfony.com/doc/current/ai/components/agent.html"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "Una tarea aislada extrae citas sin acceso a herramientas. Solo entrega fragmentos literales que se encuentran en el documento autorizado.",
+          "contenido": "const fuente = repositorio.leerAutorizado(persona, documento);\nconst propuesta = extractor.sinHerramientas(fuente);\nif (!esquema.soloCitas(propuesta)) {\n    throw new Error(\"Operación rechazada\");\n}\nif (!fuente.contieneTodasLasCitas(propuesta)) {\n    throw new Error(\"Operación rechazada\");\n}\nreturn vista.mostrarComoTexto(propuesta);",
+          "referencias": [
+            "https://ai-sdk.dev/docs/ai-sdk-core/generating-structured-data"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Persistencia de instrucciones no verificadas en la memoria de conversación",
+      "descripcion": "Un resumen automático convierte texto externo en preferencias duraderas que se vuelven a insertar en sesiones posteriores como si hubieran sido aprobadas.",
+      "impactoTecnico": "Una entrada transitoria podría alterar conversaciones futuras o cambiar el comportamiento del asistente en tareas no relacionadas.",
+      "recomendaciones": [
+        "Separar las notas de conversación de las reglas permanentes.",
+        "Permitir únicamente preferencias de tipos definidos y confirmadas por la persona.",
+        "Registrar su procedencia y permitir su retirada."
+      ],
+      "referencias": [
+        "https://genai.owasp.org/llm2026/llm012026-prompt-injection/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "La memoria admite únicamente un idioma elegido explícitamente. En ningún caso almacena instrucciones libres como política persistente.",
+          "contenido": "if (!preferencias.esIdiomaAdmitido(propuesta.valor())) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nif (!confirmacion.correspondeA(persona, propuesta)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nmemoria.guardarIdioma(persona, propuesta.valor());",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Set.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "La memoria admite únicamente un idioma elegido explícitamente. En ningún caso almacena instrucciones libres como política persistente.",
+          "contenido": "if (!preferencias.EsIdiomaAdmitido(propuesta.Valor())) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nif (!confirmacion.CorrespondeA(persona, propuesta)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nmemoria.GuardarIdioma(persona, propuesta.Valor());",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.hashset-1.issubsetof"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "La memoria admite únicamente un idioma elegido explícitamente. En ningún caso almacena instrucciones libres como política persistente. La comparación de identificadores usa tipos y valores estrictos.",
+          "contenido": "if (!($preferencias->esIdiomaAdmitido($propuesta->valor()))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nif (!($confirmacion->correspondeA($persona, $propuesta))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\n$memoria->guardarIdioma($persona, $propuesta->valor());",
+          "referencias": [
+            "https://www.php.net/manual/es/function.in-array.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "La memoria admite únicamente un idioma elegido explícitamente. En ningún caso almacena instrucciones libres como política persistente.",
+          "contenido": "if (!preferencias.esIdiomaAdmitido(propuesta.valor())) {\n    throw new Error(\"Operación rechazada\");\n}\nif (!confirmacion.correspondeA(persona, propuesta)) {\n    throw new Error(\"Operación rechazada\");\n}\nmemoria.guardarIdioma(persona, propuesta.valor());",
+          "referencias": [
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/has"
+          ]
+        }
+      }
+    }
+  ]
+}

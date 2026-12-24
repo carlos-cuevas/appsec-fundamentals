@@ -1,0 +1,164 @@
+{
+  "categoria": {
+    "lista": "web",
+    "anio": 2025,
+    "codigo": "A05:2025",
+    "nombre": "Inyección"
+  },
+  "revision": {
+    "estado": "Revisión técnica completada",
+    "fechaInvestigacion": "2026-12-23",
+    "alcance": "Separación entre datos e instrucciones al consultar, presentar contenido o ejecutar operaciones del sistema.",
+    "criterio": "Cada ficha pertenece a esta categoría. Las referencias generales documentan la debilidad y las de cada lenguaje respaldan el ejemplo. En el pseudocódigo, las operaciones de dominio representan servicios de la aplicación.",
+    "variantesAgrupadas": []
+  },
+  "hallazgos": [
+    {
+      "nombre": "Inyección en consultas de datos",
+      "descripcion": "Una consulta se construye combinando instrucciones con valores externos. El intérprete puede tratar parte de esos valores como cambios en la estructura de la consulta.",
+      "impactoTecnico": "La operación podría consultar registros adicionales, alterar información o ejecutar acciones fuera de su alcance previsto según los permisos de la conexión.",
+      "recomendaciones": [
+        "Definir la estructura de la consulta por separado y vincular los valores mediante parámetros.",
+        "Elegir los nombres de columnas y criterios de orden desde listas cerradas.",
+        "Reducir los permisos de la conexión al mínimo requerido."
+      ],
+      "referencias": [
+        "https://top10.owasp.org/2025/es/A05_2025-Injection/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
+        "https://cwe.mitre.org/data/definitions/89.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "Se consulta un registro por una clave externa dentro de la organización verificada. La conexión pertenece al servicio y los valores se envían por separado. Se utiliza JDBC.",
+          "contenido": "try (var consulta = conexion.prepareStatement(\n        \"SELECT titulo FROM documento WHERE organizacion = ? AND id = ?\")) {\n    consulta.setLong(1, organizacion);\n    consulta.setLong(2, id);\n    try (var filas = consulta.executeQuery()) {\n        return filas.next() ? filas.getString(1) : null;\n    }\n}",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/PreparedStatement.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "La consulta se ejecuta con una conexión SqlConnection y parámetros SqlDbType.BigInt. La organización procede de la sesión verificada. Se devuelve el título o un resultado vacío.",
+          "contenido": "using var consulta = conexion.CreateCommand();\nconsulta.CommandText = \"SELECT titulo FROM documento WHERE organizacion = @org AND id = @id\";\nconsulta.Parameters.Add(\"@org\", SqlDbType.BigInt).Value = organizacion;\nconsulta.Parameters.Add(\"@id\", SqlDbType.BigInt).Value = id;\nreturn await consulta.ExecuteScalarAsync();",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/framework/data/adonet/configuring-parameters-and-parameter-data-types"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "Se consulta un registro por una clave externa dentro de la organización verificada. La conexión pertenece al servicio y los valores se envían por separado. La conexión PDO usa consultas preparadas nativas y excepciones.",
+          "contenido": "$consulta = $conexion->prepare(\n    'SELECT titulo FROM documento WHERE organizacion = ? AND id = ?'\n);\n$consulta->execute([$organizacion, $id]);\nreturn $consulta->fetchColumn();",
+          "referencias": [
+            "https://www.php.net/manual/es/pdo.prepare.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "Se consulta un registro por una clave externa dentro de la organización verificada. La conexión pertenece al servicio y los valores se envían por separado. El adaptador es node-postgres.",
+          "contenido": "const consulta = \"SELECT titulo FROM documento WHERE organizacion = $1 AND id = $2\";\nconst resultado = await conexion.query(consulta, [organizacion, id]);\nreturn resultado.rows[0]?.titulo;",
+          "referencias": [
+            "https://node-postgres.com/features/queries"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Interpretación de contenido externo como código en páginas web (XSS)",
+      "descripcion": "El sistema coloca texto externo en una página sin distinguirlo de los elementos que controla la aplicación. El navegador puede interpretarlo como contenido activo.",
+      "impactoTecnico": "El contenido podría modificar la página visible, acceder a información disponible en ella o iniciar acciones dentro de la sesión actual.",
+      "recomendaciones": [
+        "Insertar texto mediante funciones que mantengan su carácter literal.",
+        "Aplicar la codificación correspondiente al contexto de salida.",
+        "Si se admite contenido enriquecido, depurarlo con una política explícita de elementos permitidos."
+      ],
+      "referencias": [
+        "https://top10.owasp.org/2025/es/A05_2025-Injection/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html",
+        "https://cwe.mitre.org/data/definitions/79.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "Se presenta un comentario como texto en el cuerpo de una página. El ejemplo no se aplica a direcciones, estilos ni bloques de programación. Se utiliza OWASP Java Encoder.",
+          "contenido": "String texto = org.owasp.encoder.Encode.forHtmlContent(comentario);\nsalida.write(\"<p>\" + texto + \"</p>\");",
+          "referencias": [
+            "https://owasp.org/www-project-java-encoder/"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "Se presenta un comentario como texto en el cuerpo de una página. El ejemplo no se aplica a direcciones, estilos ni bloques de programación.",
+          "contenido": "var texto = System.Text.Encodings.Web.HtmlEncoder.Default.Encode(comentario);\nawait salida.WriteAsync($\"<p>{texto}</p>\");",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/system.text.encodings.web.htmlencoder"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "Se presenta un comentario como texto en el cuerpo de una página. El ejemplo no se aplica a direcciones, estilos ni bloques de programación.",
+          "contenido": "$texto = htmlspecialchars($comentario, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\necho '<p>' . $texto . '</p>';",
+          "referencias": [
+            "https://www.php.net/manual/es/function.htmlspecialchars.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "Se presenta un comentario como texto en el cuerpo de una página. El ejemplo no se aplica a direcciones, estilos ni bloques de programación.",
+          "contenido": "const parrafo = document.createElement(\"p\");\nparrafo.textContent = comentario;\ncontenedor.append(parrafo);",
+          "referencias": [
+            "https://developer.mozilla.org/en-US/docs/Web/API/Node/textContent"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Construcción de órdenes de sistema con datos externos",
+      "descripcion": "Una función incorpora datos recibidos a una orden interpretada por el sistema operativo. El intérprete puede convertir esos datos en opciones o instrucciones adicionales.",
+      "impactoTecnico": "El proceso podría acceder a archivos o ejecutar operaciones distintas a las solicitadas con los permisos de la aplicación.",
+      "recomendaciones": [
+        "Preferir bibliotecas que realicen la tarea sin invocar un intérprete.",
+        "Si es imprescindible usar un programa externo, fijar el ejecutable y separar los argumentos.",
+        "Limitar los formatos aceptados y los permisos del proceso."
+      ],
+      "referencias": [
+        "https://top10.owasp.org/2025/es/A05_2025-Injection/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/OS_Command_Injection_Defense_Cheat_Sheet.html",
+        "https://cwe.mitre.org/data/definitions/78.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "La conversión utiliza una biblioteca de imágenes. La entrada se obtiene del almacenamiento autorizado y el destino se genera internamente.",
+          "contenido": "var origen = archivos.abrirAutorizado(persona, id);\nvar imagen = imagenes.decodificarConLimites(origen, limites);\nvar resultado = imagenes.convertirAPng(imagen);\nreturn archivos.guardarNuevo(resultado);",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.desktop/javax/imageio/ImageIO.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "La conversión utiliza una biblioteca de imágenes. La entrada se obtiene del almacenamiento autorizado y el destino se genera internamente.",
+          "contenido": "var origen = archivos.AbrirAutorizado(persona, id);\nvar imagen = imagenes.DecodificarConLimites(origen, limites);\nvar resultado = imagenes.ConvertirAPng(imagen);\nreturn archivos.GuardarNuevo(resultado);",
+          "referencias": [
+            "https://docs.sixlabors.com/articles/imagesharp/gettingstarted.html"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "La conversión utiliza una biblioteca de imágenes. La entrada se obtiene del almacenamiento autorizado y el destino se genera internamente.",
+          "contenido": "$origen = $archivos->abrirAutorizado($persona, $id);\n$imagen = $imagenes->decodificarConLimites($origen, $limites);\n$resultado = $imagenes->convertirAPng($imagen);\nreturn $archivos->guardarNuevo($resultado);",
+          "referencias": [
+            "https://www.php.net/manual/es/function.imagepng.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "La conversión utiliza una biblioteca de imágenes. La entrada se obtiene del almacenamiento autorizado y el destino se genera internamente.",
+          "contenido": "const origen = archivos.abrirAutorizado(persona, id);\nconst imagen = imagenes.decodificarConLimites(origen, limites);\nconst resultado = imagenes.convertirAPng(imagen);\nreturn archivos.guardarNuevo(resultado);",
+          "referencias": [
+            "https://sharp.pixelplumbing.com/api-output/"
+          ]
+        }
+      }
+    }
+  ]
+}

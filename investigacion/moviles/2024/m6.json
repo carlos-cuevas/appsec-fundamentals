@@ -1,0 +1,168 @@
+{
+  "categoria": {
+    "lista": "moviles",
+    "anio": 2024,
+    "codigo": "M6",
+    "nombre": "Controles de privacidad inadecuados"
+  },
+  "revision": {
+    "estado": "Revisión técnica completada",
+    "fechaInvestigacion": "2026-12-23",
+    "alcance": "Minimización, elección de la persona y separación de finalidades en la recopilación de datos.",
+    "criterio": "Cada ficha pertenece a esta categoría. Las referencias generales documentan la debilidad y las de cada lenguaje respaldan el ejemplo. En el pseudocódigo, las operaciones de dominio representan servicios de la aplicación.",
+    "variantesAgrupadas": []
+  },
+  "hallazgos": [
+    {
+      "nombre": "Recopilación de ubicación con precisión excesiva",
+      "descripcion": "Una función que necesita conocer una zona aproximada recibe coordenadas exactas o mantiene el seguimiento cuando ya terminó la interacción.",
+      "impactoTecnico": "El historial puede revelar desplazamientos, hábitos y ubicaciones frecuentes con un detalle superior al requerido.",
+      "recomendaciones": [
+        "Solicitar la menor precisión compatible con la finalidad.",
+        "Limitar el seguimiento a la función activa.",
+        "Descartar la ubicación exacta tras obtener el dato mínimo necesario."
+      ],
+      "referencias": [
+        "https://owasp.github.io/www-project-mobile-top-10/2023-risks/m6-inadequate-privacy-controls.html",
+        "https://mas.owasp.org/MASVS/controls/MASVS-PRIVACY-1/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/User_Privacy_Protection_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "La función muestra información regional sin persistir coordenadas. El adaptador solicita al sistema una sola lectura aproximada con permiso vigente. Si el proveedor devuelve una posición más precisa, el adaptador obtiene la zona necesaria y descarta las coordenadas antes de entregar el resultado.",
+          "contenido": "if (!permisos.ubicacionAproximadaVigente()) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nif (!interfaz.funcionActiva()) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nvar zona = ubicacion.leerRegionUnaVez();\nreturn contenido.consultarPorRegion(zona);",
+          "referencias": [
+            "https://developer.android.com/develop/sensors-and-location/location/permissions"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "La función muestra información regional sin persistir coordenadas. El adaptador solicita al sistema una sola lectura aproximada con permiso vigente. Las operaciones del dispositivo representan un adaptador nativo. Si el proveedor devuelve una posición más precisa, el adaptador obtiene la zona necesaria y descarta las coordenadas antes de entregar el resultado.",
+          "contenido": "if (!permisos.UbicacionAproximadaVigente()) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nif (!interfaz.FuncionActiva()) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nvar zona = ubicacion.LeerRegionUnaVez();\nreturn contenido.ConsultarPorRegion(zona);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/maui/platform-integration/device/geolocation"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "Este pseudocódigo representa el contrato con un adaptador de plataforma. PHP por sí solo no tiene acceso a las funciones nativas del dispositivo. La función muestra información regional sin persistir coordenadas. El adaptador solicita al sistema una sola lectura aproximada con permiso vigente. Si el proveedor devuelve una posición más precisa, el adaptador obtiene la zona necesaria y descarta las coordenadas antes de entregar el resultado.",
+          "contenido": "if (!($permisos->ubicacionAproximadaVigente())) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nif (!($interfaz->funcionActiva())) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\n$zona = $ubicacion->leerRegionUnaVez();\nreturn $contenido->consultarPorRegion($zona);",
+          "referencias": [
+            "https://www.php.net/manual/en/language.oop5.interfaces.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "La función muestra información regional sin persistir coordenadas. El adaptador solicita al sistema una sola lectura aproximada con permiso vigente. Las operaciones del dispositivo representan un adaptador nativo. Si el proveedor devuelve una posición más precisa, el adaptador obtiene la zona necesaria y descarta las coordenadas antes de entregar el resultado.",
+          "contenido": "if (!permisos.ubicacionAproximadaVigente()) {\n    throw new Error(\"Operación rechazada\");\n}\nif (!interfaz.funcionActiva()) {\n    throw new Error(\"Operación rechazada\");\n}\nconst zona = ubicacion.leerRegionUnaVez();\nreturn contenido.consultarPorRegion(zona);",
+          "referencias": [
+            "https://developer.mozilla.org/en-US/docs/Web/API/Geolocation/getCurrentPosition"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Telemetría opcional activa antes de la elección de la persona",
+      "descripcion": "Un componente de análisis empieza a enviar eventos al abrir la aplicación antes de que exista una elección válida para esa finalidad.",
+      "impactoTecnico": "Podrían transmitirse identificadores y hábitos de uso incluso si la persona rechaza después la recopilación.",
+      "recomendaciones": [
+        "Iniciar los componentes opcionales únicamente tras una elección afirmativa y vigente.",
+        "Separar las finalidades de tratamiento.",
+        "Detener los envíos y retirar los eventos opcionales pendientes al revocar la elección."
+      ],
+      "referencias": [
+        "https://owasp.github.io/www-project-mobile-top-10/2023-risks/m6-inadequate-privacy-controls.html",
+        "https://mas.owasp.org/MASVS/controls/MASVS-PRIVACY-3/",
+        "https://mas.owasp.org/MASVS/controls/MASVS-PRIVACY-4/"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "codigo",
+          "contexto": "El estado procede del registro de preferencias. Una decisión de una política anterior no permite activar automáticamente una finalidad nueva.",
+          "contenido": "static boolean activarAnalitica(String eleccion, long versionAceptada, long versionActual) {\n    return java.util.Objects.equals(eleccion, \"aceptada\")\n        && versionActual > 0\n        && versionAceptada == versionActual;\n}",
+          "referencias": [
+            "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/op2.html",
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Objects.html"
+          ]
+        },
+        "C#": {
+          "tipo": "codigo",
+          "contexto": "El estado procede del registro de preferencias. Una decisión de una política anterior no permite activar automáticamente una finalidad nueva.",
+          "contenido": "static bool ActivarAnalitica(string eleccion, long versionAceptada, long versionActual) {\n    return eleccion == \"aceptada\"\n        && versionActual > 0\n        && versionAceptada == versionActual;\n}",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/boolean-logical-operators",
+            "https://learn.microsoft.com/en-us/dotnet/api/system.string.equals"
+          ]
+        },
+        "PHP": {
+          "tipo": "codigo",
+          "contexto": "El estado procede del registro de preferencias. Una decisión de una política anterior no permite activar automáticamente una finalidad nueva.",
+          "contenido": "function activarAnalitica(string $eleccion, int $versionAceptada, int $versionActual): bool {\n    return $eleccion === \"aceptada\"\n        && $versionActual > 0\n        && $versionAceptada === $versionActual;\n}",
+          "referencias": [
+            "https://www.php.net/manual/es/language.operators.comparison.php",
+            "https://www.php.net/manual/es/language.operators.logical.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "codigo",
+          "contexto": "El estado procede del registro de preferencias. Una decisión de una política anterior no permite activar automáticamente una finalidad nueva.",
+          "contenido": "function activarAnalitica(eleccion: string, versionAceptada: number, versionActual: number): boolean {\n    return Number.isSafeInteger(versionAceptada)\n        && Number.isSafeInteger(versionActual)\n        && eleccion === \"aceptada\"\n        && versionActual > 0\n        && versionAceptada === versionActual;\n}",
+          "referencias": [
+            "https://www.typescriptlang.org/docs/handbook/2/narrowing",
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isSafeInteger"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Correlación de actividad mediante identificadores persistentes del dispositivo",
+      "descripcion": "Varios servicios reciben el mismo identificador estable del dispositivo para actividades que no requieren reconocer a la persona entre contextos.",
+      "impactoTecnico": "Los datos de distintas aplicaciones o finalidades podrían combinarse en un historial identificable que sobreviva a un cambio de cuenta.",
+      "recomendaciones": [
+        "Evitar identificadores permanentes del equipo.",
+        "Usar referencias independientes por finalidad y cuenta con duración limitada.",
+        "Retirar las referencias cuando termine su finalidad o se solicite su restablecimiento."
+      ],
+      "referencias": [
+        "https://owasp.github.io/www-project-mobile-top-10/2023-risks/m6-inadequate-privacy-controls.html",
+        "https://mas.owasp.org/MASVS/controls/MASVS-PRIVACY-2/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/User_Privacy_Protection_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "Se genera un identificador aleatorio específico de la finalidad. El servicio de referencias lo rota al cambiar la cuenta o vencer el periodo acordado. El generador de identificadores utiliza una fuente de aleatoriedad segura y no incluye ningún identificador permanente del dispositivo.",
+          "contenido": "if (!preferencias.autorizan(finalidad)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nvar referencia = identificadores.temporalPorCuentaYUso(cuenta, finalidad);\nvar evento = metricas.resumenMinimo(referencia, tipoPermitido);\nreturn canal.enviar(evento);",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/security/SecureRandom.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "Se genera un identificador aleatorio específico de la finalidad. El servicio de referencias lo rota al cambiar la cuenta o vencer el periodo acordado. El generador de identificadores utiliza una fuente de aleatoriedad segura y no incluye ningún identificador permanente del dispositivo.",
+          "contenido": "if (!preferencias.Autorizan(finalidad)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nvar referencia = identificadores.TemporalPorCuentaYUso(cuenta, finalidad);\nvar evento = metricas.ResumenMinimo(referencia, tipoPermitido);\nreturn canal.Enviar(evento);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.randomnumbergenerator.getbytes"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "Se genera un identificador aleatorio específico de la finalidad. El servicio de referencias lo rota al cambiar la cuenta o vencer el periodo acordado. El generador de identificadores utiliza una fuente de aleatoriedad segura y no incluye ningún identificador permanente del dispositivo.",
+          "contenido": "if (!($preferencias->autorizan($finalidad))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\n$referencia = $identificadores->temporalPorCuentaYUso($cuenta, $finalidad);\n$evento = $metricas->resumenMinimo($referencia, $tipoPermitido);\nreturn $canal->enviar($evento);",
+          "referencias": [
+            "https://www.php.net/manual/es/function.random-bytes.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "Se genera un identificador aleatorio específico de la finalidad. El servicio de referencias lo rota al cambiar la cuenta o vencer el periodo acordado. El generador de identificadores utiliza una fuente de aleatoriedad segura y no incluye ningún identificador permanente del dispositivo.",
+          "contenido": "if (!preferencias.autorizan(finalidad)) {\n    throw new Error(\"Operación rechazada\");\n}\nconst referencia = identificadores.temporalPorCuentaYUso(cuenta, finalidad);\nconst evento = metricas.resumenMinimo(referencia, tipoPermitido);\nreturn canal.enviar(evento);",
+          "referencias": [
+            "https://nodejs.org/docs/latest-v24.x/api/crypto.html#cryptorandombytessize-callback"
+          ]
+        }
+      }
+    }
+  ]
+}

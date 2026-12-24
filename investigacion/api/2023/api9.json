@@ -1,0 +1,171 @@
+{
+  "categoria": {
+    "lista": "api",
+    "anio": 2023,
+    "codigo": "API9:2023",
+    "nombre": "Gestión inadecuada del inventario"
+  },
+  "revision": {
+    "estado": "Revisión técnica completada",
+    "fechaInvestigacion": "2026-12-23",
+    "alcance": "Ciclo de vida de versiones, entornos publicados y transferencias a terceros.",
+    "criterio": "Cada ficha pertenece a esta categoría. Las referencias generales documentan la debilidad y las de cada lenguaje respaldan el ejemplo. En el pseudocódigo, las operaciones de dominio representan servicios de la aplicación.",
+    "variantesAgrupadas": []
+  },
+  "hallazgos": [
+    {
+      "nombre": "Versiones retiradas que siguen recibiendo tráfico",
+      "descripcion": "Una versión se marca como retirada en el inventario, pero conserva rutas públicas o asignaciones activas en algún entorno.",
+      "impactoTecnico": "Los consumidores podrían seguir utilizando implementaciones sin mantenimiento o con reglas distintas de la versión vigente.",
+      "recomendaciones": [
+        "Asignar una fecha de retiro y un responsable a cada versión.",
+        "Comparar el inventario con las rutas desplegadas.",
+        "Cerrar el acceso en todas las entradas y comprobar que el tráfico residual se ha eliminado."
+      ],
+      "referencias": [
+        "https://api-security.owasp.org/editions/2023/en/0xa9-improper-inventory-management/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "codigo",
+          "contexto": "El control decide qué versiones pueden seguir recibiendo tráfico. Se evalúa al desplegar y al vencer el plazo. Si devuelve falso, se deshabilitan todas las rutas de esa versión y se comprueba el retiro en cada entorno.",
+          "contenido": "static boolean versionPublicable(long ahora, long retiro, boolean responsable) {\n    return responsable\n        && ahora >= 0\n        && ahora < retiro;\n}",
+          "referencias": [
+            "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/op2.html"
+          ]
+        },
+        "C#": {
+          "tipo": "codigo",
+          "contexto": "El control decide qué versiones pueden seguir recibiendo tráfico. Se evalúa al desplegar y al vencer el plazo. Si devuelve falso, se deshabilitan todas las rutas de esa versión y se comprueba el retiro en cada entorno.",
+          "contenido": "static bool VersionPublicable(long ahora, long retiro, bool responsable) {\n    return responsable\n        && ahora >= 0\n        && ahora < retiro;\n}",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/boolean-logical-operators",
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/comparison-operators"
+          ]
+        },
+        "PHP": {
+          "tipo": "codigo",
+          "contexto": "El control decide qué versiones pueden seguir recibiendo tráfico. Se evalúa al desplegar y al vencer el plazo. Si devuelve falso, se deshabilitan todas las rutas de esa versión y se comprueba el retiro en cada entorno. El archivo que llama a la función usa declare(strict_types=1) y valida que los indicadores sean booleanos.",
+          "contenido": "function versionPublicable(int $ahora, int $retiro, bool $responsable): bool {\n    return $responsable\n        && $ahora >= 0\n        && $ahora < $retiro;\n}",
+          "referencias": [
+            "https://www.php.net/manual/es/language.operators.comparison.php",
+            "https://www.php.net/manual/es/language.operators.logical.php",
+            "https://www.php.net/manual/es/language.types.declarations.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "codigo",
+          "contexto": "El control decide qué versiones pueden seguir recibiendo tráfico. Se evalúa al desplegar y al vencer el plazo. Si devuelve falso, se deshabilitan todas las rutas de esa versión y se comprueba el retiro en cada entorno.",
+          "contenido": "function versionPublicable(ahora: number, retiro: number, responsable: boolean): boolean {\n    return Number.isSafeInteger(ahora)\n        && Number.isSafeInteger(retiro)\n        && responsable === true\n        && ahora >= 0\n        && ahora < retiro;\n}",
+          "referencias": [
+            "https://www.typescriptlang.org/docs/handbook/2/narrowing",
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isSafeInteger"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Entornos de prueba expuestos con datos de producción",
+      "descripcion": "Las copias de prueba no figuran en el inventario de servicios externos y reciben datos reales pese a tener controles menos estrictos.",
+      "impactoTecnico": "La información podría quedar disponible en entornos con supervisión reducida, credenciales distintas o plazos de conservación indefinidos.",
+      "recomendaciones": [
+        "Inventariar los dominios y entornos antes de habilitar tráfico.",
+        "Usar datos sintéticos o debidamente anonimizados en pruebas.",
+        "Bloquear la publicación de entornos que no cumplan la política de aislamiento."
+      ],
+      "referencias": [
+        "https://api-security.owasp.org/editions/2023/en/0xa9-improper-inventory-management/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/User_Privacy_Protection_Cheat_Sheet.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "codigo",
+          "contexto": "El control se aplica solo a entornos de prueba. La clasificación del conjunto procede del catálogo de datos, independiente del equipo que despliega.",
+          "contenido": "static boolean pruebaAislada(String datos, boolean redPrivada, boolean inventariada) {\n    return java.util.Objects.equals(datos, \"sinteticos\")\n        && redPrivada\n        && inventariada;\n}",
+          "referencias": [
+            "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/op2.html",
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Objects.html"
+          ]
+        },
+        "C#": {
+          "tipo": "codigo",
+          "contexto": "El control se aplica solo a entornos de prueba. La clasificación del conjunto procede del catálogo de datos, independiente del equipo que despliega.",
+          "contenido": "static bool PruebaAislada(string datos, bool redPrivada, bool inventariada) {\n    return datos == \"sinteticos\"\n        && redPrivada\n        && inventariada;\n}",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/boolean-logical-operators",
+            "https://learn.microsoft.com/en-us/dotnet/api/system.string.equals"
+          ]
+        },
+        "PHP": {
+          "tipo": "codigo",
+          "contexto": "El control se aplica solo a entornos de prueba. La clasificación del conjunto procede del catálogo de datos, independiente del equipo que despliega. El archivo que llama a la función usa declare(strict_types=1) y valida que los indicadores sean booleanos.",
+          "contenido": "function pruebaAislada(string $datos, bool $redPrivada, bool $inventariada): bool {\n    return $datos === \"sinteticos\"\n        && $redPrivada\n        && $inventariada;\n}",
+          "referencias": [
+            "https://www.php.net/manual/es/language.operators.comparison.php",
+            "https://www.php.net/manual/es/language.operators.logical.php",
+            "https://www.php.net/manual/es/language.types.declarations.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "codigo",
+          "contexto": "El control se aplica solo a entornos de prueba. La clasificación del conjunto procede del catálogo de datos, independiente del equipo que despliega.",
+          "contenido": "function pruebaAislada(datos: string, redPrivada: boolean, inventariada: boolean): boolean {\n    return datos === \"sinteticos\"\n        && redPrivada === true\n        && inventariada === true;\n}",
+          "referencias": [
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Strict_equality",
+            "https://www.typescriptlang.org/docs/handbook/2/narrowing"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Intercambios de datos con terceros fuera del inventario",
+      "descripcion": "El inventario registra las rutas que reciben llamadas, pero omite integraciones salientes y las clases de datos que se transmiten a cada destinatario.",
+      "impactoTecnico": "Un cambio de proveedor o de finalidad podría dejar transferencias antiguas activas y dificultar la retirada de datos y permisos.",
+      "recomendaciones": [
+        "Mantener una relación de destinatarios, finalidades, campos y propietarios.",
+        "Comparar las conexiones activas con ese registro.",
+        "Detener transferencias no registradas o con aprobación vencida."
+      ],
+      "referencias": [
+        "https://api-security.owasp.org/editions/2023/en/0xa9-improper-inventory-management/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/User_Privacy_Protection_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El acuerdo aprobado debe cubrir destinatario, finalidad y selección exacta de campos. El conector conserva estas restricciones y vuelve a verificar su vigencia en cada envío.",
+          "contenido": "var acuerdo = inventario.buscar(destino, finalidad);\nif (!acuerdo.vigente(reloj.ahora())) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nif (!acuerdo.admiteTodos(campos)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nreturn conectores.activar(destino, finalidad, campos, acuerdo.id());",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Set.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El acuerdo aprobado debe cubrir destinatario, finalidad y selección exacta de campos. El conector conserva estas restricciones y vuelve a verificar su vigencia en cada envío.",
+          "contenido": "var acuerdo = inventario.Buscar(destino, finalidad);\nif (!acuerdo.Vigente(reloj.Ahora())) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nif (!acuerdo.AdmiteTodos(campos)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nreturn conectores.Activar(destino, finalidad, campos, acuerdo.Id());",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.hashset-1.issubsetof"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El acuerdo aprobado debe cubrir destinatario, finalidad y selección exacta de campos. El conector conserva estas restricciones y vuelve a verificar su vigencia en cada envío.",
+          "contenido": "$acuerdo = $inventario->buscar($destino, $finalidad);\nif (!($acuerdo->vigente($reloj->ahora()))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nif (!($acuerdo->admiteTodos($campos))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nreturn $conectores->activar($destino, $finalidad, $campos, $acuerdo->id());",
+          "referencias": [
+            "https://www.php.net/manual/es/function.in-array.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El acuerdo aprobado debe cubrir destinatario, finalidad y selección exacta de campos. El conector conserva estas restricciones y vuelve a verificar su vigencia en cada envío.",
+          "contenido": "const acuerdo = inventario.buscar(destino, finalidad);\nif (!acuerdo.vigente(reloj.ahora())) {\n    throw new Error(\"Operación rechazada\");\n}\nif (!acuerdo.admiteTodos(campos)) {\n    throw new Error(\"Operación rechazada\");\n}\nreturn conectores.activar(destino, finalidad, campos, acuerdo.id());",
+          "referencias": [
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/has"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,168 @@
+{
+  "categoria": {
+    "lista": "llm",
+    "anio": 2026,
+    "codigo": "LLM10:2026",
+    "nombre": "Manejo inadecuado de las salidas"
+  },
+  "revision": {
+    "estado": "Revisión técnica completada",
+    "fechaInvestigacion": "2026-12-23",
+    "alcance": "Uso de texto generado por el modelo en interfaces, motores de datos y documentos descargables.",
+    "criterio": "Cada ficha pertenece a esta categoría. Las referencias generales documentan la debilidad y las de cada lenguaje respaldan el ejemplo. En el pseudocódigo, las operaciones de dominio representan servicios de la aplicación.",
+    "variantesAgrupadas": []
+  },
+  "hallazgos": [
+    {
+      "nombre": "Interpretación activa de marcado generado por el modelo",
+      "descripcion": "La interfaz convierte la salida generada en contenido enriquecido y permite que esa salida defina elementos interactivos o enlaces sin pasar por una política de presentación.",
+      "impactoTecnico": "El contenido mostrado podría activar acciones no previstas, enviar datos a sitios ajenos o presentar enlaces distintos de los que aparenta el texto.",
+      "recomendaciones": [
+        "Presentar texto literal cuando no se requiera formato.",
+        "Si se admite marcado, desactivar el contenido activo y depurar el resultado final.",
+        "Permitir únicamente destinos y esquemas de navegación aprobados."
+      ],
+      "referencias": [
+        "https://genai.owasp.org/llm2026/llm102026-improper-output-handling/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "La vista admite un subconjunto de formato sin HTML incrustado. La depuración opera después de convertir el marcado y bloquea también recursos remotos.",
+          "contenido": "var arbol = marcado.interpretarSinHtml(textoModelo);\nvar vista = renderizador.convertir(arbol);\nvar segura = depurador.permitirSoloFormatoBasico(vista);\nreturn interfaz.mostrarSinRecursosExternos(segura);",
+          "referencias": [
+            "https://owasp.org/www-project-java-html-sanitizer/"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "La vista admite un subconjunto de formato sin HTML incrustado. La depuración opera después de convertir el marcado y bloquea también recursos remotos.",
+          "contenido": "var arbol = marcado.InterpretarSinHtml(textoModelo);\nvar vista = renderizador.Convertir(arbol);\nvar segura = depurador.PermitirSoloFormatoBasico(vista);\nreturn interfaz.MostrarSinRecursosExternos(segura);",
+          "referencias": [
+            "https://github.com/mganss/HtmlSanitizer"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "La vista admite un subconjunto de formato sin HTML incrustado. La depuración opera después de convertir el marcado y bloquea también recursos remotos.",
+          "contenido": "$arbol = $marcado->interpretarSinHtml($textoModelo);\n$vista = $renderizador->convertir($arbol);\n$segura = $depurador->permitirSoloFormatoBasico($vista);\nreturn $interfaz->mostrarSinRecursosExternos($segura);",
+          "referencias": [
+            "https://symfony.com/doc/current/html_sanitizer.html"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "La vista admite un subconjunto de formato sin HTML incrustado. La depuración opera después de convertir el marcado y bloquea también recursos remotos.",
+          "contenido": "const arbol = marcado.interpretarSinHtml(textoModelo);\nconst vista = renderizador.convertir(arbol);\nconst segura = depurador.permitirSoloFormatoBasico(vista);\nreturn interfaz.mostrarSinRecursosExternos(segura);",
+          "referencias": [
+            "https://github.com/cure53/DOMPurify"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Ejecución directa de consultas propuestas por el modelo",
+      "descripcion": "El servicio transmite a un motor de datos instrucciones generadas en lenguaje libre, sin comprobar la estructura ni el alcance real de la operación.",
+      "impactoTecnico": "La consulta podría recuperar información fuera del ámbito solicitado o realizar cambios que el usuario no autorizó.",
+      "recomendaciones": [
+        "Definir un conjunto cerrado de operaciones de consulta.",
+        "Validar los argumentos de la propuesta y construir la operación con plantillas parametrizadas.",
+        "Restringir las consultas a los datos y operaciones autorizados para la tarea y limitar el volumen de resultados."
+      ],
+      "referencias": [
+        "https://genai.owasp.org/llm2026/llm102026-improper-output-handling/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El modelo propone filtros de un informe conocido. El ejecutor solo acepta el esquema de filtros, fija la organización de la sesión y limita las filas de salida.",
+          "contenido": "var filtros = esquema.leerFiltrosCerrados(propuesta);\nif (!politica.permiteInforme(persona, informe)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nvar plantilla = informes.consultaPredefinida(informe);\nreturn lectura.ejecutarConParametros(plantilla, sesion.ambito(), filtros, 100);",
+          "referencias": [
+            "https://jakarta.ee/specifications/jsonp/2.1/",
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/PreparedStatement.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El modelo propone filtros de un informe conocido. El ejecutor solo acepta el esquema de filtros, fija la organización de la sesión y limita las filas de salida.",
+          "contenido": "var filtros = esquema.LeerFiltrosCerrados(propuesta);\nif (!politica.PermiteInforme(persona, informe)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nvar plantilla = informes.ConsultaPredefinida(informe);\nreturn lectura.EjecutarConParametros(plantilla, sesion.Ambito(), filtros, 100);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/standard/serialization/system-text-json/overview",
+            "https://learn.microsoft.com/en-us/dotnet/framework/data/adonet/configuring-parameters-and-parameter-data-types"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El modelo propone filtros de un informe conocido. El ejecutor solo acepta el esquema de filtros, fija la organización de la sesión y limita las filas de salida.",
+          "contenido": "$filtros = $esquema->leerFiltrosCerrados($propuesta);\nif (!($politica->permiteInforme($persona, $informe))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\n$plantilla = $informes->consultaPredefinida($informe);\nreturn $lectura->ejecutarConParametros($plantilla, $sesion->ambito(), $filtros, 100);",
+          "referencias": [
+            "https://www.php.net/manual/es/function.json-decode.php",
+            "https://www.php.net/manual/es/pdo.prepare.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El modelo propone filtros de un informe conocido. El ejecutor solo acepta el esquema de filtros, fija la organización de la sesión y limita las filas de salida.",
+          "contenido": "const filtros = esquema.leerFiltrosCerrados(propuesta);\nif (!politica.permiteInforme(persona, informe)) {\n    throw new Error(\"Operación rechazada\");\n}\nconst plantilla = informes.consultaPredefinida(informe);\nreturn lectura.ejecutarConParametros(plantilla, sesion.ambito(), filtros, 100);",
+          "referencias": [
+            "https://zod.dev/basics",
+            "https://node-postgres.com/features/queries"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Interpretación de fórmulas en exportaciones generadas por el modelo",
+      "descripcion": "La aplicación entrega texto generado a una hoja de cálculo que puede interpretar el contenido de determinadas celdas como instrucciones en lugar de valores literales.",
+      "impactoTecnico": "Al abrir el archivo podrían ejecutarse cálculos o referencias externas no solicitadas y alterarse los resultados presentados.",
+      "recomendaciones": [
+        "Seleccionar un formato que permita indicar el tipo de celda.",
+        "Escribir las salidas generadas exclusivamente como texto y desactivar la detección de fórmulas.",
+        "Revisar el archivo final para descartar vínculos y expresiones activas no previstos."
+      ],
+      "referencias": [
+        "https://genai.owasp.org/llm2026/llm102026-improper-output-handling/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html",
+        "https://cwe.mitre.org/data/definitions/1236.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El escritor de libros permite fijar el tipo de la celda independientemente del contenido. El informe no admite fórmulas ni enlaces externos.",
+          "contenido": "var libro = informes.nuevoSinDeteccionDeFormulas();\nlibro.escribirCeldaDeTexto(fila, columna, textoModelo);\nvar archivo = libro.finalizar();\nif (!inspector.sinFormulasNiEnlacesExternos(archivo)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nreturn descargas.entregar(archivo);",
+          "referencias": [
+            "https://poi.apache.org/apidocs/dev/org/apache/poi/ss/usermodel/Cell.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El escritor de libros permite fijar el tipo de la celda independientemente del contenido. El informe no admite fórmulas ni enlaces externos.",
+          "contenido": "var libro = informes.NuevoSinDeteccionDeFormulas();\nlibro.EscribirCeldaDeTexto(fila, columna, textoModelo);\nvar archivo = libro.Finalizar();\nif (!inspector.SinFormulasNiEnlacesExternos(archivo)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nreturn descargas.Entregar(archivo);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.spreadsheet.cellvalues"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El escritor de libros permite fijar el tipo de la celda independientemente del contenido. El informe no admite fórmulas ni enlaces externos.",
+          "contenido": "$libro = $informes->nuevoSinDeteccionDeFormulas();\n$libro->escribirCeldaDeTexto($fila, $columna, $textoModelo);\n$archivo = $libro->finalizar();\nif (!($inspector->sinFormulasNiEnlacesExternos($archivo))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nreturn $descargas->entregar($archivo);",
+          "referencias": [
+            "https://phpspreadsheet.readthedocs.io/en/latest/topics/accessing-cells/"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El escritor de libros permite fijar el tipo de la celda independientemente del contenido. El informe no admite fórmulas ni enlaces externos.",
+          "contenido": "const libro = informes.nuevoSinDeteccionDeFormulas();\nlibro.escribirCeldaDeTexto(fila, columna, textoModelo);\nconst archivo = libro.finalizar();\nif (!inspector.sinFormulasNiEnlacesExternos(archivo)) {\n    throw new Error(\"Operación rechazada\");\n}\nreturn descargas.entregar(archivo);",
+          "referencias": [
+            "https://docs.sheetjs.com/docs/csf/cell/"
+          ]
+        }
+      }
+    }
+  ]
+}

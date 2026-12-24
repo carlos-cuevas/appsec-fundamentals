@@ -1,0 +1,627 @@
+{
+  "resumen": {
+    "estado": "Incorporado al catálogo",
+    "fechaInvestigacion": "2026-12-24",
+    "alcance": "Las cinco fichas se incorporaron al consolidado. La cobertura refleja las 40 categorías antes de esta ampliación y el motivo de cada propuesta.",
+    "totalCategorias": 5,
+    "totalHallazgos": 5,
+    "ejemplos": {
+      "codigo": 0,
+      "pseudocodigo": 20
+    }
+  },
+  "categorias": [
+    {
+      "categoria": {
+        "lista": "web",
+        "anio": 2025,
+        "codigo": "A07:2025",
+        "nombre": "Fallas de autenticación"
+      },
+      "revision": {
+        "estado": "Incorporada al catálogo",
+        "criterio": "La fijación de sesión ocurre durante la autenticación. Esta ficha se centra en la validez de una sesión después del cierre o el vencimiento."
+      },
+      "hallazgos": [
+        {
+          "nombre": "Sesiones aceptadas después del cierre o del vencimiento",
+          "descripcion": "El servidor sigue aceptando una sesión después de que se solicita su cierre o se alcanza alguno de los límites de duración. La eliminación del identificador en el cliente puede dejar vigente la sesión en el servicio.",
+          "impactoTecnico": "Una copia del identificador podría seguir permitiendo consultar información o ejecutar acciones con los permisos de la sesión anterior.",
+          "recomendaciones": [
+            "Mantener en el servidor el estado de revocación, la última actividad y el vencimiento absoluto de cada sesión.",
+            "Comprobar ambos plazos y la revocación antes de actualizar la actividad. Denegar el uso si falta información o la sesión ya venció.",
+            "Invalidar la sesión en todos los servidores al cerrarla y retirar la referencia del cliente."
+          ],
+          "referencias": [
+            "https://top10.owasp.org/2025/es/A07_2025-Authentication_Failures/",
+            "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"
+          ],
+          "ejemplos": {
+            "Java": {
+              "tipo": "pseudocodigo",
+              "contexto": "El almacén usa la hora del servidor. En una operación atómica comprueba la revocación y los límites absoluto y de inactividad antes de renovar la última actividad. Un error impide continuar. El cierre revoca la misma referencia en el almacén compartido.",
+              "contenido": "var sesion = sesiones.validarYActualizarSiActiva(id, reloj.ahora());\nif (sesion.isEmpty()) throw new SecurityException();\nreturn sesion.get().identidad();",
+              "referencias": [
+                "https://jakarta.ee/specifications/servlet/6.1/apidocs/jakarta.servlet/jakarta/servlet/http/HttpSession.html"
+              ]
+            },
+            "C#": {
+              "tipo": "pseudocodigo",
+              "contexto": "El almacén usa la hora del servidor. En una operación atómica comprueba la revocación y los límites absoluto y de inactividad antes de renovar la última actividad. Un error impide continuar. El cierre revoca la misma referencia en el almacén compartido.",
+              "contenido": "var sesion = await sesiones.ValidarYActualizarSiActivaAsync(id, reloj.Ahora());\nif (sesion is null) throw new UnauthorizedAccessException();\nreturn sesion.Identidad;",
+              "referencias": [
+                "https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.authentication.cookies.cookieauthenticationoptions.expiretimespan"
+              ]
+            },
+            "PHP": {
+              "tipo": "pseudocodigo",
+              "contexto": "El almacén usa la hora del servidor. En una operación atómica comprueba la revocación y los límites absoluto y de inactividad antes de renovar la última actividad. Un error impide continuar. El cierre revoca la misma referencia en el almacén compartido.",
+              "contenido": "$sesion = $sesiones->validarYActualizarSiActiva($id, $reloj->ahora());\nif ($sesion === null) throw new RuntimeException(\"Sesión inválida\");\nreturn $sesion->identidad();",
+              "referencias": [
+                "https://www.php.net/manual/en/features.session.security.management.php",
+                "https://www.php.net/manual/es/function.session-destroy.php"
+              ]
+            },
+            "TypeScript": {
+              "tipo": "pseudocodigo",
+              "contexto": "El almacén usa la hora del servidor. En una operación atómica comprueba la revocación y los límites absoluto y de inactividad antes de renovar la última actividad. Un error impide continuar. El cierre revoca la misma referencia en el almacén compartido.",
+              "contenido": "const sesion = await sesiones.validarYActualizarSiActiva(id, reloj.ahora());\nif (!sesion) throw new Error(\"Sesión inválida\");\nreturn sesion.identidad;",
+              "referencias": [
+                "https://expressjs.com/en/resources/middleware/session.html"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "categoria": {
+        "lista": "web",
+        "anio": 2025,
+        "codigo": "A09:2025",
+        "nombre": "Fallas en el registro y alertas de seguridad"
+      },
+      "revision": {
+        "estado": "Incorporada al catálogo",
+        "criterio": "La manipulación ocurre después de almacenar un evento válido. Es distinta de la inyección de contenido durante su registro."
+      },
+      "hallazgos": [
+        {
+          "nombre": "Registros de auditoría modificables por el proceso que los genera",
+          "descripcion": "La identidad que registra los eventos también puede sustituir o eliminar entradas anteriores sin un control independiente de conservación.",
+          "impactoTecnico": "Los registros existentes podrían perderse o modificarse. La reconstrucción de operaciones y la determinación de su secuencia podrían basarse en información incompleta o incorrecta.",
+          "recomendaciones": [
+            "Separar los permisos de incorporación, lectura, administración y eliminación de eventos.",
+            "Aplicar una política de conservación protegida en un destino independiente que impida modificar o eliminar los eventos durante el plazo definido.",
+            "Comprobar la recepción de cada evento y alertar por un canal independiente si falla la persistencia o cambia la política."
+          ],
+          "referencias": [
+            "https://top10.owasp.org/2025/es/A09_2025-Security_Logging_and_Alerting_Failures/",
+            "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html",
+            "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html"
+          ],
+          "ejemplos": {
+            "Java": {
+              "tipo": "pseudocodigo",
+              "contexto": "El repositorio impone retención protegida y admite únicamente nuevas entradas para la identidad emisora. No permite sobrescribir, borrar ni reducir la retención. La cola duradera conserva el evento hasta recibir una confirmación válida del repositorio.",
+              "contenido": "var evento = cola.leerPendiente();\nvar recibo = archivo.anexarUnaVez(evento.id(), evento);\nif (!recibo.confirmaRetencion(evento.id(), plazo)) {\n    alertas.notificarFallo();\n    throw new IllegalStateException();\n}\ncola.confirmar(evento.id());",
+              "referencias": [
+                "https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/java_s3_code_examples.html",
+                "https://www.slf4j.org/manual.html"
+              ]
+            },
+            "C#": {
+              "tipo": "pseudocodigo",
+              "contexto": "El repositorio impone retención protegida y admite únicamente nuevas entradas para la identidad emisora. No permite sobrescribir, borrar ni reducir la retención. La cola duradera conserva el evento hasta recibir una confirmación válida del repositorio.",
+              "contenido": "var evento = await cola.LeerPendienteAsync();\nvar recibo = await archivo.AnexarUnaVezAsync(evento.Id, evento);\nif (!recibo.ConfirmaRetencion(evento.Id, plazo)) {\n    await alertas.NotificarFalloAsync();\n    throw new InvalidOperationException();\n}\nawait cola.ConfirmarAsync(evento.Id);",
+              "referencias": [
+                "https://docs.aws.amazon.com/sdkfornet/v3/apidocs/items/S3/TGetObjectLockConfigurationRequest.html",
+                "https://learn.microsoft.com/en-us/dotnet/core/extensions/logging"
+              ]
+            },
+            "PHP": {
+              "tipo": "pseudocodigo",
+              "contexto": "El repositorio impone retención protegida y admite únicamente nuevas entradas para la identidad emisora. No permite sobrescribir, borrar ni reducir la retención. La cola duradera conserva el evento hasta recibir una confirmación válida del repositorio.",
+              "contenido": "$evento = $cola->leerPendiente();\n$recibo = $archivo->anexarUnaVez($evento->id(), $evento);\nif (!$recibo->confirmaRetencion($evento->id(), $plazo)) {\n    $alertas->notificarFallo();\n    throw new RuntimeException(\"Conservación no confirmada\");\n}\n$cola->confirmar($evento->id());",
+              "referencias": [
+                "https://docs.aws.amazon.com/aws-sdk-php/v3/api/api-s3-2006-03-01.html",
+                "https://www.php-fig.org/psr/psr-3/"
+              ]
+            },
+            "TypeScript": {
+              "tipo": "pseudocodigo",
+              "contexto": "El repositorio impone retención protegida y admite únicamente nuevas entradas para la identidad emisora. No permite sobrescribir, borrar ni reducir la retención. La cola duradera conserva el evento hasta recibir una confirmación válida del repositorio.",
+              "contenido": "const evento = await cola.leerPendiente();\nconst recibo = await archivo.anexarUnaVez(evento.id, evento);\nif (!recibo.confirmaRetencion(evento.id, plazo)) {\n    await alertas.notificarFallo();\n    throw new Error(\"Conservación no confirmada\");\n}\nawait cola.confirmar(evento.id);",
+              "referencias": [
+                "https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/client/s3/command/PutObjectCommand/",
+                "https://nodejs.org/api/diagnostics_channel.html"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "categoria": {
+        "lista": "api",
+        "anio": 2023,
+        "codigo": "API4:2023",
+        "nombre": "Consumo de recursos sin restricciones"
+      },
+      "revision": {
+        "estado": "Incorporada al catálogo",
+        "criterio": "Limita datos entrantes del consumidor antes de procesarlos. API10 aborda respuestas recibidas de un proveedor externo."
+      },
+      "hallazgos": [
+        {
+          "nombre": "Cargas entrantes sin límite de tamaño acumulado",
+          "descripcion": "El servicio acepta datos de entrada sin limitar el volumen total que puede recibir y procesar en una sola solicitud. Un límite por elemento puede resultar insuficiente cuando se admiten varias partes.",
+          "impactoTecnico": "Una solicitud podría ocupar el almacenamiento temporal, agotar la memoria o retener conexiones hasta interrumpir otras operaciones.",
+          "recomendaciones": [
+            "Definir límites para el cuerpo completo, cada elemento y la cantidad de partes desde la primera capa que recibe la solicitud.",
+            "Contabilizar los bytes realmente procesados durante la lectura y limitar también el volumen después de descomprimir.",
+            "Interrumpir las cargas que excedan el presupuesto y eliminar los datos parciales antes de liberar la reserva."
+          ],
+          "referencias": [
+            "https://api-security.owasp.org/editions/2023/en/0xa4-unrestricted-resource-consumption/",
+            "https://cheatsheetseries.owasp.org/cheatsheets/Denial_of_Service_Cheat_Sheet.html",
+            "https://cwe.mitre.org/data/definitions/770.html"
+          ],
+          "ejemplos": {
+            "Java": {
+              "tipo": "pseudocodigo",
+              "contexto": "El lector aplica los límites mientras recibe los datos, antes de almacenarlos o decodificarlos por completo. Cuenta todas las partes, detecta el primer byte excedente, descarta temporales al fallar y devuelve un error de tamaño. No depende de la longitud declarada.",
+              "contenido": "var limites = politica.limitesDeCarga(ruta);\ntry (var lote = receptor.leerPorPartesAcotadas(solicitud, limites)) {\n    lote.exigirRecepcionCompleta();\n    return almacen.publicarUnaVez(lote);\n}",
+              "referencias": [
+                "https://docs.spring.io/spring-boot/api/java/org/springframework/boot/servlet/autoconfigure/MultipartProperties.html",
+                "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/InputStream.html"
+              ]
+            },
+            "C#": {
+              "tipo": "pseudocodigo",
+              "contexto": "El lector aplica los límites mientras recibe los datos, antes de almacenarlos o decodificarlos por completo. Cuenta todas las partes, detecta el primer byte excedente, descarta temporales al fallar y devuelve un error de tamaño. No depende de la longitud declarada.",
+              "contenido": "var limites = politica.LimitesDeCarga(ruta);\nawait using var lote = await receptor.LeerAcotadoAsync(solicitud, limites, cancelacion);\nlote.ExigirRecepcionCompleta();\nreturn await almacen.PublicarUnaVezAsync(lote, cancelacion);",
+              "referencias": [
+                "https://learn.microsoft.com/en-us/aspnet/core/mvc/models/file-uploads",
+                "https://learn.microsoft.com/en-us/dotnet/api/system.io.stream"
+              ]
+            },
+            "PHP": {
+              "tipo": "pseudocodigo",
+              "contexto": "El lector aplica los límites mientras recibe los datos, antes de almacenarlos o decodificarlos por completo. Cuenta todas las partes, detecta el primer byte excedente, descarta temporales al fallar y devuelve un error de tamaño. No depende de la longitud declarada.",
+              "contenido": "$limites = $politica->limitesDeCarga($ruta);\n$lote = $receptor->leerPorPartesAcotadas($solicitud, $limites);\ntry {\n    $lote->exigirRecepcionCompleta();\n    return $almacen->publicarUnaVez($lote);\n} finally {\n    $lote->cerrar();\n}",
+              "referencias": [
+                "https://www.php.net/manual/en/ini.core.php",
+                "https://www.php.net/manual/en/function.fread.php"
+              ]
+            },
+            "TypeScript": {
+              "tipo": "pseudocodigo",
+              "contexto": "El lector aplica los límites mientras recibe los datos, antes de almacenarlos o decodificarlos por completo. Cuenta todas las partes, detecta el primer byte excedente, descarta temporales al fallar y devuelve un error de tamaño. No depende de la longitud declarada.",
+              "contenido": "const limites = politica.limitesDeCarga(ruta);\nconst lote = await receptor.leerPorPartesAcotadas(solicitud, limites);\ntry {\n    lote.exigirRecepcionCompleta();\n    return await almacen.publicarUnaVez(lote);\n} finally {\n    await lote.cerrar();\n}",
+              "referencias": [
+                "https://github.com/expressjs/multer",
+                "https://nodejs.org/api/stream.html"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "categoria": {
+        "lista": "moviles",
+        "anio": 2024,
+        "codigo": "M9",
+        "nombre": "Almacenamiento de datos inseguro"
+      },
+      "revision": {
+        "estado": "Incorporada al catálogo",
+        "criterio": "El problema es conservar información privada legible de forma persistente. Las fichas actuales se centran en respaldos, cambio de cuenta y archivos temporales."
+      },
+      "hallazgos": [
+        {
+          "nombre": "Datos privados persistentes en texto claro en el dispositivo",
+          "descripcion": "La aplicación conserva información privada en un almacenamiento local persistente sin aplicar la protección de confidencialidad que requiere su sensibilidad.",
+          "impactoTecnico": "El acceso a una copia de los archivos locales podría revelar el contenido de los registros sin necesidad de abrir la aplicación ni mantener una sesión activa.",
+          "recomendaciones": [
+            "Conservar únicamente los campos imprescindibles durante el periodo necesario.",
+            "Proteger los datos antes de persistirlos mediante cifrado autenticado con claves administradas por la plataforma y separadas de los registros.",
+            "Rechazar la escritura si falta el mecanismo de protección y retirar las copias legibles conforme a la política de conservación."
+          ],
+          "referencias": [
+            "https://owasp.github.io/www-project-mobile-top-10/2023-risks/m9-insecure-data-storage.html",
+            "https://mas.owasp.org/MASVS/controls/MASVS-STORAGE-1/",
+            "https://cwe.mitre.org/data/definitions/312.html"
+          ],
+          "ejemplos": {
+            "Java": {
+              "tipo": "pseudocodigo",
+              "contexto": "El adaptador nativo obtiene una clave protegida y sella los datos con cifrado autenticado. Genera un valor único por operación y guarda en el sobre solo los datos cifrados y los metadatos necesarios. Si la plataforma no ofrece esa protección, no se escribe ninguna copia. PHP representa el contrato del adaptador.",
+              "contenido": "var minimo = politica.datosLocalesNecesarios(registro);\nvar sobre = boveda.sellarOAbortar(cuenta, registro.id(), minimo);\nprivado.guardarAtomico(registro.id(), sobre);",
+              "referencias": [
+                "https://developer.android.com/privacy-and-security/keystore",
+                "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/javax/crypto/Cipher.html"
+              ]
+            },
+            "C#": {
+              "tipo": "pseudocodigo",
+              "contexto": "El adaptador nativo obtiene una clave protegida y sella los datos con cifrado autenticado. Genera un valor único por operación y guarda en el sobre solo los datos cifrados y los metadatos necesarios. Si la plataforma no ofrece esa protección, no se escribe ninguna copia. PHP representa el contrato del adaptador.",
+              "contenido": "var minimo = politica.DatosLocalesNecesarios(registro);\nvar sobre = await boveda.SellarOAbortarAsync(cuenta, registro.Id, minimo);\nawait privado.GuardarAtomicoAsync(registro.Id, sobre);",
+              "referencias": [
+                "https://learn.microsoft.com/en-us/dotnet/maui/platform-integration/storage/secure-storage",
+                "https://learn.microsoft.com/en-us/dotnet/api/android.security.keystore.keygenparameterspec.builder"
+              ]
+            },
+            "PHP": {
+              "tipo": "pseudocodigo",
+              "contexto": "El adaptador nativo obtiene una clave protegida y sella los datos con cifrado autenticado. Genera un valor único por operación y guarda en el sobre solo los datos cifrados y los metadatos necesarios. Si la plataforma no ofrece esa protección, no se escribe ninguna copia. PHP representa el contrato del adaptador.",
+              "contenido": "$minimo = $politica->datosLocalesNecesarios($registro);\n$sobre = $boveda->sellarOAbortar($cuenta, $registro->id(), $minimo);\n$privado->guardarAtomico($registro->id(), $sobre);",
+              "referencias": [
+                "https://www.php.net/manual/es/book.sodium.php",
+                "https://www.php.net/manual/en/language.oop5.interfaces.php"
+              ]
+            },
+            "TypeScript": {
+              "tipo": "pseudocodigo",
+              "contexto": "El adaptador nativo obtiene una clave protegida y sella los datos con cifrado autenticado. Genera un valor único por operación y guarda en el sobre solo los datos cifrados y los metadatos necesarios. Si la plataforma no ofrece esa protección, no se escribe ninguna copia. PHP representa el contrato del adaptador.",
+              "contenido": "const minimo = politica.datosLocalesNecesarios(registro);\nconst sobre = await boveda.sellarOAbortar(cuenta, registro.id, minimo);\nawait privado.guardarAtomico(registro.id, sobre);",
+              "referencias": [
+                "https://nodejs.org/docs/latest-v24.x/api/webcrypto.html",
+                "https://developer.mozilla.org/en-US/docs/Web/API/CryptoKey/extractable"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "categoria": {
+        "lista": "llm",
+        "anio": 2026,
+        "codigo": "LLM02:2026",
+        "nombre": "Divulgación de información sensible"
+      },
+      "revision": {
+        "estado": "Incorporada al catálogo",
+        "criterio": "El origen de la exposición es la incorporación de datos privados al entrenamiento. Se distingue de las consultas en tiempo de ejecución y de la manipulación intencional de los datos de ajuste."
+      },
+      "hallazgos": [
+        {
+          "nombre": "Memorización de información confidencial durante el ajuste del modelo",
+          "descripcion": "El conjunto de ajuste incorpora información confidencial sin una selección y depuración adecuadas. El modelo puede conservar contenido específico de algunos registros y reproducirlo en respuestas posteriores.",
+          "impactoTecnico": "Información restringida podría aparecer en salidas dirigidas a otras personas y continuar disponible en versiones derivadas aun después de retirar el registro original.",
+          "recomendaciones": [
+            "Excluir datos confidenciales que no sean necesarios o cuyo uso para el ajuste no esté autorizado.",
+            "Aplicar una selección explícita de campos, revisar el texto libre, retirar identificadores y reducir repeticiones antes de incorporar un conjunto.",
+            "Evaluar la posible reproducción de contenido restringido con datos sintéticos y detener la publicación si la versión incumple los límites de privacidad."
+          ],
+          "referencias": [
+            "https://genai.owasp.org/llm2026/llm022026-sensitive-information-disclosure/",
+            "https://cheatsheetseries.owasp.org/cheatsheets/User_Privacy_Protection_Cheat_Sheet.html"
+          ],
+          "ejemplos": {
+            "Java": {
+              "tipo": "pseudocodigo",
+              "contexto": "El conjunto solo admite dos valores de catálogos cerrados y no contiene texto libre. La revisión independiente incluye el riesgo de reidentificación y la autorización de uso. El conjunto aprobado se vincula a una versión inmutable antes de iniciar el ajuste.",
+              "contenido": "var datos = origen.exigirUsoAutorizado(lote);\nvar muestra = datos.proyectarCodigosValidados(\"tema\", \"resultado\");\nvar version = conjuntos.congelarSinDuplicados(muestra);\nif (!privacidad.aprueba(version)) throw new SecurityException();\nreturn ajuste.iniciar(version);",
+              "referencias": [
+                "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html",
+                "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Set.html"
+              ]
+            },
+            "C#": {
+              "tipo": "pseudocodigo",
+              "contexto": "El conjunto solo admite dos valores de catálogos cerrados y no contiene texto libre. La revisión independiente incluye el riesgo de reidentificación y la autorización de uso. El conjunto aprobado se vincula a una versión inmutable antes de iniciar el ajuste.",
+              "contenido": "var datos = origen.ExigirUsoAutorizado(lote);\nvar muestra = datos.ProyectarCodigosValidados(\"tema\", \"resultado\");\nvar version = conjuntos.CongelarSinDuplicados(muestra);\nif (!privacidad.Aprueba(version)) throw new UnauthorizedAccessException();\nreturn ajuste.Iniciar(version);",
+              "referencias": [
+                "https://learn.microsoft.com/en-us/dotnet/api/system.linq.enumerable.where?view=net-8.0",
+                "https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.hashset-1"
+              ]
+            },
+            "PHP": {
+              "tipo": "pseudocodigo",
+              "contexto": "El conjunto solo admite dos valores de catálogos cerrados y no contiene texto libre. La revisión independiente incluye el riesgo de reidentificación y la autorización de uso. El conjunto aprobado se vincula a una versión inmutable antes de iniciar el ajuste.",
+              "contenido": "$datos = $origen->exigirUsoAutorizado($lote);\n$muestra = $datos->proyectarCodigosValidados(\"tema\", \"resultado\");\n$version = $conjuntos->congelarSinDuplicados($muestra);\nif (!$privacidad->aprueba($version)) throw new RuntimeException(\"Sin aprobación\");\nreturn $ajuste->iniciar($version);",
+              "referencias": [
+                "https://www.php.net/manual/es/language.types.array.php",
+                "https://www.php.net/manual/es/function.in-array.php"
+              ]
+            },
+            "TypeScript": {
+              "tipo": "pseudocodigo",
+              "contexto": "El conjunto solo admite dos valores de catálogos cerrados y no contiene texto libre. La revisión independiente incluye el riesgo de reidentificación y la autorización de uso. El conjunto aprobado se vincula a una versión inmutable antes de iniciar el ajuste.",
+              "contenido": "const datos = await origen.exigirUsoAutorizado(lote);\nconst muestra = datos.proyectarCodigosValidados(\"tema\", \"resultado\");\nconst version = await conjuntos.congelarSinDuplicados(muestra);\nif (!(await privacidad.aprueba(version))) throw new Error(\"Sin aprobación\");\nreturn ajuste.iniciar(version);",
+              "referencias": [
+                "https://www.typescriptlang.org/docs/handbook/2/objects",
+                "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/has"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "cobertura": [
+    {
+      "codigo": "A01:2025",
+      "publicados": 14,
+      "revision": "Se distinguen los permisos de funciones, recursos, organizaciones, archivos y sesiones. La política de orígenes y la asignación masiva se revisan en A02 y A08.",
+      "fuente": "https://top10.owasp.org/2025/es/A01_2025-Broken_Access_Control/",
+      "propuesta": null
+    },
+    {
+      "codigo": "A02:2025",
+      "publicados": 4,
+      "revision": "Se cubren las opciones de diagnóstico, el procesamiento XML, las cookies y la política de lectura entre orígenes.",
+      "fuente": "https://top10.owasp.org/2025/es/A02_2025-Security_Misconfiguration/",
+      "propuesta": null
+    },
+    {
+      "codigo": "A03:2025",
+      "publicados": 3,
+      "revision": "Se revisa la resolución de dependencias y la separación entre validación y publicación. La integridad del paquete al instalar se trata en A08.",
+      "fuente": "https://top10.owasp.org/2025/es/A03_2025-Software_Supply_Chain_Failures/",
+      "propuesta": null
+    },
+    {
+      "codigo": "A04:2025",
+      "publicados": 3,
+      "revision": "Se separan los verificadores de contraseñas, la custodia de claves y el transporte de datos.",
+      "fuente": "https://top10.owasp.org/2025/es/A04_2025-Cryptographic_Failures/",
+      "propuesta": null
+    },
+    {
+      "codigo": "A05:2025",
+      "publicados": 3,
+      "revision": "Se diferencian los intérpretes de consultas, contenido web y comandos del sistema.",
+      "fuente": "https://top10.owasp.org/2025/es/A05_2025-Injection/",
+      "propuesta": null
+    },
+    {
+      "codigo": "A06:2025",
+      "publicados": 5,
+      "revision": "Se cubren las secuencias, las carreras por recursos, los cálculos y el diseño de caché y marcos.",
+      "fuente": "https://top10.owasp.org/2025/es/A06_2025-Insecure_Design/",
+      "propuesta": null
+    },
+    {
+      "codigo": "A07:2025",
+      "publicados": 3,
+      "revision": "La recuperación, la fijación de sesión y los intentos repetidos quedan cubiertos. Falta invalidar sesiones al cerrar o vencer.",
+      "fuente": "https://top10.owasp.org/2025/es/A07_2025-Authentication_Failures/",
+      "propuesta": "Sesiones aceptadas después del cierre o del vencimiento"
+    },
+    {
+      "codigo": "A08:2025",
+      "publicados": 4,
+      "revision": "Se diferencian la reconstrucción de objetos, las actualizaciones, la autenticidad de mensajes y el enlace de atributos.",
+      "fuente": "https://top10.owasp.org/2025/es/A08_2025-Software_or_Data_Integrity_Failures/",
+      "propuesta": null
+    },
+    {
+      "codigo": "A09:2025",
+      "publicados": 4,
+      "revision": "Se cubren la captura, la minimización, la estructura y las interrupciones. Falta proteger eventos ya almacenados frente a cambios o borrado.",
+      "fuente": "https://top10.owasp.org/2025/es/A09_2025-Security_Logging_and_Alerting_Failures/",
+      "propuesta": "Registros de auditoría modificables por el proceso que los genera"
+    },
+    {
+      "codigo": "A10:2025",
+      "publicados": 4,
+      "revision": "Se revisan las operaciones parciales, las decisiones ante fallos, los errores públicos y los reintentos inciertos.",
+      "fuente": "https://top10.owasp.org/2025/es/A10_2025-Mishandling_of_Exceptional_Conditions/",
+      "propuesta": null
+    },
+    {
+      "codigo": "API1:2023",
+      "publicados": 3,
+      "revision": "Se distinguen lotes, objetos subordinados y resultados diferidos. La consulta individual directa se aborda en Web A01.",
+      "fuente": "https://api-security.owasp.org/editions/2023/en/0xa1-broken-object-level-authorization/",
+      "propuesta": null
+    },
+    {
+      "codigo": "API2:2023",
+      "publicados": 3,
+      "revision": "Se cubren el destino de las credenciales, la rotación y la reautenticación para cambiar factores.",
+      "fuente": "https://api-security.owasp.org/editions/2023/en/0xa2-broken-authentication/",
+      "propuesta": null
+    },
+    {
+      "codigo": "API3:2023",
+      "publicados": 3,
+      "revision": "Se separan la proyección dinámica, las escrituras parciales y las inferencias por filtros u orden.",
+      "fuente": "https://api-security.owasp.org/editions/2023/en/0xa3-broken-object-property-level-authorization/",
+      "propuesta": null
+    },
+    {
+      "codigo": "API4:2023",
+      "publicados": 3,
+      "revision": "Se cubren el tamaño de resultados, el costo de consultas y los consumos facturados. Falta limitar el volumen total de las cargas entrantes.",
+      "fuente": "https://api-security.owasp.org/editions/2023/en/0xa4-unrestricted-resource-consumption/",
+      "propuesta": "Cargas entrantes sin límite de tamaño acumulado"
+    },
+    {
+      "codigo": "API5:2023",
+      "publicados": 3,
+      "revision": "Se distinguen permisos por operación, publicación administrativa y delegación entre servicios.",
+      "fuente": "https://api-security.owasp.org/editions/2023/en/0xa5-broken-function-level-authorization/",
+      "propuesta": null
+    },
+    {
+      "codigo": "API6:2023",
+      "publicados": 3,
+      "revision": "Se estudia el abuso acumulado de reservas, beneficios y envíos, incluso con solicitudes válidas.",
+      "fuente": "https://api-security.owasp.org/editions/2023/en/0xa6-unrestricted-access-to-sensitive-business-flows/",
+      "propuesta": null
+    },
+    {
+      "codigo": "API7:2023",
+      "publicados": 3,
+      "revision": "Se validan redirecciones, resolución de direcciones y cambios de destino. El caso básico de selección de servicio se trata en Web A01.",
+      "fuente": "https://api-security.owasp.org/editions/2023/en/0xa7-server-side-request-forgery/",
+      "propuesta": null
+    },
+    {
+      "codigo": "API8:2023",
+      "publicados": 3,
+      "revision": "Se cubren métodos no contratados, interpretación del cuerpo y confianza en intermediarios.",
+      "fuente": "https://api-security.owasp.org/editions/2023/en/0xa8-security-misconfiguration/",
+      "propuesta": null
+    },
+    {
+      "codigo": "API9:2023",
+      "publicados": 3,
+      "revision": "Se consideran versiones, entornos y transferencias de datos no inventariadas.",
+      "fuente": "https://api-security.owasp.org/editions/2023/en/0xa9-improper-inventory-management/",
+      "propuesta": null
+    },
+    {
+      "codigo": "API10:2023",
+      "publicados": 3,
+      "revision": "Se separan el formato, los tiempos de espera y el tamaño de las respuestas de proveedores.",
+      "fuente": "https://api-security.owasp.org/editions/2023/en/0xaa-unsafe-consumption-of-apis/",
+      "propuesta": null
+    },
+    {
+      "codigo": "M1",
+      "publicados": 3,
+      "revision": "Se distinguen secretos incluidos en el paquete, contraseñas guardadas y credenciales en enlaces de retorno.",
+      "fuente": "https://owasp.github.io/www-project-mobile-top-10/2023-risks/m1-improper-credential-usage.html",
+      "propuesta": null
+    },
+    {
+      "codigo": "M2",
+      "publicados": 3,
+      "revision": "Se cubren variantes del paquete, permisos añadidos por bibliotecas y firma vinculada a la compilación.",
+      "fuente": "https://owasp.github.io/www-project-mobile-top-10/2023-risks/m2-inadequate-supply-chain-security.html",
+      "propuesta": null
+    },
+    {
+      "codigo": "M3",
+      "publicados": 3,
+      "revision": "Se revisan el uso de la clave local, la reanudación de la interfaz y la autorización durante la sincronización.",
+      "fuente": "https://owasp.github.io/www-project-mobile-top-10/2023-risks/m3-insecure-authentication-authorization.html",
+      "propuesta": null
+    },
+    {
+      "codigo": "M4",
+      "publicados": 3,
+      "revision": "Se diferencian enlaces entrantes, formatos compartidos y mensajes entre una vista web y el dispositivo.",
+      "fuente": "https://owasp.github.io/www-project-mobile-top-10/2023-risks/m4-insufficient-input-output-validation.html",
+      "propuesta": null
+    },
+    {
+      "codigo": "M5",
+      "publicados": 3,
+      "revision": "Se cubren certificados, degradación del canal y contenido mixto.",
+      "fuente": "https://owasp.github.io/www-project-mobile-top-10/2023-risks/m5-insecure-communication.html",
+      "propuesta": null
+    },
+    {
+      "codigo": "M6",
+      "publicados": 3,
+      "revision": "Se evalúan la precisión de la ubicación, la activación de la telemetría y la correlación de identificadores.",
+      "fuente": "https://owasp.github.io/www-project-mobile-top-10/2023-risks/m6-inadequate-privacy-controls.html",
+      "propuesta": null
+    },
+    {
+      "codigo": "M7",
+      "publicados": 3,
+      "revision": "Se revisan la identidad de firma instalada, la vigencia de las evidencias y los metadatos del binario.",
+      "fuente": "https://owasp.github.io/www-project-mobile-top-10/2023-risks/m7-insufficient-binary-protection.html",
+      "propuesta": null
+    },
+    {
+      "codigo": "M8",
+      "publicados": 3,
+      "revision": "Se distinguen componentes expuestos, variantes de prueba y permisos temporales de intercambio.",
+      "fuente": "https://owasp.github.io/www-project-mobile-top-10/2023-risks/m8-security-misconfiguration.html",
+      "propuesta": null
+    },
+    {
+      "codigo": "M9",
+      "publicados": 3,
+      "revision": "Se consideran respaldos, cachés por cuenta y copias temporales. Falta proteger datos persistentes legibles en el almacenamiento local.",
+      "fuente": "https://owasp.github.io/www-project-mobile-top-10/2023-risks/m9-insecure-data-storage.html",
+      "propuesta": "Datos privados persistentes en texto claro en el dispositivo"
+    },
+    {
+      "codigo": "M10",
+      "publicados": 3,
+      "revision": "Se separan la aleatoriedad, la exportación de claves y la comprobación de integridad antes de usar datos.",
+      "fuente": "https://owasp.github.io/www-project-mobile-top-10/2023-risks/m10-insufficient-cryptography.html",
+      "propuesta": null
+    },
+    {
+      "codigo": "LLM01:2026",
+      "publicados": 3,
+      "revision": "Se revisan la autoridad de los mensajes, las instrucciones indirectas y la persistencia en la memoria.",
+      "fuente": "https://genai.owasp.org/llm2026/llm012026-prompt-injection/",
+      "propuesta": null
+    },
+    {
+      "codigo": "LLM02:2026",
+      "publicados": 3,
+      "revision": "Se cubren consultas, caché y trazas de inferencia. Falta el riesgo de reproducir información privada incorporada durante el ajuste.",
+      "fuente": "https://genai.owasp.org/llm2026/llm022026-sensitive-information-disclosure/",
+      "propuesta": "Memorización de información confidencial durante el ajuste del modelo"
+    },
+    {
+      "codigo": "LLM03:2026",
+      "publicados": 3,
+      "revision": "Se diferencian capacidades de herramientas, confirmación humana y delegación entre agentes.",
+      "fuente": "https://genai.owasp.org/llm2026/llm032026-excessive-agency/",
+      "propuesta": null
+    },
+    {
+      "codigo": "LLM04:2026",
+      "publicados": 3,
+      "revision": "Se cubren las versiones de modelo, el código de carga y las capacidades de conectores nuevos.",
+      "fuente": "https://genai.owasp.org/llm2026/llm042026-supply-chain/",
+      "propuesta": null
+    },
+    {
+      "codigo": "LLM05:2026",
+      "publicados": 3,
+      "revision": "Se revisan la procedencia, la manipulación de aportaciones y los efectos localizados del ajuste. La confidencialidad se trata en LLM02.",
+      "fuente": "https://genai.owasp.org/llm2026/llm052026-data-and-model-poisoning/",
+      "propuesta": null
+    },
+    {
+      "codigo": "LLM06:2026",
+      "publicados": 3,
+      "revision": "Se estudian el presupuesto total, los ciclos de herramientas y la cancelación de tareas.",
+      "fuente": "https://genai.owasp.org/llm2026/llm062026-unbounded-consumption/",
+      "propuesta": null
+    },
+    {
+      "codigo": "LLM07:2026",
+      "publicados": 3,
+      "revision": "Se separan las fuentes de afirmaciones, su vigencia y la corrección de cálculos.",
+      "fuente": "https://genai.owasp.org/llm2026/llm072026-misinformation/",
+      "propuesta": null
+    },
+    {
+      "codigo": "LLM08:2026",
+      "publicados": 3,
+      "revision": "Se cubren los secretos incluidos en instrucciones, la confianza en las reglas ocultas y la exposición del historial interno.",
+      "fuente": "https://genai.owasp.org/llm2026/llm082026-hidden-context-exposure/",
+      "propuesta": null
+    },
+    {
+      "codigo": "LLM09:2026",
+      "publicados": 3,
+      "revision": "Se revisan la separación de colecciones, la retirada de documentos y la compatibilidad de las representaciones.",
+      "fuente": "https://genai.owasp.org/llm2026/llm092026-vector-and-embedding-weaknesses/",
+      "propuesta": null
+    },
+    {
+      "codigo": "LLM10:2026",
+      "publicados": 3,
+      "revision": "Se distinguen los destinos de la salida generada en marcado, consultas y celdas de hojas de cálculo.",
+      "fuente": "https://genai.owasp.org/llm2026/llm102026-improper-output-handling/",
+      "propuesta": null
+    }
+  ]
+}

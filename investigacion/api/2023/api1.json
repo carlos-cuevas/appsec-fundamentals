@@ -1,0 +1,172 @@
+{
+  "categoria": {
+    "lista": "api",
+    "anio": 2023,
+    "codigo": "API1:2023",
+    "nombre": "Fallas de autorización a nivel de objeto"
+  },
+  "revision": {
+    "estado": "Revisión técnica completada",
+    "fechaInvestigacion": "2026-12-23",
+    "alcance": "Autorización de colecciones, relaciones entre objetos y resultados de tareas.",
+    "criterio": "Cada ficha pertenece a esta categoría. Las referencias generales documentan la debilidad y las de cada lenguaje respaldan el ejemplo. En el pseudocódigo, las operaciones de dominio representan servicios de la aplicación.",
+    "variantesAgrupadas": []
+  },
+  "hallazgos": [
+    {
+      "nombre": "Autorización parcial de objetos en operaciones por lotes",
+      "descripcion": "El servicio autoriza el primer elemento de una solicitud múltiple y extiende esa decisión al resto de los objetos recibidos.",
+      "impactoTecnico": "Una operación colectiva podría modificar objetos que pertenecen a otras cuentas o procesar solo una parte del lote sin indicarlo.",
+      "recomendaciones": [
+        "Obtener el conjunto autorizado para la acción concreta.",
+        "Compararlo con todos los identificadores únicos del lote.",
+        "Aplicar la decisión y los cambios bajo la misma transacción."
+      ],
+      "referencias": [
+        "https://api-security.owasp.org/editions/2023/en/0xa1-broken-object-level-authorization/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html",
+        "https://cwe.mitre.org/data/definitions/639.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "La operación es indivisible. Se rechazan listas vacías, objetos repetidos y cualquier diferencia entre los conjuntos antes de modificar registros. Todas las escrituras usan una transacción ya iniciada. Si una comprobación o escritura falla, el gestor revierte la operación completa. Los permisos permanecen vigentes bajo bloqueo hasta la confirmación. La actualización devuelve la cantidad de objetos procesados, incluidos los que ya tenían el valor solicitado.",
+          "contenido": "var ids = entrada.identificadoresUnicos();\nif (!(ids.cantidad() > 0 && ids.cantidad() == entrada.cantidad())) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nvar permitidos = politica.objetosEditables(persona, ids);\nif (!permitidos.mismosElementos(ids)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nvar filas = repositorio.actualizarLote(ids, cambio);\nif (filas != ids.cantidad()) {\n    throw new IllegalStateException(\"Lote incompleto\");\n}\ntransaccion.confirmar();",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Set.html",
+            "https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html",
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/Connection.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "La operación es indivisible. Se rechazan listas vacías, objetos repetidos y cualquier diferencia entre los conjuntos antes de modificar registros. Todas las escrituras usan una transacción ya iniciada. Si una comprobación o escritura falla, el gestor revierte la operación completa. Los permisos permanecen vigentes bajo bloqueo hasta la confirmación. La actualización devuelve la cantidad de objetos procesados, incluidos los que ya tenían el valor solicitado.",
+          "contenido": "var ids = entrada.IdentificadoresUnicos();\nif (!(ids.Cantidad() > 0 && ids.Cantidad() == entrada.Cantidad())) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nvar permitidos = politica.ObjetosEditables(persona, ids);\nif (!permitidos.MismosElementos(ids)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nvar filas = repositorio.ActualizarLote(ids, cambio);\nif (filas != ids.Cantidad()) {\n    throw new InvalidOperationException(\"Lote incompleto\");\n}\ntransaccion.Confirmar();",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.hashset-1.issubsetof",
+            "https://learn.microsoft.com/en-us/aspnet/core/security/authorization/resourcebased",
+            "https://learn.microsoft.com/en-us/ef/core/saving/transactions"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "La operación es indivisible. Se rechazan listas vacías, objetos repetidos y cualquier diferencia entre los conjuntos antes de modificar registros. Todas las escrituras usan una transacción ya iniciada. Si una comprobación o escritura falla, el gestor revierte la operación completa. La comparación de identificadores usa tipos y valores estrictos. Los permisos permanecen vigentes bajo bloqueo hasta la confirmación. La actualización devuelve la cantidad de objetos procesados, incluidos los que ya tenían el valor solicitado.",
+          "contenido": "$ids = $entrada->identificadoresUnicos();\nif (!($ids->cantidad() > 0 && $ids->cantidad() === $entrada->cantidad())) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\n$permitidos = $politica->objetosEditables($persona, $ids);\nif (!($permitidos->mismosElementos($ids))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\n$filas = $repositorio->actualizarLote($ids, $cambio);\nif ($filas !== $ids->cantidad()) {\n    throw new RuntimeException(\"Lote incompleto\");\n}\n$transaccion->confirmar();",
+          "referencias": [
+            "https://www.php.net/manual/es/function.in-array.php",
+            "https://symfony.com/doc/current/security/voters.html",
+            "https://www.php.net/manual/es/pdo.transactions.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "La operación es indivisible. Se rechazan listas vacías, objetos repetidos y cualquier diferencia entre los conjuntos antes de modificar registros. Todas las escrituras usan una transacción ya iniciada. Si una comprobación o escritura falla, el gestor revierte la operación completa. Los permisos permanecen vigentes bajo bloqueo hasta la confirmación. La actualización devuelve la cantidad de objetos procesados, incluidos los que ya tenían el valor solicitado. Las operaciones de almacenamiento representan pasos ya completados. Con un controlador asíncrono, se espera cada resultado antes de continuar.",
+          "contenido": "const ids = entrada.identificadoresUnicos();\nif (!(ids.cantidad() > 0 && ids.cantidad() === entrada.cantidad())) {\n    throw new Error(\"Operación rechazada\");\n}\nconst permitidos = politica.objetosEditables(persona, ids);\nif (!permitidos.mismosElementos(ids)) {\n    throw new Error(\"Operación rechazada\");\n}\nconst filas = repositorio.actualizarLote(ids, cambio);\nif (filas !== ids.cantidad()) {\n    throw new Error(\"Lote incompleto\");\n}\ntransaccion.confirmar();",
+          "referencias": [
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/has",
+            "https://github.com/stalniy/casl",
+            "https://node-postgres.com/features/transactions"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Acceso a subrecursos sin comprobar la relación con su contenedor",
+      "descripcion": "La solicitud identifica tanto un contenedor como un elemento interno. El servicio valida el contenedor, pero acepta un elemento que pertenece a otro.",
+      "impactoTecnico": "Una persona podría obtener elementos de proyectos o espacios que no administra, incluso cuando el identificador del contenedor es válido.",
+      "recomendaciones": [
+        "Resolver el elemento dentro del contenedor autorizado.",
+        "Exigir la relación de pertenencia y el permiso sobre el elemento en la misma consulta.",
+        "Responder de forma uniforme si la combinación no corresponde."
+      ],
+      "referencias": [
+        "https://api-security.owasp.org/editions/2023/en/0xa1-broken-object-level-authorization/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html",
+        "https://cwe.mitre.org/data/definitions/863.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "La consulta aplica la relación entre proyecto y adjunto, además de la política de lectura de la persona.",
+          "contenido": "var proyecto = proyectos.exigirLectura(persona, idProyecto);\nvar adjunto = adjuntos.buscarVisibleEn(persona, proyecto.id(), idAdjunto);\nif (!adjunto.existe()) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nreturn adjunto.contenido();",
+          "referencias": [
+            "https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "La consulta aplica la relación entre proyecto y adjunto, además de la política de lectura de la persona.",
+          "contenido": "var proyecto = proyectos.ExigirLectura(persona, idProyecto);\nvar adjunto = adjuntos.BuscarVisibleEn(persona, proyecto.Id(), idAdjunto);\nif (!adjunto.Existe()) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nreturn adjunto.Contenido();",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/aspnet/core/security/authorization/resourcebased"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "La consulta aplica la relación entre proyecto y adjunto, además de la política de lectura de la persona.",
+          "contenido": "$proyecto = $proyectos->exigirLectura($persona, $idProyecto);\n$adjunto = $adjuntos->buscarVisibleEn($persona, $proyecto->id(), $idAdjunto);\nif (!($adjunto->existe())) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nreturn $adjunto->contenido();",
+          "referencias": [
+            "https://symfony.com/doc/current/security/voters.html"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "La consulta aplica la relación entre proyecto y adjunto, además de la política de lectura de la persona.",
+          "contenido": "const proyecto = proyectos.exigirLectura(persona, idProyecto);\nconst adjunto = adjuntos.buscarVisibleEn(persona, proyecto.id(), idAdjunto);\nif (!adjunto.existe()) {\n    throw new Error(\"Operación rechazada\");\n}\nreturn adjunto.contenido();",
+          "referencias": [
+            "https://github.com/stalniy/casl"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Resultados de tareas asíncronas accesibles por su folio",
+      "descripcion": "Una interfaz comprueba el permiso para iniciar una tarea asíncrona, pero acepta su identificador como única condición para consultar el avance o recuperar el resultado.",
+      "impactoTecnico": "Otras identidades podrían conocer el estado de tareas ajenas o acceder a datos generados con permisos distintos de los suyos.",
+      "recomendaciones": [
+        "Vincular cada tarea a la identidad y al ámbito de acceso que la originaron.",
+        "Comprobar el permiso vigente sobre la tarea en cada consulta de estado y entrega de resultados.",
+        "Limitar la vigencia de los resultados y de las referencias que permiten recuperarlos."
+      ],
+      "referencias": [
+        "https://api-security.owasp.org/editions/2023/en/0xa1-broken-object-level-authorization/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El folio solo localiza la tarea. El servidor vuelve a comprobar el ámbito y el permiso de lectura al entregar el resultado. La búsqueda rechaza las tareas inexistentes antes de devolver un objeto.",
+          "contenido": "var tarea = tareas.buscarEnAmbito(folio, sesion.ambito());\nif (!politica.puedeConsultar(sesion.persona(), tarea)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nif (!(tarea.finalizada() && tarea.vigente())) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nreturn resultados.abrir(tarea);",
+          "referencias": [
+            "https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El folio solo localiza la tarea. El servidor vuelve a comprobar el ámbito y el permiso de lectura al entregar el resultado. La búsqueda rechaza las tareas inexistentes antes de devolver un objeto.",
+          "contenido": "var tarea = tareas.BuscarEnAmbito(folio, sesion.Ambito());\nif (!politica.PuedeConsultar(sesion.Persona(), tarea)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nif (!(tarea.Finalizada() && tarea.Vigente())) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nreturn resultados.Abrir(tarea);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/aspnet/core/security/authorization/resourcebased"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El folio solo localiza la tarea. El servidor vuelve a comprobar el ámbito y el permiso de lectura al entregar el resultado. La búsqueda rechaza las tareas inexistentes antes de devolver un objeto.",
+          "contenido": "$tarea = $tareas->buscarEnAmbito($folio, $sesion->ambito());\nif (!($politica->puedeConsultar($sesion->persona(), $tarea))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nif (!($tarea->finalizada() && $tarea->vigente())) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nreturn $resultados->abrir($tarea);",
+          "referencias": [
+            "https://symfony.com/doc/current/security/voters.html"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El folio solo localiza la tarea. El servidor vuelve a comprobar el ámbito y el permiso de lectura al entregar el resultado. La búsqueda rechaza las tareas inexistentes antes de devolver un objeto.",
+          "contenido": "const tarea = tareas.buscarEnAmbito(folio, sesion.ambito());\nif (!politica.puedeConsultar(sesion.persona(), tarea)) {\n    throw new Error(\"Operación rechazada\");\n}\nif (!(tarea.finalizada() && tarea.vigente())) {\n    throw new Error(\"Operación rechazada\");\n}\nreturn resultados.abrir(tarea);",
+          "referencias": [
+            "https://github.com/stalniy/casl"
+          ]
+        }
+      }
+    }
+  ]
+}

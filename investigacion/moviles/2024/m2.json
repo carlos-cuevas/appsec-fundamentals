@@ -1,0 +1,169 @@
+{
+  "categoria": {
+    "lista": "moviles",
+    "anio": 2024,
+    "codigo": "M2",
+    "nombre": "Seguridad insuficiente en la cadena de suministro"
+  },
+  "revision": {
+    "estado": "Revisión técnica completada",
+    "fechaInvestigacion": "2026-12-23",
+    "alcance": "Procedencia y contenido del paquete móvil antes de la firma.",
+    "criterio": "Cada ficha pertenece a esta categoría. Las referencias generales documentan la debilidad y las de cada lenguaje respaldan el ejemplo. En el pseudocódigo, las operaciones de dominio representan servicios de la aplicación.",
+    "variantesAgrupadas": []
+  },
+  "hallazgos": [
+    {
+      "nombre": "Bibliotecas móviles incorporadas fuera del inventario de versiones",
+      "descripcion": "El inventario de componentes se obtiene del proyecto principal sin contrastarlo con las bibliotecas que realmente contiene cada variante del paquete móvil distribuido.",
+      "impactoTecnico": "Una biblioteca desactualizada podría seguir activa en determinadas arquitecturas aunque el componente principal se haya corregido.",
+      "recomendaciones": [
+        "Inspeccionar el contenido de cada variante distribuida.",
+        "Identificar bibliotecas nativas por versión y huella.",
+        "Comparar el resultado con el inventario aprobado antes de la firma."
+      ],
+      "referencias": [
+        "https://owasp.github.io/www-project-mobile-top-10/2023-risks/m2-inadequate-supply-chain-security.html",
+        "https://mas.owasp.org/MASVS/controls/MASVS-CODE-3/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Vulnerable_Dependency_Management_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "Se revisan todas las arquitecturas incluidas en el paquete final. El inventario firmado identifica las versiones autorizadas para esa entrega. En el ejemplo, el paquete se distribuye como archivo ZIP. Un lector de archivos enumera su contenido y el inventario autorizado aporta las huellas esperadas.",
+          "contenido": "var componentes = paquetes.extraerBibliotecasDeTodasLasVariantes(paquete);\nif (!componentes.coberturaCompleta()) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nif (!inventario.coincidePorVersionYHuella(componentes)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nentrega.habilitarFirma(paquete);",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/zip/ZipFile.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "Se revisan todas las arquitecturas incluidas en el paquete final. El inventario firmado identifica las versiones autorizadas para esa entrega. En el ejemplo, el paquete se distribuye como archivo ZIP. Un lector de archivos enumera su contenido y el inventario autorizado aporta las huellas esperadas.",
+          "contenido": "var componentes = paquetes.ExtraerBibliotecasDeTodasLasVariantes(paquete);\nif (!componentes.CoberturaCompleta()) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nif (!inventario.CoincidePorVersionYHuella(componentes)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nentrega.HabilitarFirma(paquete);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/system.io.compression.ziparchive"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "Se revisan todas las arquitecturas incluidas en el paquete final. El inventario firmado identifica las versiones autorizadas para esa entrega. En el ejemplo, el paquete se distribuye como archivo ZIP. Un lector de archivos enumera su contenido y el inventario autorizado aporta las huellas esperadas.",
+          "contenido": "$componentes = $paquetes->extraerBibliotecasDeTodasLasVariantes($paquete);\nif (!($componentes->coberturaCompleta())) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nif (!($inventario->coincidePorVersionYHuella($componentes))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\n$entrega->habilitarFirma($paquete);",
+          "referencias": [
+            "https://www.php.net/manual/es/class.ziparchive.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "Se revisan todas las arquitecturas incluidas en el paquete final. El inventario firmado identifica las versiones autorizadas para esa entrega. En el ejemplo, el paquete se distribuye como archivo ZIP. Un lector de archivos enumera su contenido y el inventario autorizado aporta las huellas esperadas.",
+          "contenido": "const componentes = paquetes.extraerBibliotecasDeTodasLasVariantes(paquete);\nif (!componentes.coberturaCompleta()) {\n    throw new Error(\"Operación rechazada\");\n}\nif (!inventario.coincidePorVersionYHuella(componentes)) {\n    throw new Error(\"Operación rechazada\");\n}\nentrega.habilitarFirma(paquete);",
+          "referencias": [
+            "https://github.com/thejoshwolfe/yauzl"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Dependencias que añaden permisos sin revisión",
+      "descripcion": "La integración de un componente externo modifica las capacidades que declara la aplicación al combinar sus archivos de configuración.",
+      "impactoTecnico": "La versión publicada podría acceder a recursos del dispositivo que el producto no requiere o exponer componentes adicionales a otras aplicaciones.",
+      "recomendaciones": [
+        "Comparar los permisos efectivos del paquete con la versión aprobada.",
+        "Revisar las incorporaciones de cada dependencia y eliminar capacidades sin finalidad justificada.",
+        "Bloquear la publicación ante ampliaciones no aprobadas."
+      ],
+      "referencias": [
+        "https://owasp.github.io/www-project-mobile-top-10/2023-risks/m2-inadequate-supply-chain-security.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Software_Supply_Chain_Security_Cheat_Sheet.html",
+        "https://mas.owasp.org/MASVS/controls/MASVS-PRIVACY-1/"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El control de entrega examina la configuración combinada de la variante final y vincula cada ampliación a una aprobación documentada.",
+          "contenido": "var efectivos = paquetes.permisosFinales(variante);\nvar nuevos = conjuntos.diferencia(efectivos, versionAnterior);\nif (!aprobaciones.cubrenTodos(nuevos, variante)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nif (!politica.soloPermisosNecesarios(efectivos)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nentrega.aceptar(variante);",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Set.html",
+            "https://developer.android.com/build/manage-manifests"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El control de entrega examina la configuración combinada de la variante final y vincula cada ampliación a una aprobación documentada.",
+          "contenido": "var efectivos = paquetes.PermisosFinales(variante);\nvar nuevos = conjuntos.Diferencia(efectivos, versionAnterior);\nif (!aprobaciones.CubrenTodos(nuevos, variante)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nif (!politica.SoloPermisosNecesarios(efectivos)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nentrega.Aceptar(variante);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.hashset-1.issubsetof"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El control de entrega examina la configuración combinada de la variante final y vincula cada ampliación a una aprobación documentada. La comparación de identificadores usa tipos y valores estrictos.",
+          "contenido": "$efectivos = $paquetes->permisosFinales($variante);\n$nuevos = $conjuntos->diferencia($efectivos, $versionAnterior);\nif (!($aprobaciones->cubrenTodos($nuevos, $variante))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nif (!($politica->soloPermisosNecesarios($efectivos))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\n$entrega->aceptar($variante);",
+          "referencias": [
+            "https://www.php.net/manual/es/function.in-array.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El control de entrega examina la configuración combinada de la variante final y vincula cada ampliación a una aprobación documentada.",
+          "contenido": "const efectivos = paquetes.permisosFinales(variante);\nconst nuevos = conjuntos.diferencia(efectivos, versionAnterior);\nif (!aprobaciones.cubrenTodos(nuevos, variante)) {\n    throw new Error(\"Operación rechazada\");\n}\nif (!politica.soloPermisosNecesarios(efectivos)) {\n    throw new Error(\"Operación rechazada\");\n}\nentrega.aceptar(variante);",
+          "referencias": [
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/has"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Firma de aplicaciones sin vinculación con la versión revisada",
+      "descripcion": "El proceso que firma el paquete móvil acepta archivos entregados por un trabajo distinto al que produjo la versión revisada.",
+      "impactoTecnico": "Podría distribuirse una compilación diferente bajo la identidad legítima del editor, con los permisos de actualización de la aplicación instalada.",
+      "recomendaciones": [
+        "Proteger la identidad de firma en un servicio dedicado.",
+        "Exigir evidencia de procedencia que relacione la revisión, la variante y el paquete.",
+        "Autorizar la firma únicamente sobre la huella aprobada."
+      ],
+      "referencias": [
+        "https://owasp.github.io/www-project-mobile-top-10/2023-risks/m2-inadequate-supply-chain-security.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/CI_CD_Security_Cheat_Sheet.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Software_Supply_Chain_Security_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El servicio de firma comprueba la procedencia del paquete y exige que la revisión aprobada incluya la huella exacta de la variante. El depósito devuelve contenido inmutable y el firmante utiliza una clave protegida.",
+          "contenido": "var evidencia = constructor.verificarProcedencia(referencia);\nif (!revision.aprueba(evidencia.cambio(), evidencia.variante(), evidencia.huella())) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nvar paquete = deposito.abrirPorHuella(evidencia.huella());\nreturn firmante.firmarVersion(paquete, evidencia);",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/security/Signature.html",
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/security/MessageDigest.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El servicio de firma comprueba la procedencia del paquete y exige que la revisión aprobada incluya la huella exacta de la variante. El depósito devuelve contenido inmutable y el firmante utiliza una clave protegida.",
+          "contenido": "var evidencia = constructor.VerificarProcedencia(referencia);\nif (!revision.Aprueba(evidencia.Cambio(), evidencia.Variante(), evidencia.Huella())) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nvar paquete = deposito.AbrirPorHuella(evidencia.Huella());\nreturn firmante.FirmarVersion(paquete, evidencia);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.rsa.signdata",
+            "https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.sha256.hashdata"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El servicio de firma comprueba la procedencia del paquete y exige que la revisión aprobada incluya la huella exacta de la variante. El depósito devuelve contenido inmutable y el firmante utiliza una clave protegida.",
+          "contenido": "$evidencia = $constructor->verificarProcedencia($referencia);\nif (!($revision->aprueba($evidencia->cambio(), $evidencia->variante(), $evidencia->huella()))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\n$paquete = $deposito->abrirPorHuella($evidencia->huella());\nreturn $firmante->firmarVersion($paquete, $evidencia);",
+          "referencias": [
+            "https://www.php.net/manual/es/function.openssl-sign.php",
+            "https://www.php.net/manual/es/function.hash-file.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El servicio de firma comprueba la procedencia del paquete y exige que la revisión aprobada incluya la huella exacta de la variante. El depósito devuelve contenido inmutable y el firmante utiliza una clave protegida.",
+          "contenido": "const evidencia = constructor.verificarProcedencia(referencia);\nif (!revision.aprueba(evidencia.cambio(), evidencia.variante(), evidencia.huella())) {\n    throw new Error(\"Operación rechazada\");\n}\nconst paquete = deposito.abrirPorHuella(evidencia.huella());\nreturn firmante.firmarVersion(paquete, evidencia);",
+          "referencias": [
+            "https://nodejs.org/docs/latest-v24.x/api/crypto.html#cryptosignalgorithm-data-key-callback",
+            "https://nodejs.org/docs/latest-v24.x/api/crypto.html#cryptocreatehashalgorithm-options"
+          ]
+        }
+      }
+    }
+  ]
+}

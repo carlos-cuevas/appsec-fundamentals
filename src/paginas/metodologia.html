@@ -1,0 +1,90 @@
+<main id="contenido-principal" tabindex="-1">
+  <header class="encabezado-pagina" id="metodologia-pruebas-web" tabindex="-1">
+    <h1>Metodología de pruebas de penetración web</h1>
+    <p>
+      Esta metodología organiza una evaluación manual de caja negra en cuatro fases. El alcance
+      autorizado define las aplicaciones, interfaces y entornos incluidos en la evaluación.
+    </p>
+  </header>
+
+  <ol class="flujo-metodologia" role="list" aria-label="Fases de la metodología">
+    <li>
+      <div class="encabezado-fase">
+        <span class="numero-fase" aria-hidden="true">01</span>
+        <h2>Reconocimiento <span class="nombre-original" lang="en">Reconnaissance</span></h2>
+      </div>
+      <p>
+        Reúne información pública sobre la aplicación, la organización y la infraestructura incluida en
+        el alcance. Describe qué servicio ofrece cada activo, en qué entorno opera y qué tecnologías
+        son visibles desde el exterior. El resultado es un inventario inicial de los activos y su
+        contexto.
+      </p>
+      <div class="referencias-fase">
+        <h3>Herramientas</h3>
+        <ul class="herramientas" role="list">
+          <li><a href="https://www.google.com/advanced_search?hl=es">Búsqueda avanzada de Google (Google Hacking)</a></li>
+          <li><a href="https://www.wappalyzer.com/extension">Wappalyzer</a></li>
+        </ul>
+      </div>
+    </li>
+    <li>
+      <div class="encabezado-fase">
+        <span class="numero-fase" aria-hidden="true">02</span>
+        <h2>Mapeo <span class="nombre-original" lang="en">Mapping</span></h2>
+      </div>
+      <p>
+        Describe los componentes, las interfaces y los flujos de la aplicación. El mapa muestra qué
+        páginas, rutas de API y servicios intervienen en cada operación observada, cómo circulan los
+        datos y qué funciones requieren una sesión o un rol específico. Esto permite situar cada
+        hallazgo en el flujo al que pertenece.
+      </p>
+      <div class="referencias-fase">
+        <h3>Herramientas</h3>
+        <ul class="herramientas" role="list">
+          <li><a href="https://portswigger.net/burp/documentation/desktop/tools/target/site-map">Burp Suite Site Map</a></li>
+          <li><a href="https://docs.caido.io/app/quickstart/http_history.html">Caido HTTP History</a></li>
+        </ul>
+      </div>
+    </li>
+    <li>
+      <div class="encabezado-fase">
+        <span class="numero-fase" aria-hidden="true">03</span>
+        <h2>Descubrimiento <span class="nombre-original" lang="en">Discovery</span></h2>
+      </div>
+      <p>
+        Examina el comportamiento de la aplicación para identificar posibles debilidades en el cliente
+        o el servidor. La revisión contrasta lo observado con los controles esperados de acceso,
+        gestión de sesión, protección de datos y configuración. Cada hallazgo preliminar identifica el
+        componente afectado, el comportamiento observado y el control que requiere validación.
+      </p>
+      <div class="referencias-fase">
+        <h3>Herramientas</h3>
+        <ul class="herramientas" role="list">
+          <li><a href="https://portswigger.net/burp/documentation/desktop/tools/repeater">Burp Suite Repeater</a></li>
+          <li><a href="https://learning.postman.com/docs/use/send-requests/create-requests/request-basics">Postman API Client</a></li>
+        </ul>
+      </div>
+    </li>
+    <li>
+      <div class="encabezado-fase">
+        <span class="numero-fase" aria-hidden="true">04</span>
+        <h2>Explotación <span class="nombre-original" lang="en">Exploitation</span></h2>
+      </div>
+      <p>
+        Confirma manualmente, dentro del alcance autorizado, si una debilidad produce un efecto de
+        seguridad observable. La validación permite determinar qué datos, funciones o servicios se ven
+        afectados y cuál es la consecuencia técnica o de negocio. La evidencia del impacto sustenta la
+        severidad del hallazgo y la prioridad de la corrección.
+      </p>
+      <div class="referencias-fase">
+        <h3>Herramientas</h3>
+        <ul class="herramientas" role="list">
+          <li><a href="https://portswigger.net/burp/documentation/desktop/tools/repeater">Burp Suite Repeater</a></li>
+          <li><a href="https://learning.postman.com/docs/use/send-requests/create-requests/request-basics">Postman API Client</a></li>
+        </ul>
+      </div>
+    </li>
+  </ol>
+
+  <p class="fuente-metodologia">Referencia del enfoque de cuatro fases. <a href="https://www.sans.org/event-downloads/31422/brochure.pdf#page=18">Programa SEC542 de SANS Institute</a>.</p>
+</main>

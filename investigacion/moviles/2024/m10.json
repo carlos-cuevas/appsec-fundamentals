@@ -1,0 +1,167 @@
+{
+  "categoria": {
+    "lista": "moviles",
+    "anio": 2024,
+    "codigo": "M10",
+    "nombre": "Criptografía insuficiente"
+  },
+  "revision": {
+    "estado": "Revisión técnica completada",
+    "fechaInvestigacion": "2026-12-23",
+    "alcance": "Servicios criptográficos de la plataforma. Los ejemplos de apoyo pueden ejecutarse en un servicio de confianza y el acceso al almacén local requiere un adaptador nativo.",
+    "criterio": "Cada ficha pertenece a esta categoría. Las referencias generales documentan la debilidad y las de cada lenguaje respaldan el ejemplo. En el pseudocódigo, las operaciones de dominio representan servicios de la aplicación.",
+    "variantesAgrupadas": []
+  },
+  "hallazgos": [
+    {
+      "nombre": "Generación de valores de seguridad con aleatoriedad inadecuada",
+      "descripcion": "Una operación utiliza valores derivados de fuentes de uso general o del momento de ejecución cuando necesita datos impredecibles.",
+      "impactoTecnico": "Los valores podrían repetirse entre instalaciones o dejar de ofrecer la independencia necesaria para proteger una operación.",
+      "recomendaciones": [
+        "Usar la fuente de aleatoriedad criptográfica de la plataforma.",
+        "Solicitar la cantidad de bytes que requiere el protocolo.",
+        "Interrumpir la operación si la fuente segura no está disponible."
+      ],
+      "referencias": [
+        "https://owasp.github.io/www-project-mobile-top-10/2023-risks/m10-insufficient-cryptography.html",
+        "https://mas.owasp.org/MASVS/controls/MASVS-CRYPTO-1/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html",
+        "https://cwe.mitre.org/data/definitions/338.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "codigo",
+          "contexto": "Se obtienen 32 bytes para un desafío aleatorio. La longitud es ilustrativa y el valor no se escribe en registros.",
+          "contenido": "static byte[] nuevoDesafio() {\n    byte[] bytes = new byte[32];\n    new java.security.SecureRandom().nextBytes(bytes);\n    return bytes;\n}",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/security/SecureRandom.html"
+          ]
+        },
+        "C#": {
+          "tipo": "codigo",
+          "contexto": "Se obtienen 32 bytes para un desafío aleatorio. La longitud es ilustrativa y el valor no se escribe en registros.",
+          "contenido": "static byte[] NuevoDesafio() {\n    return System.Security.Cryptography.RandomNumberGenerator.GetBytes(32);\n}",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.randomnumbergenerator.getbytes"
+          ]
+        },
+        "PHP": {
+          "tipo": "codigo",
+          "contexto": "Se obtienen 32 bytes para un desafío aleatorio. La longitud es ilustrativa y el valor no se escribe en registros.",
+          "contenido": "function nuevoDesafio(): string {\n    return random_bytes(32);\n}",
+          "referencias": [
+            "https://www.php.net/manual/es/function.random-bytes.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "codigo",
+          "contexto": "Se obtienen 32 bytes para un desafío aleatorio. La longitud es ilustrativa y el valor no se escribe en registros. Ejemplo para un componente de apoyo en Node.js.",
+          "contenido": "import { randomBytes } from \"node:crypto\";\n\nfunction nuevoDesafio(): Buffer {\n    return randomBytes(32);\n}",
+          "referencias": [
+            "https://nodejs.org/docs/latest-v24.x/api/crypto.html#cryptorandombytessize-callback"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Material de clave exportable desde el almacenamiento de la aplicación",
+      "descripcion": "Una clave destinada a proteger información del dispositivo se guarda como datos ordinarios que la aplicación puede copiar y transferir.",
+      "impactoTecnico": "La extracción de la clave podría permitir su uso en otro dispositivo, fuera de las restricciones de la instalación original.",
+      "recomendaciones": [
+        "Crear las claves mediante el proveedor protegido de la plataforma.",
+        "Restringir su exportación y los usos permitidos.",
+        "Invalidar las referencias al desvincular el dispositivo o cuando cambien las condiciones de protección."
+      ],
+      "referencias": [
+        "https://owasp.github.io/www-project-mobile-top-10/2023-risks/m10-insufficient-cryptography.html",
+        "https://mas.owasp.org/MASVS/controls/MASVS-CRYPTO-2/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Key_Management_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El adaptador representa un almacén que ejecuta operaciones sin exportar claves. Si no puede cumplir la política, la aplicación no persiste el dato sensible.",
+          "contenido": "var referencia = boveda.crearClaveNoExportable(alias, usoAutorizado);\nif (!boveda.cumpleProteccion(referencia, politica)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nreturn boveda.sellar(referencia, datos, contexto);",
+          "referencias": [
+            "https://developer.android.com/privacy-and-security/keystore"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El adaptador representa un almacén que ejecuta operaciones sin exportar claves. Si no puede cumplir la política, la aplicación no persiste el dato sensible. Las operaciones del dispositivo representan un adaptador nativo.",
+          "contenido": "var referencia = boveda.CrearClaveNoExportable(alias, usoAutorizado);\nif (!boveda.CumpleProteccion(referencia, politica)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nreturn boveda.Sellar(referencia, datos, contexto);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/interface",
+            "https://learn.microsoft.com/en-us/dotnet/api/android.security.keystore.keygenparameterspec.builder"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "Este pseudocódigo representa el contrato con un adaptador de plataforma. PHP por sí solo no tiene acceso a las funciones nativas del dispositivo. El adaptador representa un almacén que ejecuta operaciones sin exportar claves. Si no puede cumplir la política, la aplicación no persiste el dato sensible.",
+          "contenido": "$referencia = $boveda->crearClaveNoExportable($alias, $usoAutorizado);\nif (!($boveda->cumpleProteccion($referencia, $politica))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nreturn $boveda->sellar($referencia, $datos, $contexto);",
+          "referencias": [
+            "https://www.php.net/manual/en/language.oop5.interfaces.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El adaptador representa un almacén que ejecuta operaciones sin exportar claves. Si no puede cumplir la política, la aplicación no persiste el dato sensible. Las operaciones del dispositivo representan un adaptador nativo.",
+          "contenido": "const referencia = boveda.crearClaveNoExportable(alias, usoAutorizado);\nif (!boveda.cumpleProteccion(referencia, politica)) {\n    throw new Error(\"Operación rechazada\");\n}\nreturn boveda.sellar(referencia, datos, contexto);",
+          "referencias": [
+            "https://developer.mozilla.org/en-US/docs/Web/API/CryptoKey/extractable",
+            "https://www.typescriptlang.org/docs/handbook/2/objects.html"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Uso de datos locales antes de comprobar su integridad",
+      "descripcion": "La aplicación procesa información protegida antes de confirmar que el contenido corresponde al registro esperado y permanece íntegro.",
+      "impactoTecnico": "Datos alterados o intercambiados entre registros podrían cambiar el estado local, provocar errores de lectura o producir decisiones equivocadas.",
+      "recomendaciones": [
+        "Usar una biblioteca de cifrado autenticado que gestione los valores únicos requeridos.",
+        "Vincular el contenido a la cuenta y al identificador del registro.",
+        "Descartar la operación completa si falla la verificación."
+      ],
+      "referencias": [
+        "https://owasp.github.io/www-project-mobile-top-10/2023-risks/m10-insufficient-cryptography.html",
+        "https://mas.owasp.org/MASVS/controls/MASVS-CRYPTO-1/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El proveedor solo devuelve datos después de autenticar el contenido. El contexto se obtiene de la sesión activa y del registro solicitado, independientemente del archivo recibido. Si la autenticación falla, el adaptador descarta cualquier salida parcial y no la entrega al lector.",
+          "contenido": "var contexto = registros.contextoEsperado(cuenta, id);\nvar datos = boveda.abrirAutenticadoOAbortar(clave, sobre, contexto);\nif (!esquema.valido(datos)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nreturn registros.cargar(datos);",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/javax/crypto/Cipher.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El proveedor solo devuelve datos después de autenticar el contenido. El contexto se obtiene de la sesión activa y del registro solicitado, independientemente del archivo recibido. Las operaciones del dispositivo representan un adaptador nativo. Si la autenticación falla, el adaptador descarta cualquier salida parcial y no la entrega al lector.",
+          "contenido": "var contexto = registros.ContextoEsperado(cuenta, id);\nvar datos = boveda.AbrirAutenticadoOAbortar(clave, sobre, contexto);\nif (!esquema.Valido(datos)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nreturn registros.Cargar(datos);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.aesgcm.decrypt"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El proveedor solo devuelve datos después de autenticar el contenido. El contexto se obtiene de la sesión activa y del registro solicitado, independientemente del archivo recibido. Las operaciones del dispositivo representan un adaptador nativo. Si la autenticación falla, el adaptador descarta cualquier salida parcial y no la entrega al lector.",
+          "contenido": "$contexto = $registros->contextoEsperado($cuenta, $id);\n$datos = $boveda->abrirAutenticadoOAbortar($clave, $sobre, $contexto);\nif (!($esquema->valido($datos))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nreturn $registros->cargar($datos);",
+          "referencias": [
+            "https://www.php.net/manual/es/function.sodium-crypto-aead-xchacha20poly1305-ietf-decrypt.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El proveedor solo devuelve datos después de autenticar el contenido. El contexto se obtiene de la sesión activa y del registro solicitado, independientemente del archivo recibido. Las operaciones del dispositivo representan un adaptador nativo. Si la autenticación falla, el adaptador descarta cualquier salida parcial y no la entrega al lector.",
+          "contenido": "const contexto = registros.contextoEsperado(cuenta, id);\nconst datos = boveda.abrirAutenticadoOAbortar(clave, sobre, contexto);\nif (!esquema.valido(datos)) {\n    throw new Error(\"Operación rechazada\");\n}\nreturn registros.cargar(datos);",
+          "referencias": [
+            "https://nodejs.org/docs/latest-v24.x/api/webcrypto.html"
+          ]
+        }
+      }
+    }
+  ]
+}

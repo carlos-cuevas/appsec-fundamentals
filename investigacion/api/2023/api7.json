@@ -1,0 +1,168 @@
+{
+  "categoria": {
+    "lista": "api",
+    "anio": 2023,
+    "codigo": "API7:2023",
+    "nombre": "Falsificación de solicitudes del lado del servidor (SSRF)"
+  },
+  "revision": {
+    "estado": "Revisión técnica completada",
+    "fechaInvestigacion": "2026-12-23",
+    "alcance": "Validación del destino de red durante redirecciones, resolución de nombres y cambios de configuración.",
+    "criterio": "Cada ficha pertenece a esta categoría. Las referencias generales documentan la debilidad y las de cada lenguaje respaldan el ejemplo. En el pseudocódigo, las operaciones de dominio representan servicios de la aplicación.",
+    "variantesAgrupadas": []
+  },
+  "hallazgos": [
+    {
+      "nombre": "Redirecciones de integraciones hacia destinos no autorizados",
+      "descripcion": "El servicio valida la dirección inicial de una integración, pero el cliente de red sigue instrucciones de redirección hacia ubicaciones diferentes.",
+      "impactoTecnico": "El servidor podría contactar servicios fuera de la lista permitida y enviarles información preparada para el primer destino.",
+      "recomendaciones": [
+        "Desactivar el seguimiento automático de redirecciones.",
+        "Rechazar los cambios de destino o validar cada salto con la política original.",
+        "Restringir las salidas de red del proceso."
+      ],
+      "referencias": [
+        "https://api-security.owasp.org/editions/2023/en/0xa7-server-side-request-forgery/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "La integración solo admite respuestas directas de destinos aprobados. El transporte aplica las restricciones de red también durante la conexión.",
+          "contenido": "var destino = politica.exigirDestinoPermitido(url);\nvar cliente = red.clienteSinRedirecciones();\nvar respuesta = cliente.consultarConLimites(destino);\nif (!(respuesta.codigo() == 200)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nreturn respuesta.cuerpoAcotado();",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.net.http/java/net/http/HttpClient.Redirect.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "La integración solo admite respuestas directas de destinos aprobados. El transporte aplica las restricciones de red también durante la conexión.",
+          "contenido": "var destino = politica.ExigirDestinoPermitido(url);\nvar cliente = red.ClienteSinRedirecciones();\nvar respuesta = cliente.ConsultarConLimites(destino);\nif (!(respuesta.Codigo() == 200)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nreturn respuesta.CuerpoAcotado();",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/system.net.http.httpclienthandler.allowautoredirect"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "La integración solo admite respuestas directas de destinos aprobados. El transporte aplica las restricciones de red también durante la conexión.",
+          "contenido": "$destino = $politica->exigirDestinoPermitido($url);\n$cliente = $red->clienteSinRedirecciones();\n$respuesta = $cliente->consultarConLimites($destino);\nif (!($respuesta->codigo() === 200)) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nreturn $respuesta->cuerpoAcotado();",
+          "referencias": [
+            "https://www.php.net/manual/es/curl.constants.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "La integración solo admite respuestas directas de destinos aprobados. El transporte aplica las restricciones de red también durante la conexión.",
+          "contenido": "const destino = politica.exigirDestinoPermitido(url);\nconst cliente = red.clienteSinRedirecciones();\nconst respuesta = cliente.consultarConLimites(destino);\nif (!(respuesta.codigo() === 200)) {\n    throw new Error(\"Operación rechazada\");\n}\nreturn respuesta.cuerpoAcotado();",
+          "referencias": [
+            "https://developer.mozilla.org/en-US/docs/Web/API/Request/redirect"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Diferencia entre la dirección validada y la conexión efectiva",
+      "descripcion": "La integración comprueba un nombre de red y después vuelve a resolverlo al conectarse. Las direcciones elegidas en ambos pasos pueden diferir.",
+      "impactoTecnico": "La conexión podría terminar en una red reservada o en un servicio interno que no estaba autorizado en la comprobación inicial.",
+      "recomendaciones": [
+        "Validar todas las direcciones devueltas por el resolvedor de confianza.",
+        "Vincular la conexión a una dirección aprobada y conservar la validación del nombre original.",
+        "Repetir las comprobaciones en cada conexión nueva."
+      ],
+      "referencias": [
+        "https://api-security.owasp.org/editions/2023/en/0xa7-server-side-request-forgery/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html",
+        "https://cwe.mitre.org/data/definitions/918.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El transporte permite fijar la dirección remota sin sustituir el nombre que se verifica en el certificado. No sigue redirecciones. El cliente conecta a la dirección numérica aprobada sin repetir la resolución. Si el transporte no puede garantizarlo, cancela la solicitud.",
+          "contenido": "var destino = politica.validarOrigenHttps(url);\nvar ips = resolvedor.obtenerTodas(destino.nombre());\nif (!(ips.cantidad() > 0 && red.todasPermitidas(ips))) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nreturn transporte.conectarFijandoDireccion(destino, ips.primera());",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/net/InetAddress.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El transporte permite fijar la dirección remota sin sustituir el nombre que se verifica en el certificado. No sigue redirecciones. El cliente conecta a la dirección numérica aprobada sin repetir la resolución. Si el transporte no puede garantizarlo, cancela la solicitud.",
+          "contenido": "var destino = politica.ValidarOrigenHttps(url);\nvar ips = resolvedor.ObtenerTodas(destino.Nombre());\nif (!(ips.Cantidad() > 0 && red.TodasPermitidas(ips))) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nreturn transporte.ConectarFijandoDireccion(destino, ips.Primera());",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/system.net.http.socketshttphandler.connectcallback"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El transporte permite fijar la dirección remota sin sustituir el nombre que se verifica en el certificado. No sigue redirecciones. El cliente conecta a la dirección numérica aprobada sin repetir la resolución. Si el transporte no puede garantizarlo, cancela la solicitud.",
+          "contenido": "$destino = $politica->validarOrigenHttps($url);\n$ips = $resolvedor->obtenerTodas($destino->nombre());\nif (!($ips->cantidad() > 0 && $red->todasPermitidas($ips))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nreturn $transporte->conectarFijandoDireccion($destino, $ips->primera());",
+          "referencias": [
+            "https://www.php.net/manual/es/function.dns-get-record.php",
+            "https://www.php.net/manual/es/curl.constants.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El transporte permite fijar la dirección remota sin sustituir el nombre que se verifica en el certificado. No sigue redirecciones. El cliente conecta a la dirección numérica aprobada sin repetir la resolución. Si el transporte no puede garantizarlo, cancela la solicitud.",
+          "contenido": "const destino = politica.validarOrigenHttps(url);\nconst ips = resolvedor.obtenerTodas(destino.nombre());\nif (!(ips.cantidad() > 0 && red.todasPermitidas(ips))) {\n    throw new Error(\"Operación rechazada\");\n}\nreturn transporte.conectarFijandoDireccion(destino, ips.primera());",
+          "referencias": [
+            "https://nodejs.org/docs/latest-v24.x/api/dns.html",
+            "https://nodejs.org/api/http.html"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Destinos de notificación modificados sin nueva verificación",
+      "descripcion": "La integración comprueba la dirección de recepción durante el alta, pero conserva la aprobación cuando se cambia el destino o el puerto.",
+      "impactoTecnico": "Los eventos siguientes podrían enviarse a una ubicación no verificada y el sistema podría iniciar conexiones ajenas a la integración autorizada.",
+      "recomendaciones": [
+        "Vincular la aprobación al destino completo y a su versión.",
+        "Suspender los envíos al modificar la configuración.",
+        "Verificar de nuevo el control del destino y las reglas de salida antes de reanudar."
+      ],
+      "referencias": [
+        "https://api-security.owasp.org/editions/2023/en/0xa7-server-side-request-forgery/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "codigo",
+          "contexto": "Cada cambio incrementa la versión del destino. La tarea debe corresponder a la misma versión validada y superar además la política de red en el momento del envío.",
+          "contenido": "static boolean destinoConfirmado(long configuracion, long validada, long tarea, boolean salidaPermitida) {\n    return configuracion > 0\n        && configuracion == validada\n        && tarea == validada\n        && salidaPermitida;\n}",
+          "referencias": [
+            "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/op2.html"
+          ]
+        },
+        "C#": {
+          "tipo": "codigo",
+          "contexto": "Cada cambio incrementa la versión del destino. La tarea debe corresponder a la misma versión validada y superar además la política de red en el momento del envío.",
+          "contenido": "static bool DestinoConfirmado(long configuracion, long validada, long tarea, bool salidaPermitida) {\n    return configuracion > 0\n        && configuracion == validada\n        && tarea == validada\n        && salidaPermitida;\n}",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/boolean-logical-operators",
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/comparison-operators"
+          ]
+        },
+        "PHP": {
+          "tipo": "codigo",
+          "contexto": "Cada cambio incrementa la versión del destino. La tarea debe corresponder a la misma versión validada y superar además la política de red en el momento del envío. El archivo que llama a la función usa declare(strict_types=1) y valida que los indicadores sean booleanos.",
+          "contenido": "function destinoConfirmado(int $configuracion, int $validada, int $tarea, bool $salidaPermitida): bool {\n    return $configuracion > 0\n        && $configuracion === $validada\n        && $tarea === $validada\n        && $salidaPermitida;\n}",
+          "referencias": [
+            "https://www.php.net/manual/es/language.operators.comparison.php",
+            "https://www.php.net/manual/es/language.operators.logical.php",
+            "https://www.php.net/manual/es/language.types.declarations.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "codigo",
+          "contexto": "Cada cambio incrementa la versión del destino. La tarea debe corresponder a la misma versión validada y superar además la política de red en el momento del envío.",
+          "contenido": "function destinoConfirmado(configuracion: number, validada: number, tarea: number, salidaPermitida: boolean): boolean {\n    return Number.isSafeInteger(configuracion)\n        && Number.isSafeInteger(validada)\n        && Number.isSafeInteger(tarea)\n        && configuracion > 0\n        && configuracion === validada\n        && tarea === validada\n        && salidaPermitida === true;\n}",
+          "referencias": [
+            "https://www.typescriptlang.org/docs/handbook/2/narrowing",
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isSafeInteger"
+          ]
+        }
+      }
+    }
+  ]
+}

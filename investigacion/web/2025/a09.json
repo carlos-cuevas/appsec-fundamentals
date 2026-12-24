@@ -1,0 +1,220 @@
+{
+  "categoria": {
+    "lista": "web",
+    "anio": 2025,
+    "codigo": "A09:2025",
+    "nombre": "Fallas en el registro y alertas de seguridad"
+  },
+  "revision": {
+    "estado": "Revisión técnica completada",
+    "fechaInvestigacion": "2026-12-24",
+    "alcance": "Confidencialidad, estructura e integridad de los registros y continuidad de la supervisión. Se excluye el piloto ya registrado sobre eventos incompletos.",
+    "criterio": "Cada ficha pertenece a esta categoría. Las referencias generales documentan la debilidad y las de cada lenguaje respaldan el ejemplo. En el pseudocódigo, las operaciones de dominio representan servicios de la aplicación.",
+    "variantesAgrupadas": []
+  },
+  "hallazgos": [
+    {
+      "nombre": "Registro de secretos y datos personales innecesarios",
+      "descripcion": "Los registros de diagnóstico conservan credenciales, contenido privado o datos de sesión completos que no hacen falta para investigar el suceso.",
+      "impactoTecnico": "La información quedaría replicada en archivos, buscadores y respaldos accesibles a personas con permisos de soporte.",
+      "recomendaciones": [
+        "Definir los campos mínimos de cada evento.",
+        "Sustituir identificadores sensibles por referencias de correlación sin valor de acceso.",
+        "Excluir cuerpos completos y cabeceras de autenticación antes de enviar el evento."
+      ],
+      "referencias": [
+        "https://top10.owasp.org/2025/es/A09_2025-Security_Logging_and_Alerting_Failures/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html",
+        "https://cwe.mitre.org/data/definitions/532.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El identificador de correlación lo genera el servicio. El evento solo contiene códigos controlados y no incluye la solicitud original.",
+          "contenido": "var evento = auditoria.nuevo(\"cambio_credencial\");\nevento.agregar(\"correlacion\", correlacion.interna());\nevento.agregar(\"resultado\", catalogo.codigoDe(resultado));\nauditoria.emitir(evento);",
+          "referencias": [
+            "https://www.slf4j.org/manual.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El identificador de correlación lo genera el servicio. El evento solo contiene códigos controlados y no incluye la solicitud original.",
+          "contenido": "var evento = auditoria.Nuevo(\"cambio_credencial\");\nevento.Agregar(\"correlacion\", correlacion.Interna());\nevento.Agregar(\"resultado\", catalogo.CodigoDe(resultado));\nauditoria.Emitir(evento);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/core/extensions/logging"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El identificador de correlación lo genera el servicio. El evento solo contiene códigos controlados y no incluye la solicitud original.",
+          "contenido": "$evento = $auditoria->nuevo(\"cambio_credencial\");\n$evento->agregar(\"correlacion\", $correlacion->interna());\n$evento->agregar(\"resultado\", $catalogo->codigoDe($resultado));\n$auditoria->emitir($evento);",
+          "referencias": [
+            "https://www.php-fig.org/psr/psr-3/"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El identificador de correlación lo genera el servicio. El evento solo contiene códigos controlados y no incluye la solicitud original.",
+          "contenido": "const evento = auditoria.nuevo(\"cambio_credencial\");\nevento.agregar(\"correlacion\", correlacion.interna());\nevento.agregar(\"resultado\", catalogo.codigoDe(resultado));\nauditoria.emitir(evento);",
+          "referencias": [
+            "https://nodejs.org/api/diagnostics_channel.html"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Alteración de registros mediante texto no estructurado",
+      "descripcion": "Los valores externos se concatenan con el formato de los registros. Sus separadores o saltos de línea pueden confundirse con campos o eventos independientes.",
+      "impactoTecnico": "La secuencia de auditoría podría mostrar sucesos inexistentes o perder la relación entre una acción y su origen.",
+      "recomendaciones": [
+        "Usar un formato estructurado con codificación de campos.",
+        "Limitar la longitud de valores externos.",
+        "Comprobar que el transporte y el visor preservan los límites de cada evento."
+      ],
+      "referencias": [
+        "https://top10.owasp.org/2025/es/A09_2025-Security_Logging_and_Alerting_Failures/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html",
+        "https://cwe.mitre.org/data/definitions/117.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El serializador representa los caracteres de control dentro del valor y produce un solo objeto por línea. El receptor usa el mismo formato.",
+          "contenido": "var evento = registro.nuevo(\"busqueda\");\nevento.asignar(\"etiqueta\", texto.limitar(etiqueta, 80));\nvar linea = json.serializarCompacto(evento);\ntransporte.emitirLinea(linea);",
+          "referencias": [
+            "https://jakarta.ee/specifications/jsonp/2.1/"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El serializador representa los caracteres de control dentro del valor y produce un solo objeto por línea. El receptor usa el mismo formato.",
+          "contenido": "var evento = registro.Nuevo(\"busqueda\");\nevento.Asignar(\"etiqueta\", texto.Limitar(etiqueta, 80));\nvar linea = json.SerializarCompacto(evento);\ntransporte.EmitirLinea(linea);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/standard/serialization/system-text-json/how-to"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El serializador representa los caracteres de control dentro del valor y produce un solo objeto por línea. El receptor usa el mismo formato.",
+          "contenido": "$evento = $registro->nuevo(\"busqueda\");\n$evento->asignar(\"etiqueta\", $texto->limitar($etiqueta, 80));\n$linea = $json->serializarCompacto($evento);\n$transporte->emitirLinea($linea);",
+          "referencias": [
+            "https://www.php.net/manual/es/function.json-encode.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El serializador representa los caracteres de control dentro del valor y produce un solo objeto por línea. El receptor usa el mismo formato.",
+          "contenido": "const evento = registro.nuevo(\"busqueda\");\nevento.asignar(\"etiqueta\", texto.limitar(etiqueta, 80));\nconst linea = json.serializarCompacto(evento);\ntransporte.emitirLinea(linea);",
+          "referencias": [
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Alertas de seguridad sin detección de interrupciones",
+      "descripcion": "El mecanismo de alertas interpreta la ausencia de eventos como falta de incidentes, aunque la fuente haya dejado de informar.",
+      "impactoTecnico": "Una interrupción de la recolección podría dejar periodos completos sin supervisión y retrasar la respuesta ante incidentes reales.",
+      "recomendaciones": [
+        "Emitir señales periódicas por cada fuente crítica.",
+        "Supervisar su recepción desde un componente independiente.",
+        "Alertar también si una fuente esperada nunca envió datos."
+      ],
+      "referencias": [
+        "https://top10.owasp.org/2025/es/A09_2025-Security_Logging_and_Alerting_Failures/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html",
+        "https://cwe.mitre.org/data/definitions/778.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "codigo",
+          "contexto": "El supervisor mide segundos con el reloj de recepción. La política de ejemplo exige una señal al menos cada dos minutos y considera anómalas las fechas futuras.",
+          "contenido": "static boolean fuenteActiva(long ahora, long ultimaSenal) {\n    return ultimaSenal > 0\n        && ahora >= ultimaSenal\n        && ahora - ultimaSenal <= 120;\n}",
+          "referencias": [
+            "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/op2.html"
+          ]
+        },
+        "C#": {
+          "tipo": "codigo",
+          "contexto": "El supervisor mide segundos con el reloj de recepción. La política de ejemplo exige una señal al menos cada dos minutos y considera anómalas las fechas futuras.",
+          "contenido": "static bool FuenteActiva(long ahora, long ultimaSenal) {\n    return ultimaSenal > 0\n        && ahora >= ultimaSenal\n        && ahora - ultimaSenal <= 120;\n}",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/boolean-logical-operators",
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/comparison-operators"
+          ]
+        },
+        "PHP": {
+          "tipo": "codigo",
+          "contexto": "El supervisor mide segundos con el reloj de recepción. La política de ejemplo exige una señal al menos cada dos minutos y considera anómalas las fechas futuras.",
+          "contenido": "function fuenteActiva(int $ahora, int $ultimaSenal): bool {\n    return $ultimaSenal > 0\n        && $ahora >= $ultimaSenal\n        && $ahora - $ultimaSenal <= 120;\n}",
+          "referencias": [
+            "https://www.php.net/manual/es/language.operators.comparison.php",
+            "https://www.php.net/manual/es/language.operators.logical.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "codigo",
+          "contexto": "El supervisor mide segundos con el reloj de recepción. La política de ejemplo exige una señal al menos cada dos minutos y considera anómalas las fechas futuras.",
+          "contenido": "function fuenteActiva(ahora: number, ultimaSenal: number): boolean {\n    return Number.isSafeInteger(ahora)\n        && Number.isSafeInteger(ultimaSenal)\n        && ultimaSenal > 0\n        && ahora >= ultimaSenal\n        && ahora - ultimaSenal <= 120;\n}",
+          "referencias": [
+            "https://www.typescriptlang.org/docs/handbook/2/narrowing",
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isSafeInteger"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Registros de auditoría modificables por el proceso que los genera",
+      "descripcion": "La identidad que registra los eventos también puede sustituir o eliminar entradas anteriores sin un control independiente de conservación.",
+      "impactoTecnico": "Los registros existentes podrían perderse o modificarse. La reconstrucción de operaciones y la determinación de su secuencia podrían basarse en información incompleta o incorrecta.",
+      "recomendaciones": [
+        "Separar los permisos de incorporación, lectura, administración y eliminación de eventos.",
+        "Aplicar una política de conservación protegida en un destino independiente que impida modificar o eliminar los eventos durante el plazo definido.",
+        "Comprobar la recepción de cada evento y alertar por un canal independiente si falla la persistencia o cambia la política."
+      ],
+      "referencias": [
+        "https://top10.owasp.org/2025/es/A09_2025-Security_Logging_and_Alerting_Failures/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html",
+        "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El repositorio impone retención protegida y admite únicamente nuevas entradas para la identidad emisora. No permite sobrescribir, borrar ni reducir la retención. La cola duradera conserva el evento hasta recibir una confirmación válida del repositorio.",
+          "contenido": "var evento = cola.leerPendiente();\nvar recibo = archivo.anexarUnaVez(evento.id(), evento);\nif (!recibo.confirmaRetencion(evento.id(), plazo)) {\n    alertas.notificarFallo();\n    throw new IllegalStateException();\n}\ncola.confirmar(evento.id());",
+          "referencias": [
+            "https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/java_s3_code_examples.html",
+            "https://www.slf4j.org/manual.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El repositorio impone retención protegida y admite únicamente nuevas entradas para la identidad emisora. No permite sobrescribir, borrar ni reducir la retención. La cola duradera conserva el evento hasta recibir una confirmación válida del repositorio.",
+          "contenido": "var evento = await cola.LeerPendienteAsync();\nvar recibo = await archivo.AnexarUnaVezAsync(evento.Id, evento);\nif (!recibo.ConfirmaRetencion(evento.Id, plazo)) {\n    await alertas.NotificarFalloAsync();\n    throw new InvalidOperationException();\n}\nawait cola.ConfirmarAsync(evento.Id);",
+          "referencias": [
+            "https://docs.aws.amazon.com/sdkfornet/v3/apidocs/items/S3/TGetObjectLockConfigurationRequest.html",
+            "https://learn.microsoft.com/en-us/dotnet/core/extensions/logging"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El repositorio impone retención protegida y admite únicamente nuevas entradas para la identidad emisora. No permite sobrescribir, borrar ni reducir la retención. La cola duradera conserva el evento hasta recibir una confirmación válida del repositorio.",
+          "contenido": "$evento = $cola->leerPendiente();\n$recibo = $archivo->anexarUnaVez($evento->id(), $evento);\nif (!$recibo->confirmaRetencion($evento->id(), $plazo)) {\n    $alertas->notificarFallo();\n    throw new RuntimeException(\"Conservación no confirmada\");\n}\n$cola->confirmar($evento->id());",
+          "referencias": [
+            "https://docs.aws.amazon.com/aws-sdk-php/v3/api/api-s3-2006-03-01.html",
+            "https://www.php-fig.org/psr/psr-3/"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El repositorio impone retención protegida y admite únicamente nuevas entradas para la identidad emisora. No permite sobrescribir, borrar ni reducir la retención. La cola duradera conserva el evento hasta recibir una confirmación válida del repositorio.",
+          "contenido": "const evento = await cola.leerPendiente();\nconst recibo = await archivo.anexarUnaVez(evento.id, evento);\nif (!recibo.confirmaRetencion(evento.id, plazo)) {\n    await alertas.notificarFallo();\n    throw new Error(\"Conservación no confirmada\");\n}\nawait cola.confirmar(evento.id);",
+          "referencias": [
+            "https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/client/s3/command/PutObjectCommand/",
+            "https://nodejs.org/api/diagnostics_channel.html"
+          ]
+        }
+      }
+    }
+  ]
+}

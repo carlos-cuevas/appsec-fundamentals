@@ -1,0 +1,60 @@
+{
+  "nombre": "Top 10 web",
+  "tituloCorto": "Web",
+  "resumen": "Riesgos en aplicaciones web.",
+  "anio": 2025,
+  "descripcion": "Riesgos de seguridad que afectan a las aplicaciones web, desde los controles de acceso hasta el manejo de condiciones excepcionales.",
+  "fuente": "https://top10.owasp.org/2025/es/",
+  "categorias": [
+    {
+      "codigo": "A01:2025",
+      "nombre": "Pérdida de control de acceso",
+      "descripcion": "Esta categoría reúne las fallas de autorización que permiten consultar, modificar o eliminar información fuera de los permisos asignados. Abarca el acceso a registros de otra cuenta, el uso de funciones reservadas a ciertos roles y la exposición de datos entre organizaciones que comparten una aplicación. También incluye funciones privadas que quedan accesibles para visitantes sin iniciar sesión."
+    },
+    {
+      "codigo": "A02:2025",
+      "nombre": "Configuración de seguridad incorrecta",
+      "descripcion": "Comprende ajustes de la aplicación o de su infraestructura que dejan recursos, funciones o información más expuestos de lo previsto. Incluye permisos demasiado amplios, funciones de depuración habilitadas, servicios innecesarios y valores predeterminados inseguros. La configuración puede diferir entre ambientes y afectar tanto al servidor de aplicaciones como a los servicios de los que depende."
+    },
+    {
+      "codigo": "A03:2025",
+      "nombre": "Fallas en la cadena de suministro de software",
+      "descripcion": "Abarca las debilidades en las dependencias, los repositorios, las herramientas de construcción y los canales que intervienen en la entrega del software. Una aplicación puede incorporar un componente vulnerable, recibir un paquete de procedencia incierta o quedar expuesta por una alteración en su proceso de distribución. La categoría considera el recorrido del software desde su origen hasta el despliegue."
+    },
+    {
+      "codigo": "A04:2025",
+      "nombre": "Fallas criptográficas",
+      "descripcion": "Incluye problemas en la protección criptográfica de los datos durante su almacenamiento o transmisión. Pueden originarse en algoritmos débiles, protocolos obsoletos, certificados mal validados o claves resguardadas de forma deficiente. Según el mecanismo afectado, la falla puede comprometer la confidencialidad, la integridad o la autenticidad de la información."
+    },
+    {
+      "codigo": "A05:2025",
+      "nombre": "Inyección",
+      "descripcion": "Se produce cuando datos de origen externo se interpretan como parte de una instrucción. Puede afectar consultas, comandos internos, plantillas o contenido que procesa un navegador. El intérprete pierde la distinción entre los datos que debía manejar y las instrucciones que controlan su comportamiento, lo que puede cambiar el resultado de una operación."
+    },
+    {
+      "codigo": "A06:2025",
+      "nombre": "Diseño inseguro",
+      "descripcion": "Agrupa debilidades en el diseño de los controles y en las decisiones de arquitectura. Puede aparecer cuando un flujo sensible carece de límites de uso, cuando una operación omite una validación necesaria o cuando un componente recibe responsabilidades de seguridad que exceden su alcance. El problema se origina en la lógica o en la estructura de la funcionalidad."
+    },
+    {
+      "codigo": "A07:2025",
+      "nombre": "Fallas de autenticación",
+      "descripcion": "Afecta los mecanismos que verifican quién accede a la aplicación y mantienen esa identidad durante una sesión. Incluye problemas en la validación de credenciales, la recuperación de cuentas y el ciclo de vida de los tokens. Una falla puede asociar una sesión con la persona equivocada o permitir que continúe fuera de las condiciones previstas."
+    },
+    {
+      "codigo": "A08:2025",
+      "nombre": "Fallas en la integridad del software o de los datos",
+      "descripcion": "Se presenta cuando el sistema incorpora código, configuraciones, actualizaciones o datos sin comprobar adecuadamente su procedencia e integridad. La aplicación puede tratar como fiables elementos recibidos por un canal alterado o procedentes de una fuente sin garantías suficientes. El riesgo abarca tanto componentes que se ejecutan como datos que influyen en decisiones posteriores."
+    },
+    {
+      "codigo": "A09:2025",
+      "nombre": "Fallas en el registro y alertas de seguridad",
+      "descripcion": "Abarca registros y alertas insuficientes para detectar un incidente o reconstruir lo ocurrido. Incluye operaciones relevantes que quedan sin registrar, eventos con contexto incompleto y alertas que quedan sin atención. Estas deficiencias dificultan relacionar actividades, identificar las cuentas o servicios afectados y responder oportunamente."
+    },
+    {
+      "codigo": "A10:2025",
+      "nombre": "Manejo inadecuado de condiciones excepcionales",
+      "descripcion": "Ocurre cuando un error, un dato inesperado o una dependencia indisponible deja la aplicación en un estado inseguro. Puede manifestarse en operaciones que quedan a medias, excepciones que exponen información interna o controles de seguridad que se aplican de forma distinta ante un fallo. También comprende errores de recuperación que dejan datos o permisos en un estado inconsistente."
+    }
+  ]
+}

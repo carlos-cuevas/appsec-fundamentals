@@ -1,0 +1,170 @@
+{
+  "categoria": {
+    "lista": "web",
+    "anio": 2025,
+    "codigo": "A10:2025",
+    "nombre": "Manejo inadecuado de condiciones excepcionales"
+  },
+  "revision": {
+    "estado": "Revisión técnica completada",
+    "fechaInvestigacion": "2026-12-23",
+    "alcance": "Decisiones ante errores, información devuelta y reintentos. Se excluye el piloto ya registrado sobre cambios parciales.",
+    "criterio": "Cada ficha pertenece a esta categoría. Las referencias generales documentan la debilidad y las de cada lenguaje respaldan el ejemplo. En el pseudocódigo, las operaciones de dominio representan servicios de la aplicación.",
+    "variantesAgrupadas": []
+  },
+  "hallazgos": [
+    {
+      "nombre": "Concesión de acceso ante fallos del servicio de permisos",
+      "descripcion": "Una decisión de acceso incompleta se convierte en una autorización cuando el componente encargado de evaluarla falla o no responde.",
+      "impactoTecnico": "Una interrupción temporal podría habilitar operaciones reservadas mientras el sistema carece de una decisión fiable.",
+      "recomendaciones": [
+        "Aceptar únicamente una decisión positiva, completa y vigente.",
+        "Distinguir la indisponibilidad de una denegación para el diagnóstico interno.",
+        "Interrumpir la operación protegida mientras no se pueda comprobar el permiso."
+      ],
+      "referencias": [
+        "https://top10.owasp.org/2025/es/A10_2025-Mishandling_of_Exceptional_Conditions/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html",
+        "https://cwe.mitre.org/data/definitions/636.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "codigo",
+          "contexto": "La capa de integración convierte la falta de respuesta en un estado explícito. Solo una decisión válida y afirmativa permite continuar.",
+          "contenido": "static boolean decisionAceptable(String estado, boolean vigente) {\n    return java.util.Objects.equals(estado, \"permitido\")\n        && vigente;\n}",
+          "referencias": [
+            "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/op2.html",
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Objects.html"
+          ]
+        },
+        "C#": {
+          "tipo": "codigo",
+          "contexto": "La capa de integración convierte la falta de respuesta en un estado explícito. Solo una decisión válida y afirmativa permite continuar.",
+          "contenido": "static bool DecisionAceptable(string estado, bool vigente) {\n    return estado == \"permitido\"\n        && vigente;\n}",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/boolean-logical-operators",
+            "https://learn.microsoft.com/en-us/dotnet/api/system.string.equals"
+          ]
+        },
+        "PHP": {
+          "tipo": "codigo",
+          "contexto": "La capa de integración convierte la falta de respuesta en un estado explícito. Solo una decisión válida y afirmativa permite continuar. El archivo que llama a la función usa declare(strict_types=1) y valida que los indicadores sean booleanos.",
+          "contenido": "function decisionAceptable(string $estado, bool $vigente): bool {\n    return $estado === \"permitido\"\n        && $vigente;\n}",
+          "referencias": [
+            "https://www.php.net/manual/es/language.operators.comparison.php",
+            "https://www.php.net/manual/es/language.operators.logical.php",
+            "https://www.php.net/manual/es/language.types.declarations.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "codigo",
+          "contexto": "La capa de integración convierte la falta de respuesta en un estado explícito. Solo una decisión válida y afirmativa permite continuar.",
+          "contenido": "function decisionAceptable(estado: string, vigente: boolean): boolean {\n    return estado === \"permitido\"\n        && vigente === true;\n}",
+          "referencias": [
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Strict_equality",
+            "https://www.typescriptlang.org/docs/handbook/2/narrowing"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Divulgación de detalles internos en respuestas de error",
+      "descripcion": "Los fallos inesperados se envían al solicitante con mensajes técnicos originales, rutas de archivos o detalles de dependencias.",
+      "impactoTecnico": "Los destinatarios podrían conocer la estructura interna del servicio y datos de operaciones que no les corresponden.",
+      "recomendaciones": [
+        "Centralizar el manejo de errores imprevistos.",
+        "Devolver un mensaje estable y una referencia de seguimiento.",
+        "Mantener el diagnóstico mínimo necesario en un registro de acceso restringido."
+      ],
+      "referencias": [
+        "https://top10.owasp.org/2025/es/A10_2025-Mishandling_of_Exceptional_Conditions/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html",
+        "https://cwe.mitre.org/data/definitions/209.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El controlador común recibe una excepción inesperada. La clasificación produce un código interno sin incluir el texto original ni los argumentos.",
+          "contenido": "var id = seguimiento.nuevaReferencia();\nregistro.fallo(id, errores.clasificar(fallo));\nreturn respuesta.errorGenerico(500, id);",
+          "referencias": [
+            "https://www.slf4j.org/manual.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El controlador común recibe una excepción inesperada. La clasificación produce un código interno sin incluir el texto original ni los argumentos.",
+          "contenido": "var id = seguimiento.NuevaReferencia();\nregistro.Fallo(id, errores.Clasificar(fallo));\nreturn respuesta.ErrorGenerico(500, id);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/core/extensions/logging"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El controlador común recibe una excepción inesperada. La clasificación produce un código interno sin incluir el texto original ni los argumentos.",
+          "contenido": "$id = $seguimiento->nuevaReferencia();\n$registro->fallo($id, $errores->clasificar($fallo));\nreturn $respuesta->errorGenerico(500, $id);",
+          "referencias": [
+            "https://www.php-fig.org/psr/psr-3/"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El controlador común recibe una excepción inesperada. La clasificación produce un código interno sin incluir el texto original ni los argumentos.",
+          "contenido": "const id = seguimiento.nuevaReferencia();\nregistro.fallo(id, errores.clasificar(fallo));\nreturn respuesta.errorGenerico(500, id);",
+          "referencias": [
+            "https://nodejs.org/api/diagnostics_channel.html"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Reintento de operaciones con resultado indeterminado",
+      "descripcion": "El servicio interpreta una espera agotada como prueba de que la operación no se completó y vuelve a ejecutarla sin consultar el resultado anterior.",
+      "impactoTecnico": "La repetición de una operación ya completada podría duplicar sus efectos y dejar registros incompatibles entre los sistemas participantes.",
+      "recomendaciones": [
+        "Asignar una clave estable a cada operación lógica y vincularla a sus datos.",
+        "Consultar el resultado persistido antes de reintentar.",
+        "Si el estado sigue siendo incierto, reconciliar la operación y limitar los reintentos."
+      ],
+      "referencias": [
+        "https://top10.owasp.org/2025/es/A10_2025-Mishandling_of_Exceptional_Conditions/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Business_Logic_Security_Cheat_Sheet.html",
+        "https://cwe.mitre.org/data/definitions/754.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "La clave se reserva para una identidad y una solicitud inmutable. El proveedor evita repetir los efectos asociados a esa clave. Si el resultado anterior es incierto, se detiene el reintento hasta conciliar el estado. El contador de reintentos se reserva de forma atómica y se comparte entre procesos.",
+          "contenido": "if (!registro.coincideConSolicitud(clave, solicitud)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nvar estado = proveedor.consultar(clave);\nif (!estado.ausenciaConfirmada()) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nif (!registro.reservarReintentoSiQuedaCupo(clave, 3)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nreturn proveedor.ejecutarUnaVez(clave, solicitud);",
+          "referencias": [
+            "https://resilience4j.readme.io/docs/retry"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "La clave se reserva para una identidad y una solicitud inmutable. El proveedor evita repetir los efectos asociados a esa clave. Si el resultado anterior es incierto, se detiene el reintento hasta conciliar el estado. El contador de reintentos se reserva de forma atómica y se comparte entre procesos.",
+          "contenido": "if (!registro.CoincideConSolicitud(clave, solicitud)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nvar estado = proveedor.Consultar(clave);\nif (!estado.AusenciaConfirmada()) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nif (!registro.ReservarReintentoSiQuedaCupo(clave, 3)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nreturn proveedor.EjecutarUnaVez(clave, solicitud);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/core/resilience/http-resilience"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "La clave se reserva para una identidad y una solicitud inmutable. El proveedor evita repetir los efectos asociados a esa clave. Si el resultado anterior es incierto, se detiene el reintento hasta conciliar el estado. El contador de reintentos se reserva de forma atómica y se comparte entre procesos.",
+          "contenido": "if (!$registro->coincideConSolicitud($clave, $solicitud)) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\n$estado = $proveedor->consultar($clave);\nif (!$estado->ausenciaConfirmada()) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nif (!$registro->reservarReintentoSiQuedaCupo($clave, 3)) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nreturn $proveedor->ejecutarUnaVez($clave, $solicitud);",
+          "referencias": [
+            "https://symfony.com/doc/current/http_client.html#retry-failed-requests"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "La clave se reserva para una identidad y una solicitud inmutable. El proveedor evita repetir los efectos asociados a esa clave. Si el resultado anterior es incierto, se detiene el reintento hasta conciliar el estado. El contador de reintentos se reserva de forma atómica y se comparte entre procesos. Las operaciones representan pasos secuenciales. Si son asíncronas, se debe esperar su finalización.",
+          "contenido": "if (!registro.coincideConSolicitud(clave, solicitud)) {\n    throw new Error(\"Operación rechazada\");\n}\nconst estado = proveedor.consultar(clave);\nif (!estado.ausenciaConfirmada()) {\n    throw new Error(\"Operación rechazada\");\n}\nif (!registro.reservarReintentoSiQuedaCupo(clave, 3)) {\n    throw new Error(\"Operación rechazada\");\n}\nreturn proveedor.ejecutarUnaVez(clave, solicitud);",
+          "referencias": [
+            "https://github.com/sindresorhus/p-retry"
+          ]
+        }
+      }
+    }
+  ]
+}

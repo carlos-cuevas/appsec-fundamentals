@@ -1,0 +1,166 @@
+{
+  "categoria": {
+    "lista": "llm",
+    "anio": 2026,
+    "codigo": "LLM07:2026",
+    "nombre": "Información incorrecta o engañosa"
+  },
+  "revision": {
+    "estado": "Revisión técnica completada",
+    "fechaInvestigacion": "2026-12-23",
+    "alcance": "Respaldo de afirmaciones mediante fuentes, fechas y cálculos independientes.",
+    "criterio": "Cada ficha pertenece a esta categoría. Las referencias generales documentan la debilidad y las de cada lenguaje respaldan el ejemplo. En el pseudocódigo, las operaciones de dominio representan servicios de la aplicación.",
+    "variantesAgrupadas": []
+  },
+  "hallazgos": [
+    {
+      "nombre": "Citas generadas sin correspondencia con las fuentes",
+      "descripcion": "La respuesta presenta referencias que parecen válidas sin comprobar si existen en el conjunto consultado o si respaldan la afirmación asociada.",
+      "impactoTecnico": "Los sistemas que consumen la respuesta podrían incorporar afirmaciones sin respaldo en registros o decisiones posteriores. La referencia asociada impediría rastrear su origen real.",
+      "recomendaciones": [
+        "Construir las referencias a partir de documentos efectivamente recuperados.",
+        "Comprobar el fragmento y su relación con cada afirmación.",
+        "Retirar las afirmaciones sin respaldo o presentarlas como pendientes de revisión."
+      ],
+      "referencias": [
+        "https://genai.owasp.org/llm2026/llm072026-misinformation/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/RAG_Security_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El modelo propone un identificador y una cita. El sistema obtiene la dirección desde el catálogo y exige respaldo revisado para la afirmación antes de publicarla.",
+          "contenido": "var fuente = recuperadas.exigirDocumento(cita.id());\nif (!fuente.contieneLiteral(cita.fragmento())) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nif (!revision.respalda(afirmacion, cita.fragmento())) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nreturn publicacion.conFuente(afirmacion, fuente.url());",
+          "referencias": [
+            "https://docs.spring.io/spring-ai/reference/api/retrieval-augmented-generation.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El modelo propone un identificador y una cita. El sistema obtiene la dirección desde el catálogo y exige respaldo revisado para la afirmación antes de publicarla.",
+          "contenido": "var fuente = recuperadas.ExigirDocumento(cita.Id());\nif (!fuente.ContieneLiteral(cita.Fragmento())) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nif (!revision.Respalda(afirmacion, cita.Fragmento())) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nreturn publicacion.ConFuente(afirmacion, fuente.Url());",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/semantic-kernel/concepts/vector-store-connectors/"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El modelo propone un identificador y una cita. El sistema obtiene la dirección desde el catálogo y exige respaldo revisado para la afirmación antes de publicarla.",
+          "contenido": "$fuente = $recuperadas->exigirDocumento($cita->id());\nif (!($fuente->contieneLiteral($cita->fragmento()))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nif (!($revision->respalda($afirmacion, $cita->fragmento()))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nreturn $publicacion->conFuente($afirmacion, $fuente->url());",
+          "referencias": [
+            "https://symfony.com/doc/current/ai/components/store.html"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El modelo propone un identificador y una cita. El sistema obtiene la dirección desde el catálogo y exige respaldo revisado para la afirmación antes de publicarla.",
+          "contenido": "const fuente = recuperadas.exigirDocumento(cita.id());\nif (!fuente.contieneLiteral(cita.fragmento())) {\n    throw new Error(\"Operación rechazada\");\n}\nif (!revision.respalda(afirmacion, cita.fragmento())) {\n    throw new Error(\"Operación rechazada\");\n}\nreturn publicacion.conFuente(afirmacion, fuente.url());",
+          "referencias": [
+            "https://ai-sdk.dev/docs/guides/rag-chatbot",
+            "https://ai-sdk.dev/docs/ai-sdk-core/embeddings"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Respuestas vigentes en apariencia basadas en información caducada",
+      "descripcion": "El asistente presenta reglas o hechos sujetos a cambios sin distinguir la fecha de la fuente ni el periodo al que se refiere la pregunta.",
+      "impactoTecnico": "Un procedimiento podría aplicar condiciones retiradas o mezclar versiones incompatibles de una misma política.",
+      "recomendaciones": [
+        "Mantener fechas de vigencia y sustitución para las fuentes.",
+        "Seleccionar la versión correspondiente al periodo solicitado.",
+        "Avisar cuando no se pueda determinar qué versión resulta aplicable."
+      ],
+      "referencias": [
+        "https://genai.owasp.org/llm2026/llm072026-misinformation/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/RAG_Security_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "codigo",
+          "contexto": "El intervalo de vigencia incluye el inicio y excluye el fin. Todas las fechas se normalizan a la misma escala y la fuente debe contar con aprobación editorial.",
+          "contenido": "static boolean fuenteAplicable(long inicio, long fin, long consulta, boolean aprobada) {\n    return aprobada\n        && inicio < fin\n        && consulta >= inicio\n        && consulta < fin;\n}",
+          "referencias": [
+            "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/op2.html"
+          ]
+        },
+        "C#": {
+          "tipo": "codigo",
+          "contexto": "El intervalo de vigencia incluye el inicio y excluye el fin. Todas las fechas se normalizan a la misma escala y la fuente debe contar con aprobación editorial.",
+          "contenido": "static bool FuenteAplicable(long inicio, long fin, long consulta, bool aprobada) {\n    return aprobada\n        && inicio < fin\n        && consulta >= inicio\n        && consulta < fin;\n}",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/boolean-logical-operators",
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/comparison-operators"
+          ]
+        },
+        "PHP": {
+          "tipo": "codigo",
+          "contexto": "El intervalo de vigencia incluye el inicio y excluye el fin. Todas las fechas se normalizan a la misma escala y la fuente debe contar con aprobación editorial. El archivo que llama a la función usa declare(strict_types=1) y valida que los indicadores sean booleanos.",
+          "contenido": "function fuenteAplicable(int $inicio, int $fin, int $consulta, bool $aprobada): bool {\n    return $aprobada\n        && $inicio < $fin\n        && $consulta >= $inicio\n        && $consulta < $fin;\n}",
+          "referencias": [
+            "https://www.php.net/manual/es/language.operators.comparison.php",
+            "https://www.php.net/manual/es/language.operators.logical.php",
+            "https://www.php.net/manual/es/language.types.declarations.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "codigo",
+          "contexto": "El intervalo de vigencia incluye el inicio y excluye el fin. Todas las fechas se normalizan a la misma escala y la fuente debe contar con aprobación editorial.",
+          "contenido": "function fuenteAplicable(inicio: number, fin: number, consulta: number, aprobada: boolean): boolean {\n    return Number.isSafeInteger(inicio)\n        && Number.isSafeInteger(fin)\n        && Number.isSafeInteger(consulta)\n        && aprobada === true\n        && inicio < fin\n        && consulta >= inicio\n        && consulta < fin;\n}",
+          "referencias": [
+            "https://www.typescriptlang.org/docs/handbook/2/narrowing",
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isSafeInteger"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Uso de resultados numéricos generados sin comprobación independiente",
+      "descripcion": "La aplicación adopta cifras calculadas por el modelo como si procedieran de un cálculo verificable y pierde las unidades o las reglas de redondeo originales.",
+      "impactoTecnico": "Un error aritmético podría propagarse a informes, prioridades o decisiones posteriores aunque el texto parezca coherente.",
+      "recomendaciones": [
+        "Recuperar los valores de una fuente autorizada.",
+        "Realizar el cálculo con reglas deterministas y unidades explícitas.",
+        "Utilizar el resultado verificado para presentar la cifra y señalar discrepancias."
+      ],
+      "referencias": [
+        "https://genai.owasp.org/llm2026/llm072026-misinformation/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "Los importes provienen del registro original. El cálculo usa aritmética decimal y el texto final toma la cifra del cálculo, no de una predicción.",
+          "contenido": "var valores = registros.importesAutorizados(persona, periodo);\nif (!unidades.compatibles(valores)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nvar total = calculo.sumarConRedondeo(valores, politica);\nreturn plantilla.presentarTotal(total, periodo);",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/math/BigDecimal.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "Los importes provienen del registro original. El cálculo usa aritmética decimal y el texto final toma la cifra del cálculo, no de una predicción.",
+          "contenido": "var valores = registros.ImportesAutorizados(persona, periodo);\nif (!unidades.Compatibles(valores)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nvar total = calculo.SumarConRedondeo(valores, politica);\nreturn plantilla.PresentarTotal(total, periodo);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/system.decimal"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "Los importes provienen del registro original. El cálculo usa aritmética decimal y el texto final toma la cifra del cálculo, no de una predicción.",
+          "contenido": "$valores = $registros->importesAutorizados($persona, $periodo);\nif (!($unidades->compatibles($valores))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\n$total = $calculo->sumarConRedondeo($valores, $politica);\nreturn $plantilla->presentarTotal($total, $periodo);",
+          "referencias": [
+            "https://www.php.net/manual/es/book.bc.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "Los importes provienen del registro original. El cálculo usa aritmética decimal y el texto final toma la cifra del cálculo, no de una predicción.",
+          "contenido": "const valores = registros.importesAutorizados(persona, periodo);\nif (!unidades.compatibles(valores)) {\n    throw new Error(\"Operación rechazada\");\n}\nconst total = calculo.sumarConRedondeo(valores, politica);\nreturn plantilla.presentarTotal(total, periodo);",
+          "referencias": [
+            "https://mikemcl.github.io/decimal.js/"
+          ]
+        }
+      }
+    }
+  ]
+}

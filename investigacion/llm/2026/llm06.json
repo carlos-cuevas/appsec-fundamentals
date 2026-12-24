@@ -1,0 +1,169 @@
+{
+  "categoria": {
+    "lista": "llm",
+    "anio": 2026,
+    "codigo": "LLM06:2026",
+    "nombre": "Consumo sin límites"
+  },
+  "revision": {
+    "estado": "Revisión técnica completada",
+    "fechaInvestigacion": "2026-12-23",
+    "alcance": "Límites de inferencia, ciclos de ejecución y uso de recursos tras la cancelación.",
+    "criterio": "Cada ficha pertenece a esta categoría. Las referencias generales documentan la debilidad y las de cada lenguaje respaldan el ejemplo. En el pseudocódigo, las operaciones de dominio representan servicios de la aplicación.",
+    "variantesAgrupadas": []
+  },
+  "hallazgos": [
+    {
+      "nombre": "Presupuesto de inferencia que omite el contexto añadido",
+      "descripcion": "La aplicación calcula el costo solo con el texto enviado por la persona. El historial, las instrucciones internas y los documentos recuperados se agregan después de aplicar el límite.",
+      "impactoTecnico": "Una consulta breve podría consumir una capacidad desproporcionada, superar el presupuesto disponible o desplazar información necesaria para la tarea.",
+      "recomendaciones": [
+        "Contar el contexto completo con el método de la versión utilizada.",
+        "Reservar capacidad para la respuesta y las llamadas adicionales.",
+        "Reducir o rechazar la solicitud si supera la cuota disponible."
+      ],
+      "referencias": [
+        "https://genai.owasp.org/llm2026/llm062026-unbounded-consumption/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Denial_of_Service_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "codigo",
+          "contexto": "El recuento ya incluye el historial y los documentos. Se resta la reserva del límite antes de comparar para evitar sumar cantidades desbordadas.",
+          "contenido": "static boolean cabeEnContexto(long entrada, long salida, long limite) {\n    return entrada >= 0\n        && salida > 0\n        && salida <= limite\n        && entrada <= limite - salida;\n}",
+          "referencias": [
+            "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/op2.html"
+          ]
+        },
+        "C#": {
+          "tipo": "codigo",
+          "contexto": "El recuento ya incluye el historial y los documentos. Se resta la reserva del límite antes de comparar para evitar sumar cantidades desbordadas.",
+          "contenido": "static bool CabeEnContexto(long entrada, long salida, long limite) {\n    return entrada >= 0\n        && salida > 0\n        && salida <= limite\n        && entrada <= limite - salida;\n}",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/boolean-logical-operators",
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/comparison-operators"
+          ]
+        },
+        "PHP": {
+          "tipo": "codigo",
+          "contexto": "El recuento ya incluye el historial y los documentos. Se resta la reserva del límite antes de comparar para evitar sumar cantidades desbordadas.",
+          "contenido": "function cabeEnContexto(int $entrada, int $salida, int $limite): bool {\n    return $entrada >= 0\n        && $salida > 0\n        && $salida <= $limite\n        && $entrada <= $limite - $salida;\n}",
+          "referencias": [
+            "https://www.php.net/manual/es/language.operators.comparison.php",
+            "https://www.php.net/manual/es/language.operators.logical.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "codigo",
+          "contexto": "El recuento ya incluye el historial y los documentos. Se resta la reserva del límite antes de comparar para evitar sumar cantidades desbordadas.",
+          "contenido": "function cabeEnContexto(entrada: number, salida: number, limite: number): boolean {\n    return Number.isSafeInteger(entrada)\n        && Number.isSafeInteger(salida)\n        && Number.isSafeInteger(limite)\n        && entrada >= 0\n        && salida > 0\n        && salida <= limite\n        && entrada <= limite - salida;\n}",
+          "referencias": [
+            "https://www.typescriptlang.org/docs/handbook/2/narrowing",
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isSafeInteger"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Ciclos de herramientas sin condición de terminación",
+      "descripcion": "El asistente vuelve a invocar herramientas mientras encuentra tareas pendientes y no conserva el consumo acumulado de los pasos anteriores.",
+      "impactoTecnico": "Un ciclo sin progreso podría agotar recursos de inferencia y provocar cobros o solicitudes repetidas a otros servicios.",
+      "recomendaciones": [
+        "Fijar un máximo de pasos, tiempo y gasto por ejecución completa.",
+        "Detectar repeticiones sin cambios relevantes.",
+        "Interrumpir la cadena y conservar el último estado seguro cuando falte progreso."
+      ],
+      "referencias": [
+        "https://genai.owasp.org/llm2026/llm062026-unbounded-consumption/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Denial_of_Service_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El coordinador comparte los contadores entre subtareas. Cada paso consume una reserva antes de iniciarse y los reintentos también cuentan.",
+          "contenido": "if (!ejecucion.tienePlazo()) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nif (!historial.hayProgresoOEsInicio(paso)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nif (!presupuesto.reservarPasoYCoste(ejecucion, paso)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nreturn motor.ejecutarPasoAcotado(paso);",
+          "referencias": [
+            "https://docs.spring.io/spring-ai/reference/api/tools.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El coordinador comparte los contadores entre subtareas. Cada paso consume una reserva antes de iniciarse y los reintentos también cuentan.",
+          "contenido": "if (!ejecucion.TienePlazo()) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nif (!historial.HayProgresoOEsInicio(paso)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nif (!presupuesto.ReservarPasoYCoste(ejecucion, paso)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nreturn motor.EjecutarPasoAcotado(paso);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/ai/quickstarts/use-function-calling"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El coordinador comparte los contadores entre subtareas. Cada paso consume una reserva antes de iniciarse y los reintentos también cuentan.",
+          "contenido": "if (!($ejecucion->tienePlazo())) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nif (!($historial->hayProgresoOEsInicio($paso))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nif (!($presupuesto->reservarPasoYCoste($ejecucion, $paso))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nreturn $motor->ejecutarPasoAcotado($paso);",
+          "referencias": [
+            "https://symfony.com/doc/current/ai/components/agent.html"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El coordinador comparte los contadores entre subtareas. Cada paso consume una reserva antes de iniciarse y los reintentos también cuentan.",
+          "contenido": "if (!ejecucion.tienePlazo()) {\n    throw new Error(\"Operación rechazada\");\n}\nif (!historial.hayProgresoOEsInicio(paso)) {\n    throw new Error(\"Operación rechazada\");\n}\nif (!presupuesto.reservarPasoYCoste(ejecucion, paso)) {\n    throw new Error(\"Operación rechazada\");\n}\nreturn motor.ejecutarPasoAcotado(paso);",
+          "referencias": [
+            "https://ai-sdk.dev/docs/ai-sdk-core/tools-and-tool-calling"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Generación que continúa tras cancelar la solicitud",
+      "descripcion": "El servidor deja de transmitir la respuesta al cerrarse la conexión, pero el proceso de inferencia y las tareas asociadas continúan ejecutándose.",
+      "impactoTecnico": "Las sesiones abandonadas podrían retener memoria y capacidad de procesamiento hasta reducir la disponibilidad del servicio.",
+      "recomendaciones": [
+        "Propagar la cancelación desde el consumidor hasta el proveedor.",
+        "Aplicar un plazo máximo aunque no llegue la señal de cierre.",
+        "Liberar los recursos y contabilizar el trabajo ya consumido al terminar."
+      ],
+      "referencias": [
+        "https://genai.owasp.org/llm2026/llm062026-unbounded-consumption/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Denial_of_Service_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "La cancelación se propaga al proveedor cuando vence el plazo o se cierra la conexión. La creación y la transmisión del flujo están dentro del mismo bloque de limpieza. El cierre es idempotente y la reserva se libera aunque el proveedor falle.",
+          "contenido": "try {\n    var senal = cancelacion.combinar(conexion.cierre(), plazo.vencimiento());\n    try (var flujo = proveedor.generarConCancelacion(peticion, senal)) {\n        return transmision.enviarHastaFin(flujo, senal);\n    }\n} finally {\n    reserva.liberar();\n}",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Future.html",
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/AutoCloseable.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "La cancelación se propaga al proveedor cuando vence el plazo o se cierra la conexión. La creación y la transmisión del flujo están dentro del mismo bloque de limpieza. El cierre es idempotente y la reserva se libera aunque el proveedor falle.",
+          "contenido": "try\n{\n    using var senal = CancellationTokenSource.CreateLinkedTokenSource(\n        conexion.Cierre(), plazo.Vencimiento());\n    await using var flujo = await proveedor.GenerarAsync(peticion, senal.Token);\n    return await transmision.EnviarHastaFinAsync(flujo, senal.Token);\n}\nfinally\n{\n    reserva.Liberar();\n}",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtokensource.createlinkedtokensource",
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/statements/using"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "La cancelación se propaga al proveedor cuando vence el plazo o se cierra la conexión. La creación y la transmisión del flujo están dentro del mismo bloque de limpieza. El cierre es idempotente y la reserva se libera aunque el proveedor falle.",
+          "contenido": "try {\n    $senal = $cancelacion->combinar($conexion->cierre(), $plazo->vencimiento());\n    $flujo = $proveedor->generarConCancelacion($peticion, $senal);\n    try {\n        return $transmision->enviarHastaFin($flujo, $senal);\n    } finally {\n        $flujo->cerrar();\n    }\n} finally {\n    $reserva->liberar();\n}",
+          "referencias": [
+            "https://www.php.net/manual/es/function.connection-aborted.php",
+            "https://symfony.com/doc/current/http_client.html"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "La cancelación se propaga al proveedor cuando vence el plazo o se cierra la conexión. La creación y la transmisión del flujo están dentro del mismo bloque de limpieza. El cierre es idempotente y la reserva se libera aunque el proveedor falle. Se asume que la creación del flujo y su transmisión respetan la señal de cancelación.",
+          "contenido": "try {\n    const senal = AbortSignal.any([conexion.cierre(), plazo.vencimiento()]);\n    const flujo = await proveedor.generarConCancelacion(peticion, senal);\n    try {\n        return await transmision.enviarHastaFin(flujo, senal);\n    } finally {\n        await flujo.cerrar();\n    }\n} finally {\n    await reserva.liberar();\n}",
+          "referencias": [
+            "https://nodejs.org/docs/latest-v24.x/api/globals.html#static-method-abortsignalanysignals",
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/try...catch"
+          ]
+        }
+      }
+    }
+  ]
+}

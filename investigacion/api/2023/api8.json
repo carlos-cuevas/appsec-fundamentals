@@ -1,0 +1,168 @@
+{
+  "categoria": {
+    "lista": "api",
+    "anio": 2023,
+    "codigo": "API8:2023",
+    "nombre": "Configuración de seguridad incorrecta"
+  },
+  "revision": {
+    "estado": "Revisión técnica completada",
+    "fechaInvestigacion": "2026-12-23",
+    "alcance": "Interpretación de métodos, formatos y metadatos a través de la infraestructura.",
+    "criterio": "Cada ficha pertenece a esta categoría. Las referencias generales documentan la debilidad y las de cada lenguaje respaldan el ejemplo. En el pseudocódigo, las operaciones de dominio representan servicios de la aplicación.",
+    "variantesAgrupadas": []
+  },
+  "hallazgos": [
+    {
+      "nombre": "Aceptación de métodos de solicitud fuera del contrato",
+      "descripcion": "La infraestructura admite métodos que el servicio no documenta o permite sustituir el método en una capa posterior al enrutamiento.",
+      "impactoTecnico": "Los componentes podrían aplicar políticas distintas sobre la misma petición o activar controladores que debían permanecer deshabilitados.",
+      "recomendaciones": [
+        "Declarar los métodos admitidos en cada ruta.",
+        "Desactivar las sustituciones de método innecesarias.",
+        "Aplicar la misma interpretación en la puerta de entrada y en el servicio."
+      ],
+      "referencias": [
+        "https://api-security.owasp.org/editions/2023/en/0xa8-security-misconfiguration/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "codigo",
+          "contexto": "La ruta de consulta solo admite lectura. Las solicitudes de negociación se resuelven por separado y el servidor detecta cualquier sustitución de método.",
+          "contenido": "static boolean metodoAdmitido(String metodo, boolean sustitucion) {\n    return java.util.Objects.equals(metodo, \"GET\")\n        && !sustitucion;\n}",
+          "referencias": [
+            "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/op2.html",
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Objects.html"
+          ]
+        },
+        "C#": {
+          "tipo": "codigo",
+          "contexto": "La ruta de consulta solo admite lectura. Las solicitudes de negociación se resuelven por separado y el servidor detecta cualquier sustitución de método.",
+          "contenido": "static bool MetodoAdmitido(string metodo, bool sustitucion) {\n    return metodo == \"GET\"\n        && !sustitucion;\n}",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/boolean-logical-operators",
+            "https://learn.microsoft.com/en-us/dotnet/api/system.string.equals"
+          ]
+        },
+        "PHP": {
+          "tipo": "codigo",
+          "contexto": "La ruta de consulta solo admite lectura. Las solicitudes de negociación se resuelven por separado y el servidor detecta cualquier sustitución de método. El archivo que llama a la función usa declare(strict_types=1) y valida que los indicadores sean booleanos.",
+          "contenido": "function metodoAdmitido(string $metodo, bool $sustitucion): bool {\n    return $metodo === \"GET\"\n        && !$sustitucion;\n}",
+          "referencias": [
+            "https://www.php.net/manual/es/language.operators.comparison.php",
+            "https://www.php.net/manual/es/language.operators.logical.php",
+            "https://www.php.net/manual/es/language.types.declarations.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "codigo",
+          "contexto": "La ruta de consulta solo admite lectura. Las solicitudes de negociación se resuelven por separado y el servidor detecta cualquier sustitución de método.",
+          "contenido": "function metodoAdmitido(metodo: string, sustitucion: boolean): boolean {\n    return metodo === \"GET\"\n        && sustitucion === false;\n}",
+          "referencias": [
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Strict_equality",
+            "https://www.typescriptlang.org/docs/handbook/2/narrowing"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Interpretación ambigua del formato de una petición",
+      "descripcion": "La interfaz intenta reconocer automáticamente el formato del cuerpo cuando su declaración es incorrecta o está ausente. Las capas de validación y ejecución pueden elegir lectores distintos.",
+      "impactoTecnico": "Parte del contenido podría llegar a la lógica de negocio sin haber pasado por la validación prevista para ese formato.",
+      "recomendaciones": [
+        "Aceptar únicamente formatos documentados.",
+        "Rechazar declaraciones ausentes o contradictorias.",
+        "Usar la misma representación validada durante toda la operación."
+      ],
+      "referencias": [
+        "https://api-security.owasp.org/editions/2023/en/0xa8-security-misconfiguration/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "La capa de entrada ya interpretó el tipo de contenido y sus parámetros. El servicio admite exclusivamente documentos JSON con un esquema cerrado.",
+          "contenido": "if (!cabeceras.tipoUnicoPermitido(\"application/json\")) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nvar datos = json.leerEstrictoConLimite(cuerpo, maximo);\nif (!esquema.valido(datos)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nreturn servicio.procesar(datos);",
+          "referencias": [
+            "https://jakarta.ee/specifications/jsonp/2.1/"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "La capa de entrada ya interpretó el tipo de contenido y sus parámetros. El servicio admite exclusivamente documentos JSON con un esquema cerrado.",
+          "contenido": "if (!cabeceras.TipoUnicoPermitido(\"application/json\")) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nvar datos = json.LeerEstrictoConLimite(cuerpo, maximo);\nif (!esquema.Valido(datos)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nreturn servicio.Procesar(datos);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/standard/serialization/system-text-json/overview"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "La capa de entrada ya interpretó el tipo de contenido y sus parámetros. El servicio admite exclusivamente documentos JSON con un esquema cerrado.",
+          "contenido": "if (!($cabeceras->tipoUnicoPermitido(\"application/json\"))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\n$datos = $json->leerEstrictoConLimite($cuerpo, $maximo);\nif (!($esquema->valido($datos))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nreturn $servicio->procesar($datos);",
+          "referencias": [
+            "https://www.php.net/manual/es/function.json-decode.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "La capa de entrada ya interpretó el tipo de contenido y sus parámetros. El servicio admite exclusivamente documentos JSON con un esquema cerrado.",
+          "contenido": "if (!cabeceras.tipoUnicoPermitido(\"application/json\")) {\n    throw new Error(\"Operación rechazada\");\n}\nconst datos = json.leerEstrictoConLimite(cuerpo, maximo);\nif (!esquema.valido(datos)) {\n    throw new Error(\"Operación rechazada\");\n}\nreturn servicio.procesar(datos);",
+          "referencias": [
+            "https://zod.dev/basics"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Confianza indiscriminada en cabeceras de intermediarios",
+      "descripcion": "La aplicación acepta información sobre origen, protocolo o dominio como si procediera de un intermediario legítimo, incluso cuando la conexión llega desde otro punto.",
+      "impactoTecnico": "El servicio podría atribuir la actividad a un origen incorrecto, aplicar límites equivocados o construir direcciones de retorno no previstas.",
+      "recomendaciones": [
+        "Aceptar metadatos de reenvío solo desde intermediarios autenticados.",
+        "Eliminar en el perímetro los valores externos y establecer los verificados.",
+        "Configurar de forma explícita los dominios públicos del servicio."
+      ],
+      "referencias": [
+        "https://api-security.owasp.org/editions/2023/en/0xa8-security-misconfiguration/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html",
+        "https://cwe.mitre.org/data/definitions/346.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El servicio interno solo admite conexiones del intermediario previsto. Este reemplaza los metadatos entrantes y emite una única representación canónica.",
+          "contenido": "if (!conexion.intermediarioAutenticado()) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nvar origen = proxy.leerOrigenVerificado(cabeceras);\nif (!politica.dominioAdmitido(origen.dominio())) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nreturn contextos.crear(origen);",
+          "referencias": [
+            "https://jakarta.ee/specifications/servlet/6.1/apidocs/jakarta.servlet/jakarta/servlet/http/HttpServletRequest.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El servicio interno solo admite conexiones del intermediario previsto. Este reemplaza los metadatos entrantes y emite una única representación canónica.",
+          "contenido": "if (!conexion.IntermediarioAutenticado()) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nvar origen = proxy.LeerOrigenVerificado(cabeceras);\nif (!politica.DominioAdmitido(origen.Dominio())) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nreturn contextos.Crear(origen);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/proxy-load-balancer"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El servicio interno solo admite conexiones del intermediario previsto. Este reemplaza los metadatos entrantes y emite una única representación canónica.",
+          "contenido": "if (!($conexion->intermediarioAutenticado())) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\n$origen = $proxy->leerOrigenVerificado($cabeceras);\nif (!($politica->dominioAdmitido($origen->dominio()))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nreturn $contextos->crear($origen);",
+          "referencias": [
+            "https://symfony.com/doc/current/deployment/proxies.html"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El servicio interno solo admite conexiones del intermediario previsto. Este reemplaza los metadatos entrantes y emite una única representación canónica.",
+          "contenido": "if (!conexion.intermediarioAutenticado()) {\n    throw new Error(\"Operación rechazada\");\n}\nconst origen = proxy.leerOrigenVerificado(cabeceras);\nif (!politica.dominioAdmitido(origen.dominio())) {\n    throw new Error(\"Operación rechazada\");\n}\nreturn contextos.crear(origen);",
+          "referencias": [
+            "https://expressjs.com/en/guide/behind-proxies.html"
+          ]
+        }
+      }
+    }
+  ]
+}

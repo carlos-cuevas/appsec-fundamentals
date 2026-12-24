@@ -1,0 +1,216 @@
+{
+  "categoria": {
+    "lista": "web",
+    "anio": 2025,
+    "codigo": "A07:2025",
+    "nombre": "Fallas de autenticación"
+  },
+  "revision": {
+    "estado": "Revisión técnica completada",
+    "fechaInvestigacion": "2026-12-24",
+    "alcance": "Inicio, recuperación, cierre y vencimiento de sesiones en el sitio web.",
+    "criterio": "Cada ficha pertenece a esta categoría. Las referencias generales documentan la debilidad y las de cada lenguaje respaldan el ejemplo. En el pseudocódigo, las operaciones de dominio representan servicios de la aplicación.",
+    "variantesAgrupadas": []
+  },
+  "hallazgos": [
+    {
+      "nombre": "Recuperación de cuenta mediante enlaces reutilizables",
+      "descripcion": "La recuperación acepta una credencial temporal después de usarla o después del periodo en que debía estar vigente.",
+      "impactoTecnico": "Una copia antigua del enlace podría permitir restablecer de nuevo el acceso y desplazar a la persona titular.",
+      "recomendaciones": [
+        "Generar credenciales aleatorias de un solo uso vinculadas a una cuenta y a una finalidad.",
+        "Conservar solo un verificador y fijar una caducidad breve.",
+        "Consumirlo en la misma transacción que actualiza la contraseña."
+      ],
+      "referencias": [
+        "https://top10.owasp.org/2025/es/A07_2025-Authentication_Failures/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html",
+        "https://cwe.mitre.org/data/definitions/640.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "La búsqueda comprueba el verificador, la finalidad y la vigencia con la hora del servidor. El consumo condicional solo admite un uso concurrente. Todas las escrituras usan una transacción ya iniciada. Si una comprobación o escritura falla, el gestor revierte la operación completa.",
+          "contenido": "var cuenta = recuperacion.consumirSiVigente(verificador, \"restablecer\", reloj.ahora());\nif (!cuenta.encontrada()) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\ncredenciales.reemplazar(cuenta.id(), nuevoVerificador);\nsesiones.revocarTodas(cuenta.id());\ntransaccion.confirmar();",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/Connection.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "La búsqueda comprueba el verificador, la finalidad y la vigencia con la hora del servidor. El consumo condicional solo admite un uso concurrente. Todas las escrituras usan una transacción ya iniciada. Si una comprobación o escritura falla, el gestor revierte la operación completa.",
+          "contenido": "var cuenta = recuperacion.ConsumirSiVigente(verificador, \"restablecer\", reloj.Ahora());\nif (!cuenta.Encontrada()) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\ncredenciales.Reemplazar(cuenta.Id(), nuevoVerificador);\nsesiones.RevocarTodas(cuenta.Id());\ntransaccion.Confirmar();",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/ef/core/saving/transactions"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "La búsqueda comprueba el verificador, la finalidad y la vigencia con la hora del servidor. El consumo condicional solo admite un uso concurrente. Todas las escrituras usan una transacción ya iniciada. Si una comprobación o escritura falla, el gestor revierte la operación completa.",
+          "contenido": "$cuenta = $recuperacion->consumirSiVigente($verificador, \"restablecer\", $reloj->ahora());\nif (!($cuenta->encontrada())) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\n$credenciales->reemplazar($cuenta->id(), $nuevoVerificador);\n$sesiones->revocarTodas($cuenta->id());\n$transaccion->confirmar();",
+          "referencias": [
+            "https://www.php.net/manual/es/pdo.transactions.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "La búsqueda comprueba el verificador, la finalidad y la vigencia con la hora del servidor. El consumo condicional solo admite un uso concurrente. Todas las escrituras usan una transacción ya iniciada. Si una comprobación o escritura falla, el gestor revierte la operación completa. Las operaciones de almacenamiento representan pasos ya completados. Con un controlador asíncrono, se espera cada resultado antes de continuar.",
+          "contenido": "const cuenta = recuperacion.consumirSiVigente(verificador, \"restablecer\", reloj.ahora());\nif (!cuenta.encontrada()) {\n    throw new Error(\"Operación rechazada\");\n}\ncredenciales.reemplazar(cuenta.id(), nuevoVerificador);\nsesiones.revocarTodas(cuenta.id());\ntransaccion.confirmar();",
+          "referencias": [
+            "https://node-postgres.com/features/transactions"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Conservación del identificador de sesión al iniciar sesión",
+      "descripcion": "El sistema mantiene la referencia de la sesión anónima después de identificar a la persona. Una referencia emitida antes de la autenticación adquiere los permisos de la cuenta.",
+      "impactoTecnico": "Quien conserve una copia de la referencia previa podría acceder a la sesión ya autenticada.",
+      "recomendaciones": [
+        "Emitir una referencia nueva al autenticar o elevar privilegios.",
+        "Invalidar la referencia anterior en el servidor.",
+        "Transferir únicamente los datos de navegación necesarios."
+      ],
+      "referencias": [
+        "https://top10.owasp.org/2025/es/A07_2025-Authentication_Failures/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html",
+        "https://cwe.mitre.org/data/definitions/384.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "Tras completar todos los factores, la rotación invalida la sesión anterior y crea una independiente. Solo se conserva la preferencia de idioma. La rotación descarta la sesión anónima y sus privilegios. El identificador anterior deja de autorizar solicitudes incluso durante la transición.",
+          "contenido": "if (!identidad.factoresCompletos()) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nvar idioma = preferencias.validarIdioma(anterior.idioma());\nvar nueva = sesiones.rotarYVincular(anterior, identidad);\nnueva.fijarIdioma(idioma);\nrespuesta.emitirCookieSegura(nueva);",
+          "referencias": [
+            "https://jakarta.ee/specifications/servlet/6.1/apidocs/jakarta.servlet/jakarta/servlet/http/HttpServletRequest.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "Tras completar todos los factores, la rotación invalida la sesión anterior y crea una independiente. Solo se conserva la preferencia de idioma. La rotación descarta la sesión anónima y sus privilegios. El identificador anterior deja de autorizar solicitudes incluso durante la transición.",
+          "contenido": "if (!identidad.FactoresCompletos()) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nvar idioma = preferencias.ValidarIdioma(anterior.Idioma());\nvar nueva = sesiones.RotarYVincular(anterior, identidad);\nnueva.FijarIdioma(idioma);\nrespuesta.EmitirCookieSegura(nueva);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/aspnet/core/security/authentication/cookie"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "Tras completar todos los factores, la rotación invalida la sesión anterior y crea una independiente. Solo se conserva la preferencia de idioma. La rotación descarta la sesión anónima y sus privilegios. El identificador anterior deja de autorizar solicitudes incluso durante la transición.",
+          "contenido": "if (!($identidad->factoresCompletos())) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\n$idioma = $preferencias->validarIdioma($anterior->idioma());\n$nueva = $sesiones->rotarYVincular($anterior, $identidad);\n$nueva->fijarIdioma($idioma);\n$respuesta->emitirCookieSegura($nueva);",
+          "referencias": [
+            "https://www.php.net/manual/es/function.session-regenerate-id.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "Tras completar todos los factores, la rotación invalida la sesión anterior y crea una independiente. Solo se conserva la preferencia de idioma. La rotación descarta la sesión anónima y sus privilegios. El identificador anterior deja de autorizar solicitudes incluso durante la transición.",
+          "contenido": "if (!identidad.factoresCompletos()) {\n    throw new Error(\"Operación rechazada\");\n}\nconst idioma = preferencias.validarIdioma(anterior.idioma());\nconst nueva = sesiones.rotarYVincular(anterior, identidad);\nnueva.fijarIdioma(idioma);\nrespuesta.emitirCookieSegura(nueva);",
+          "referencias": [
+            "https://expressjs.com/en/resources/middleware/session.html"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Intentos de autenticación sin límites efectivos",
+      "descripcion": "El sistema permite repetir comprobaciones de credenciales sin ajustar la frecuencia ante fallos sucesivos. Un contador aislado por conexión pierde el historial de otros intentos.",
+      "impactoTecnico": "La repetición automatizada incrementa la probabilidad de acceso indebido y puede agotar los recursos destinados a verificar credenciales.",
+      "recomendaciones": [
+        "Aplicar límites combinados por cuenta y origen con contadores compartidos.",
+        "Aumentar gradualmente la espera y ofrecer recuperación segura.",
+        "Usar respuestas uniformes que no revelen si la cuenta existe."
+      ],
+      "referencias": [
+        "https://top10.owasp.org/2025/es/A07_2025-Authentication_Failures/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html",
+        "https://cwe.mitre.org/data/definitions/307.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "codigo",
+          "contexto": "Los dos contadores se actualizan de forma atómica antes de verificar la credencial. Los límites son ilustrativos y deben calibrarse para el servicio. Los contadores pertenecen a una ventana temporal acotada. Un contador ausente o un fallo al actualizarlo impide continuar.",
+          "contenido": "static boolean admitirIntento(long intentosCuenta, long intentosOrigen) {\n    return intentosCuenta > 0\n        && intentosCuenta <= 5\n        && intentosOrigen > 0\n        && intentosOrigen <= 50;\n}",
+          "referencias": [
+            "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/op2.html"
+          ]
+        },
+        "C#": {
+          "tipo": "codigo",
+          "contexto": "Los dos contadores se actualizan de forma atómica antes de verificar la credencial. Los límites son ilustrativos y deben calibrarse para el servicio. Los contadores pertenecen a una ventana temporal acotada. Un contador ausente o un fallo al actualizarlo impide continuar.",
+          "contenido": "static bool AdmitirIntento(long intentosCuenta, long intentosOrigen) {\n    return intentosCuenta > 0\n        && intentosCuenta <= 5\n        && intentosOrigen > 0\n        && intentosOrigen <= 50;\n}",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/boolean-logical-operators",
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/comparison-operators"
+          ]
+        },
+        "PHP": {
+          "tipo": "codigo",
+          "contexto": "Los dos contadores se actualizan de forma atómica antes de verificar la credencial. Los límites son ilustrativos y deben calibrarse para el servicio. Los contadores pertenecen a una ventana temporal acotada. Un contador ausente o un fallo al actualizarlo impide continuar.",
+          "contenido": "function admitirIntento(int $intentosCuenta, int $intentosOrigen): bool {\n    return $intentosCuenta > 0\n        && $intentosCuenta <= 5\n        && $intentosOrigen > 0\n        && $intentosOrigen <= 50;\n}",
+          "referencias": [
+            "https://www.php.net/manual/es/language.operators.comparison.php",
+            "https://www.php.net/manual/es/language.operators.logical.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "codigo",
+          "contexto": "Los dos contadores se actualizan de forma atómica antes de verificar la credencial. Los límites son ilustrativos y deben calibrarse para el servicio. Los contadores pertenecen a una ventana temporal acotada. Un contador ausente o un fallo al actualizarlo impide continuar.",
+          "contenido": "function admitirIntento(intentosCuenta: number, intentosOrigen: number): boolean {\n    return Number.isSafeInteger(intentosCuenta)\n        && Number.isSafeInteger(intentosOrigen)\n        && intentosCuenta > 0\n        && intentosCuenta <= 5\n        && intentosOrigen > 0\n        && intentosOrigen <= 50;\n}",
+          "referencias": [
+            "https://www.typescriptlang.org/docs/handbook/2/narrowing",
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isSafeInteger"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Sesiones aceptadas después del cierre o del vencimiento",
+      "descripcion": "El servidor sigue aceptando una sesión después de que se solicita su cierre o se alcanza alguno de los límites de duración. La eliminación del identificador en el cliente puede dejar vigente la sesión en el servicio.",
+      "impactoTecnico": "Una copia del identificador podría seguir permitiendo consultar información o ejecutar acciones con los permisos de la sesión anterior.",
+      "recomendaciones": [
+        "Mantener en el servidor el estado de revocación, la última actividad y el vencimiento absoluto de cada sesión.",
+        "Comprobar ambos plazos y la revocación antes de actualizar la actividad. Denegar el uso si falta información o la sesión ya venció.",
+        "Invalidar la sesión en todos los servidores al cerrarla y retirar la referencia del cliente."
+      ],
+      "referencias": [
+        "https://top10.owasp.org/2025/es/A07_2025-Authentication_Failures/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El almacén usa la hora del servidor. En una operación atómica comprueba la revocación y los límites absoluto y de inactividad antes de renovar la última actividad. Un error impide continuar. El cierre revoca la misma referencia en el almacén compartido.",
+          "contenido": "var sesion = sesiones.validarYActualizarSiActiva(id, reloj.ahora());\nif (sesion.isEmpty()) throw new SecurityException();\nreturn sesion.get().identidad();",
+          "referencias": [
+            "https://jakarta.ee/specifications/servlet/6.1/apidocs/jakarta.servlet/jakarta/servlet/http/HttpSession.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El almacén usa la hora del servidor. En una operación atómica comprueba la revocación y los límites absoluto y de inactividad antes de renovar la última actividad. Un error impide continuar. El cierre revoca la misma referencia en el almacén compartido.",
+          "contenido": "var sesion = await sesiones.ValidarYActualizarSiActivaAsync(id, reloj.Ahora());\nif (sesion is null) throw new UnauthorizedAccessException();\nreturn sesion.Identidad;",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.authentication.cookies.cookieauthenticationoptions.expiretimespan"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El almacén usa la hora del servidor. En una operación atómica comprueba la revocación y los límites absoluto y de inactividad antes de renovar la última actividad. Un error impide continuar. El cierre revoca la misma referencia en el almacén compartido.",
+          "contenido": "$sesion = $sesiones->validarYActualizarSiActiva($id, $reloj->ahora());\nif ($sesion === null) throw new RuntimeException(\"Sesión inválida\");\nreturn $sesion->identidad();",
+          "referencias": [
+            "https://www.php.net/manual/en/features.session.security.management.php",
+            "https://www.php.net/manual/es/function.session-destroy.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El almacén usa la hora del servidor. En una operación atómica comprueba la revocación y los límites absoluto y de inactividad antes de renovar la última actividad. Un error impide continuar. El cierre revoca la misma referencia en el almacén compartido.",
+          "contenido": "const sesion = await sesiones.validarYActualizarSiActiva(id, reloj.ahora());\nif (!sesion) throw new Error(\"Sesión inválida\");\nreturn sesion.identidad;",
+          "referencias": [
+            "https://expressjs.com/en/resources/middleware/session.html"
+          ]
+        }
+      }
+    }
+  ]
+}

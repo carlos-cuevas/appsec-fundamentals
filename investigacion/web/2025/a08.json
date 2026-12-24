@@ -1,0 +1,221 @@
+{
+  "categoria": {
+    "lista": "web",
+    "anio": 2025,
+    "codigo": "A08:2025",
+    "nombre": "Fallas en la integridad del software o de los datos"
+  },
+  "revision": {
+    "estado": "Revisión técnica completada",
+    "fechaInvestigacion": "2026-12-23",
+    "alcance": "Integridad de objetos, atributos, mensajes y paquetes al incorporar datos externos.",
+    "criterio": "Cada ficha pertenece a esta categoría. Las referencias generales documentan la debilidad y las de cada lenguaje respaldan el ejemplo. En el pseudocódigo, las operaciones de dominio representan servicios de la aplicación.",
+    "variantesAgrupadas": []
+  },
+  "hallazgos": [
+    {
+      "nombre": "Reconstrucción de objetos a partir de tipos externos no confiables",
+      "descripcion": "El lector de datos acepta que el remitente elija los tipos internos que se crean al reconstruir un objeto. La creación puede activar comportamientos antes de validar el contenido.",
+      "impactoTecnico": "Podrían generarse objetos inesperados, producirse efectos secundarios o alterarse el estado de la aplicación durante la lectura.",
+      "recomendaciones": [
+        "Preferir formatos que solo representen datos.",
+        "Fijar el esquema y los tipos permitidos antes de interpretar el mensaje.",
+        "Limitar tamaño y profundidad y crear después los objetos internos explícitamente."
+      ],
+      "referencias": [
+        "https://top10.owasp.org/2025/es/A08_2025-Software_or_Data_Integrity_Failures/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Deserialization_Cheat_Sheet.html",
+        "https://cwe.mitre.org/data/definitions/502.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El lector procesa únicamente valores simples de un esquema cerrado. El tipo final se selecciona en el servicio y no a partir del mensaje.",
+          "contenido": "var datos = lector.leerSinTiposDinamicos(mensaje, limites);\nif (!esquema.soloCamposDePedido(datos)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nif (!esquema.valoresValidos(datos)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nreturn pedidos.crear(datos.producto(), datos.cantidad());",
+          "referencias": [
+            "https://jakarta.ee/specifications/jsonp/2.1/"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El lector procesa únicamente valores simples de un esquema cerrado. El tipo final se selecciona en el servicio y no a partir del mensaje.",
+          "contenido": "var datos = lector.LeerSinTiposDinamicos(mensaje, limites);\nif (!esquema.SoloCamposDePedido(datos)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nif (!esquema.ValoresValidos(datos)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nreturn pedidos.Crear(datos.Producto(), datos.Cantidad());",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/standard/serialization/system-text-json/overview"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El lector procesa únicamente valores simples de un esquema cerrado. El tipo final se selecciona en el servicio y no a partir del mensaje.",
+          "contenido": "$datos = $lector->leerSinTiposDinamicos($mensaje, $limites);\nif (!($esquema->soloCamposDePedido($datos))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nif (!($esquema->valoresValidos($datos))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nreturn $pedidos->crear($datos->producto(), $datos->cantidad());",
+          "referencias": [
+            "https://www.php.net/manual/es/function.json-decode.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El lector procesa únicamente valores simples de un esquema cerrado. El tipo final se selecciona en el servicio y no a partir del mensaje.",
+          "contenido": "const datos = lector.leerSinTiposDinamicos(mensaje, limites);\nif (!esquema.soloCamposDePedido(datos)) {\n    throw new Error(\"Operación rechazada\");\n}\nif (!esquema.valoresValidos(datos)) {\n    throw new Error(\"Operación rechazada\");\n}\nreturn pedidos.crear(datos.producto(), datos.cantidad());",
+          "referencias": [
+            "https://zod.dev/basics"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Instalación de actualizaciones sin comprobar su procedencia",
+      "descripcion": "El mecanismo de actualización acepta un paquete recibido sin verificar que el responsable autorizado publicó exactamente ese contenido para el producto.",
+      "impactoTecnico": "Un paquete sustituido podría reemplazar componentes de confianza y ejecutar código con los privilegios de la instalación.",
+      "recomendaciones": [
+        "Verificar el manifiesto firmado con una clave de confianza gestionada fuera del paquete.",
+        "Vincular el manifiesto al producto, la versión y el contenido recibido.",
+        "Impedir la instalación ante cualquier discrepancia."
+      ],
+      "referencias": [
+        "https://top10.owasp.org/2025/es/A08_2025-Software_or_Data_Integrity_Failures/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Software_Supply_Chain_Security_Cheat_Sheet.html",
+        "https://cwe.mitre.org/data/definitions/494.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "La biblioteca de actualización verifica la firma y la cadena de confianza. La instalación usa el mismo paquete inmutable que se comprobó.",
+          "contenido": "var manifiesto = actualizador.verificarFirma(documento, confianzaLocal);\nif (!manifiesto.esPara(producto)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nif (!(manifiesto.version() > versionActual)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nif (!manifiesto.coincideCon(paqueteInmutable)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\ninstalador.activar(paqueteInmutable);",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/security/Signature.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "La biblioteca de actualización verifica la firma y la cadena de confianza. La instalación usa el mismo paquete inmutable que se comprobó. La referencia muestra la verificación de una firma RSA cuando el protocolo de origen la utiliza. La política fija el algoritmo y las claves de confianza.",
+          "contenido": "var manifiesto = actualizador.VerificarFirma(documento, confianzaLocal);\nif (!manifiesto.EsPara(producto)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nif (!(manifiesto.Version() > versionActual)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nif (!manifiesto.CoincideCon(paqueteInmutable)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\ninstalador.Activar(paqueteInmutable);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.rsa.verifydata"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "La biblioteca de actualización verifica la firma y la cadena de confianza. La instalación usa el mismo paquete inmutable que se comprobó.",
+          "contenido": "$manifiesto = $actualizador->verificarFirma($documento, $confianzaLocal);\nif (!($manifiesto->esPara($producto))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nif (!($manifiesto->version() > $versionActual)) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nif (!($manifiesto->coincideCon($paqueteInmutable))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\n$instalador->activar($paqueteInmutable);",
+          "referencias": [
+            "https://www.php.net/manual/es/function.openssl-verify.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "La biblioteca de actualización verifica la firma y la cadena de confianza. La instalación usa el mismo paquete inmutable que se comprobó.",
+          "contenido": "const manifiesto = actualizador.verificarFirma(documento, confianzaLocal);\nif (!manifiesto.esPara(producto)) {\n    throw new Error(\"Operación rechazada\");\n}\nif (!(manifiesto.version() > versionActual)) {\n    throw new Error(\"Operación rechazada\");\n}\nif (!manifiesto.coincideCon(paqueteInmutable)) {\n    throw new Error(\"Operación rechazada\");\n}\ninstalador.activar(paqueteInmutable);",
+          "referencias": [
+            "https://nodejs.org/docs/latest-v24.x/api/crypto.html"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Aceptación de eventos externos sin verificar su autenticidad",
+      "descripcion": "Una integración procesa notificaciones sin comprobar que provienen del emisor registrado ni que el mensaje sigue intacto y corresponde a una entrega nueva.",
+      "impactoTecnico": "Podrían aplicarse cambios de estado falsos o repetirse operaciones previamente confirmadas.",
+      "recomendaciones": [
+        "Verificar el mensaje original con el mecanismo documentado por el proveedor.",
+        "Comprobar la antigüedad y la identidad del emisor.",
+        "Registrar el identificador de entrega y el cambio asociado en una misma transacción."
+      ],
+      "referencias": [
+        "https://top10.owasp.org/2025/es/A08_2025-Software_or_Data_Integrity_Failures/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html",
+        "https://cwe.mitre.org/data/definitions/345.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "La biblioteca oficial verifica el cuerpo original, la firma y la fecha antes de interpretar el evento. Un identificador repetido no produce un segundo efecto. Todas las escrituras usan una transacción ya iniciada. Si una comprobación o escritura falla, el gestor revierte la operación completa.",
+          "contenido": "var evento = proveedor.verificarEntrega(cuerpoOriginal, cabeceras, reloj.ahora());\nif (!evento.emisorRegistrado()) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nif (!entregas.registrarSiNueva(evento.emisor(), evento.id())) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\ncuentas.aplicarEvento(evento);\ntransaccion.confirmar();",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/security/Signature.html",
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/Connection.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "La biblioteca oficial verifica el cuerpo original, la firma y la fecha antes de interpretar el evento. Un identificador repetido no produce un segundo efecto. Todas las escrituras usan una transacción ya iniciada. Si una comprobación o escritura falla, el gestor revierte la operación completa. La referencia muestra la verificación de una firma RSA cuando el protocolo de origen la utiliza. La política fija el algoritmo y las claves de confianza.",
+          "contenido": "var evento = proveedor.VerificarEntrega(cuerpoOriginal, cabeceras, reloj.Ahora());\nif (!evento.EmisorRegistrado()) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nif (!entregas.RegistrarSiNueva(evento.Emisor(), evento.Id())) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\ncuentas.AplicarEvento(evento);\ntransaccion.Confirmar();",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.rsa.verifydata",
+            "https://learn.microsoft.com/en-us/ef/core/saving/transactions"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "La biblioteca oficial verifica el cuerpo original, la firma y la fecha antes de interpretar el evento. Un identificador repetido no produce un segundo efecto. Todas las escrituras usan una transacción ya iniciada. Si una comprobación o escritura falla, el gestor revierte la operación completa.",
+          "contenido": "$evento = $proveedor->verificarEntrega($cuerpoOriginal, $cabeceras, $reloj->ahora());\nif (!($evento->emisorRegistrado())) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nif (!($entregas->registrarSiNueva($evento->emisor(), $evento->id()))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\n$cuentas->aplicarEvento($evento);\n$transaccion->confirmar();",
+          "referencias": [
+            "https://www.php.net/manual/es/function.openssl-verify.php",
+            "https://www.php.net/manual/es/pdo.transactions.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "La biblioteca oficial verifica el cuerpo original, la firma y la fecha antes de interpretar el evento. Un identificador repetido no produce un segundo efecto. Todas las escrituras usan una transacción ya iniciada. Si una comprobación o escritura falla, el gestor revierte la operación completa. Las operaciones de almacenamiento representan pasos ya completados. Con un controlador asíncrono, se espera cada resultado antes de continuar.",
+          "contenido": "const evento = proveedor.verificarEntrega(cuerpoOriginal, cabeceras, reloj.ahora());\nif (!evento.emisorRegistrado()) {\n    throw new Error(\"Operación rechazada\");\n}\nif (!entregas.registrarSiNueva(evento.emisor(), evento.id())) {\n    throw new Error(\"Operación rechazada\");\n}\ncuentas.aplicarEvento(evento);\ntransaccion.confirmar();",
+          "referencias": [
+            "https://nodejs.org/docs/latest-v24.x/api/crypto.html",
+            "https://node-postgres.com/features/transactions"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Modificación de atributos protegidos mediante asignación masiva",
+      "descripcion": "Al convertir datos externos en un objeto interno, el sistema copia automáticamente propiedades que no forman parte de la operación prevista. Los atributos que debían mantenerse bajo control del sistema quedan expuestos a cambios.",
+      "impactoTecnico": "El objeto puede adquirir valores incompatibles con sus reglas de integridad. Los procesos posteriores podrían aceptar estados o relaciones que nunca se validaron.",
+      "recomendaciones": [
+        "Definir un conjunto explícito de campos de entrada para cada operación y rechazar propiedades inesperadas.",
+        "Construir los cambios a partir de los valores validados sin copiar el objeto externo completo.",
+        "Calcular los atributos internos a partir de fuentes de confianza y comprobar las reglas del objeto antes de guardarlo."
+      ],
+      "referencias": [
+        "https://top10.owasp.org/2025/es/A08_2025-Software_or_Data_Integrity_Failures/",
+        "https://cwe.mitre.org/data/definitions/915.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Mass_Assignment_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "codigo",
+          "contexto": "La edición del perfil permite cambiar únicamente el alias. Tras comprobar el acceso al perfil, el servidor pasa a la actualización solo el alias validado. Una entrada rechazada no produce cambios.",
+          "contenido": "static String aliasEditable(Map<String, String> cambios) {\n    String alias = cambios.get(\"alias\");\n    if (cambios.size() != 1 || alias == null || alias.isBlank()) {\n        throw new IllegalArgumentException();\n    }\n    return alias.strip();\n}",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html",
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html"
+          ]
+        },
+        "C#": {
+          "tipo": "codigo",
+          "contexto": "La edición del perfil permite cambiar únicamente el alias. Tras comprobar el acceso al perfil, el servidor pasa a la actualización solo el alias validado. Una entrada rechazada no produce cambios. El diccionario distingue mayúsculas y minúsculas mediante StringComparer.Ordinal.",
+          "contenido": "static string AliasEditable(Dictionary<string, string> cambios)\n{\n    if (cambios.Count != 1 || !cambios.TryGetValue(\"alias\", out var alias)\n        || string.IsNullOrWhiteSpace(alias))\n        throw new ArgumentException();\n    return alias.Trim();\n}",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.dictionary-2.trygetvalue",
+            "https://learn.microsoft.com/en-us/dotnet/api/system.stringcomparer.ordinal"
+          ]
+        },
+        "PHP": {
+          "tipo": "codigo",
+          "contexto": "La edición del perfil permite cambiar únicamente el alias. Tras comprobar el acceso al perfil, el servidor pasa a la actualización solo el alias validado. Una entrada rechazada no produce cambios. Los datos recibidos se interpretan como un arreglo asociativo.",
+          "contenido": "function aliasEditable(array $cambios): string\n{\n    if (array_keys($cambios) !== ['alias'] || !is_string($cambios['alias'])\n        || trim($cambios['alias']) === '') {\n        throw new InvalidArgumentException();\n    }\n    return trim($cambios['alias']);\n}",
+          "referencias": [
+            "https://www.php.net/manual/es/function.array-keys.php",
+            "https://www.php.net/manual/es/function.is-string.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "codigo",
+          "contexto": "La edición del perfil permite cambiar únicamente el alias. Tras comprobar el acceso al perfil, el servidor pasa a la actualización solo el alias validado. Una entrada rechazada no produce cambios. La capa de entrada comprueba que se recibió un objeto JSON.",
+          "contenido": "function aliasEditable(cambios: Record<string, unknown>): string {\n    const claves = Object.keys(cambios);\n    const alias = cambios.alias;\n    if (claves.length !== 1 || claves[0] !== \"alias\"\n        || typeof alias !== \"string\" || !alias.trim()) {\n        throw new Error(\"Cambio no permitido\");\n    }\n    return alias.trim();\n}",
+          "referencias": [
+            "https://www.typescriptlang.org/docs/handbook/2/narrowing",
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/keys"
+          ]
+        }
+      }
+    }
+  ]
+}

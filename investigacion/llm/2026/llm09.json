@@ -1,0 +1,171 @@
+{
+  "categoria": {
+    "lista": "llm",
+    "anio": 2026,
+    "codigo": "LLM09:2026",
+    "nombre": "Debilidades en vectores y representaciones"
+  },
+  "revision": {
+    "estado": "Revisión técnica completada",
+    "fechaInvestigacion": "2026-12-23",
+    "alcance": "Aislamiento, vigencia y compatibilidad de representaciones en el índice de recuperación.",
+    "criterio": "Cada ficha pertenece a esta categoría. Las referencias generales documentan la debilidad y las de cada lenguaje respaldan el ejemplo. En el pseudocódigo, las operaciones de dominio representan servicios de la aplicación.",
+    "variantesAgrupadas": []
+  },
+  "hallazgos": [
+    {
+      "nombre": "Recuperación de fragmentos sin aislamiento entre espacios de trabajo",
+      "descripcion": "El índice busca documentos similares en colecciones de varias organizaciones sin aplicar el ámbito de lectura de la persona antes de seleccionar los fragmentos.",
+      "impactoTecnico": "Información de otros espacios podría entrar en el contexto del modelo y afectar al resultado aunque el documento de origen nunca se abra directamente.",
+      "recomendaciones": [
+        "Particionar el índice o aplicar filtros de acceso obligatorios antes de la búsqueda.",
+        "Obtener el ámbito de una identidad verificada.",
+        "Comprobar nuevamente la lectura de cada documento antes de aportar contenido al modelo."
+      ],
+      "referencias": [
+        "https://genai.owasp.org/llm2026/llm092026-vector-and-embedding-weaknesses/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/RAG_Security_Cheat_Sheet.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El motor exige un filtro previo al cálculo de similitud. Una consulta sin ámbitos se rechaza y nunca se transforma en una búsqueda global.",
+          "contenido": "var ambitos = politica.coleccionesLegibles(persona);\nif (!(ambitos.cantidad() > 0)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nvar fragmentos = indice.buscarConFiltroPrevio(vector, ambitos, 8);\nif (!acceso.todosLegibles(persona, fragmentos)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nreturn contexto.agregar(fragmentos);",
+          "referencias": [
+            "https://docs.spring.io/spring-ai/reference/api/retrieval-augmented-generation.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El motor exige un filtro previo al cálculo de similitud. Una consulta sin ámbitos se rechaza y nunca se transforma en una búsqueda global.",
+          "contenido": "var ambitos = politica.ColeccionesLegibles(persona);\nif (!(ambitos.Cantidad() > 0)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nvar fragmentos = indice.BuscarConFiltroPrevio(vector, ambitos, 8);\nif (!acceso.TodosLegibles(persona, fragmentos)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nreturn contexto.Agregar(fragmentos);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/semantic-kernel/concepts/vector-store-connectors/"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El motor exige un filtro previo al cálculo de similitud. Una consulta sin ámbitos se rechaza y nunca se transforma en una búsqueda global.",
+          "contenido": "$ambitos = $politica->coleccionesLegibles($persona);\nif (!($ambitos->cantidad() > 0)) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\n$fragmentos = $indice->buscarConFiltroPrevio($vector, $ambitos, 8);\nif (!($acceso->todosLegibles($persona, $fragmentos))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nreturn $contexto->agregar($fragmentos);",
+          "referencias": [
+            "https://symfony.com/doc/current/ai/components/store.html"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El motor exige un filtro previo al cálculo de similitud. Una consulta sin ámbitos se rechaza y nunca se transforma en una búsqueda global.",
+          "contenido": "const ambitos = politica.coleccionesLegibles(persona);\nif (!(ambitos.cantidad() > 0)) {\n    throw new Error(\"Operación rechazada\");\n}\nconst fragmentos = indice.buscarConFiltroPrevio(vector, ambitos, 8);\nif (!acceso.todosLegibles(persona, fragmentos)) {\n    throw new Error(\"Operación rechazada\");\n}\nreturn contexto.agregar(fragmentos);",
+          "referencias": [
+            "https://ai-sdk.dev/docs/guides/rag-chatbot",
+            "https://ai-sdk.dev/docs/ai-sdk-core/embeddings"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Fragmentos indexados que sobreviven a la retirada del documento",
+      "descripcion": "Al eliminar un documento o cambiar sus permisos, el índice conserva representaciones y copias de texto de la versión anterior.",
+      "impactoTecnico": "Las búsquedas podrían seguir devolviendo información retirada o inaccesible desde el repositorio principal.",
+      "recomendaciones": [
+        "Mantener la relación entre cada fragmento, la versión de origen y su política de acceso.",
+        "Marcar de inmediato las versiones retiradas como no recuperables.",
+        "Propagar la eliminación a los índices y las cachés con seguimiento de finalización."
+      ],
+      "referencias": [
+        "https://genai.owasp.org/llm2026/llm092026-vector-and-embedding-weaknesses/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/RAG_Security_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "codigo",
+          "contexto": "El filtro compara la versión del fragmento con el catálogo vigente antes de incorporarlo al contexto. La retirada tiene efecto aunque todavía esté pendiente la limpieza física.",
+          "contenido": "static boolean fragmentoVigente(long versionIndice, long versionOrigen, boolean retirado, boolean legible) {\n    return !retirado\n        && legible\n        && versionOrigen > 0\n        && versionIndice == versionOrigen;\n}",
+          "referencias": [
+            "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/op2.html"
+          ]
+        },
+        "C#": {
+          "tipo": "codigo",
+          "contexto": "El filtro compara la versión del fragmento con el catálogo vigente antes de incorporarlo al contexto. La retirada tiene efecto aunque todavía esté pendiente la limpieza física.",
+          "contenido": "static bool FragmentoVigente(long versionIndice, long versionOrigen, bool retirado, bool legible) {\n    return !retirado\n        && legible\n        && versionOrigen > 0\n        && versionIndice == versionOrigen;\n}",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/boolean-logical-operators",
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/comparison-operators"
+          ]
+        },
+        "PHP": {
+          "tipo": "codigo",
+          "contexto": "El filtro compara la versión del fragmento con el catálogo vigente antes de incorporarlo al contexto. La retirada tiene efecto aunque todavía esté pendiente la limpieza física. El archivo que llama a la función usa declare(strict_types=1) y valida que los indicadores sean booleanos.",
+          "contenido": "function fragmentoVigente(int $versionIndice, int $versionOrigen, bool $retirado, bool $legible): bool {\n    return !$retirado\n        && $legible\n        && $versionOrigen > 0\n        && $versionIndice === $versionOrigen;\n}",
+          "referencias": [
+            "https://www.php.net/manual/es/language.operators.comparison.php",
+            "https://www.php.net/manual/es/language.operators.logical.php",
+            "https://www.php.net/manual/es/language.types.declarations.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "codigo",
+          "contexto": "El filtro compara la versión del fragmento con el catálogo vigente antes de incorporarlo al contexto. La retirada tiene efecto aunque todavía esté pendiente la limpieza física.",
+          "contenido": "function fragmentoVigente(versionIndice: number, versionOrigen: number, retirado: boolean, legible: boolean): boolean {\n    return Number.isSafeInteger(versionIndice)\n        && Number.isSafeInteger(versionOrigen)\n        && retirado === false\n        && legible === true\n        && versionOrigen > 0\n        && versionIndice === versionOrigen;\n}",
+          "referencias": [
+            "https://www.typescriptlang.org/docs/handbook/2/narrowing",
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isSafeInteger"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Mezcla de representaciones generadas con modelos incompatibles",
+      "descripcion": "La colección conserva representaciones de varias versiones del codificador y las compara como si compartieran el mismo espacio de significado.",
+      "impactoTecnico": "La búsqueda podría seleccionar documentos irrelevantes o excluir fuentes correctas sin producir un error evidente de formato.",
+      "recomendaciones": [
+        "Identificar la versión del codificador, la dimensión y la normalización de cada índice.",
+        "Rechazar consultas de espacios incompatibles.",
+        "Reconstruir y evaluar el índice antes de cambiar de versión."
+      ],
+      "referencias": [
+        "https://genai.owasp.org/llm2026/llm092026-vector-and-embedding-weaknesses/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/RAG_Security_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "codigo",
+          "contexto": "La identidad del espacio incluye versión y normalización. La igualdad de dimensiones por sí sola no basta para aceptar una consulta.",
+          "contenido": "static boolean espacioCompatible(String espacio, String indice, long dimension, long esperada) {\n    return espacio != null\n        && !espacio.isBlank()\n        && java.util.Objects.equals(espacio, indice)\n        && dimension > 0\n        && dimension == esperada;\n}",
+          "referencias": [
+            "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/op2.html",
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html#isBlank()"
+          ]
+        },
+        "C#": {
+          "tipo": "codigo",
+          "contexto": "La identidad del espacio incluye versión y normalización. La igualdad de dimensiones por sí sola no basta para aceptar una consulta.",
+          "contenido": "static bool EspacioCompatible(string espacio, string indice, long dimension, long esperada) {\n    return !string.IsNullOrWhiteSpace(espacio)\n        && espacio == indice\n        && dimension > 0\n        && dimension == esperada;\n}",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/comparison-operators",
+            "https://learn.microsoft.com/en-us/dotnet/api/system.string.isnullorwhitespace"
+          ]
+        },
+        "PHP": {
+          "tipo": "codigo",
+          "contexto": "La identidad del espacio incluye versión y normalización. La igualdad de dimensiones por sí sola no basta para aceptar una consulta.",
+          "contenido": "function espacioCompatible(string $espacio, string $indice, int $dimension, int $esperada): bool {\n    return trim($espacio) !== ''\n        && $espacio === $indice\n        && $dimension > 0\n        && $dimension === $esperada;\n}",
+          "referencias": [
+            "https://www.php.net/manual/es/language.operators.comparison.php",
+            "https://www.php.net/manual/es/function.trim.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "codigo",
+          "contexto": "La identidad del espacio incluye versión y normalización. La igualdad de dimensiones por sí sola no basta para aceptar una consulta.",
+          "contenido": "function espacioCompatible(espacio: string, indice: string, dimension: number, esperada: number): boolean {\n    return Number.isSafeInteger(dimension)\n        && Number.isSafeInteger(esperada)\n        && typeof espacio === \"string\"\n        && espacio.trim().length > 0\n        && espacio === indice\n        && dimension > 0\n        && dimension === esperada;\n}",
+          "referencias": [
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isSafeInteger",
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/trim"
+          ]
+        }
+      }
+    }
+  ]
+}

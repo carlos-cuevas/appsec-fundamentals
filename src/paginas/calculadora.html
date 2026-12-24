@@ -1,0 +1,102 @@
+<main id="contenido-principal" tabindex="-1">
+  <header class="encabezado-pagina" id="calculadora-riesgo" tabindex="-1">
+    <h1>Calculadora de riesgo OWASP</h1>
+    <p>
+      Estima la severidad de un escenario a partir de ocho factores de probabilidad y cuatro factores
+      de impacto técnico o de negocio.
+    </p>
+  </header>
+
+  <details class="metodo-calculo">
+    <summary>Cómo se calcula la severidad</summary>
+    <div class="explicacion-calculo">
+      <p>El modelo conceptual es <strong>riesgo = probabilidad × impacto</strong>. En el método repetible se calcula un promedio para cada medida y se consulta la matriz para obtener la severidad.</p>
+      <dl>
+        <dt>Probabilidad</dt>
+        <dd>Suma de las ocho puntuaciones del agente de amenaza y de la vulnerabilidad dividida entre ocho.</dd>
+        <dt>Impacto técnico</dt>
+        <dd>Suma de las cuatro puntuaciones de impacto técnico dividida entre cuatro.</dd>
+        <dt>Impacto de negocio</dt>
+        <dd>Suma de las cuatro puntuaciones de impacto de negocio dividida entre cuatro.</dd>
+      </dl>
+      <p>Un promedio de 0 a menos de 3 es <strong>bajo</strong>, de 3 a menos de 6 es <strong>medio</strong> y de 6 a 9 inclusive es <strong>alto</strong>.</p>
+      <p>
+        Usa el impacto de negocio cuando haya información fiable. Si esa información falta, usa el
+        impacto técnico. El impacto determina la fila de la matriz y la probabilidad determina la
+        columna.
+      </p>
+      <p>Los factores, las opciones y las fórmulas proceden de <a href="https://community.owasp.org/OWASP_Risk_Rating_Methodology" lang="en">OWASP Risk Rating Methodology</a>.</p>
+    </div>
+  </details>
+
+  <section class="contenido-calculadora" aria-labelledby="titulo-factores">
+    <h2 id="titulo-factores">Factores de evaluación</h2>
+    <p id="instrucciones-factores">
+      Completa los ocho factores de probabilidad y al menos un bloque de cuatro factores de impacto.
+      Elige una opción por factor y toma como referencia al agente de amenaza del peor escenario
+      plausible. Prioriza el impacto de negocio cuando tengas información fiable para todo ese
+      bloque.
+    </p>
+    <noscript><p>Activa JavaScript para calcular la severidad y resaltar el resultado en la matriz.</p></noscript>
+    <form id="formulario-riesgo" aria-labelledby="titulo-factores" aria-describedby="instrucciones-factores">
+      {{#each grupos}}
+        <fieldset data-medida="{{medida}}">
+          <legend>{{titulo}}</legend>
+          {{#each factores}}
+            <p>
+              <label for="{{id}}">{{nombre}}</label>
+              <select id="{{id}}" name="{{id}}">
+                <option value="" selected>Selecciona una opción</option>
+                {{#each opciones}}
+                  <option value="{{valor}}" data-puntuacion="{{puntuacion}}">{{texto}} ({{puntuacion}})</option>
+                {{/each}}
+              </select>
+            </p>
+          {{/each}}
+        </fieldset>
+      {{/each}}
+
+      <p class="accion-calculo">
+        <button type="submit" disabled>Calcular severidad</button>
+      </p>
+      <p class="resultado-calculo">
+        <label for="severidad">Resultado del cálculo</label>
+        <output id="severidad" name="severidad" aria-live="polite">Selecciona los factores y calcula la severidad.</output>
+      </p>
+    </form>
+
+    <div class="matriz-desplazable" tabindex="0" role="region" aria-labelledby="titulo-matriz">
+      <table id="matriz-severidad">
+        <caption id="titulo-matriz">Matriz de severidad de OWASP</caption>
+        <thead>
+          <tr>
+            <th scope="col">Impacto</th>
+            <th scope="col" data-probabilidad="bajo">Probabilidad baja</th>
+            <th scope="col" data-probabilidad="medio">Probabilidad media</th>
+            <th scope="col" data-probabilidad="alto">Probabilidad alta</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-impacto="alto">
+            <th scope="row">Alto</th>
+            <td class="severidad-media">Media</td>
+            <td class="severidad-alta">Alta</td>
+            <td class="severidad-critica">Crítica</td>
+          </tr>
+          <tr data-impacto="medio">
+            <th scope="row">Medio</th>
+            <td class="severidad-baja">Baja</td>
+            <td class="severidad-media">Media</td>
+            <td class="severidad-alta">Alta</td>
+          </tr>
+          <tr data-impacto="bajo">
+            <th scope="row">Bajo</th>
+            <td class="severidad-nota">Nota</td>
+            <td class="severidad-baja">Baja</td>
+            <td class="severidad-media">Media</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>

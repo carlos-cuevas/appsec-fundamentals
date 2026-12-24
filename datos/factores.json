@@ -1,0 +1,189 @@
+[
+  {
+    "medida": "probabilidad",
+    "titulo": "Agente de amenaza",
+    "factores": [
+      {
+        "id": "nivel-habilidad",
+        "nombre": "Nivel de habilidad",
+        "opciones": [
+          { "valor": "sin-conocimientos", "puntuacion": 1, "texto": "Sin conocimientos técnicos" },
+          { "valor": "conocimientos-basicos", "puntuacion": 3, "texto": "Conocimientos técnicos básicos" },
+          { "valor": "usuario-avanzado", "puntuacion": 5, "texto": "Usuario avanzado" },
+          { "valor": "redes-programacion", "puntuacion": 6, "texto": "Conocimientos de redes y programación" },
+          { "valor": "pruebas-penetracion", "puntuacion": 9, "texto": "Habilidad en pruebas de penetración" }
+        ]
+      },
+      {
+        "id": "motivacion",
+        "nombre": "Motivación",
+        "opciones": [
+          { "valor": "beneficio-escaso", "puntuacion": 1, "texto": "Beneficio escaso o nulo" },
+          { "valor": "beneficio-posible", "puntuacion": 4, "texto": "Beneficio posible" },
+          { "valor": "beneficio-alto", "puntuacion": 9, "texto": "Beneficio alto" }
+        ]
+      },
+      {
+        "id": "oportunidad",
+        "nombre": "Oportunidad",
+        "opciones": [
+          { "valor": "acceso-completo-recursos-costosos", "puntuacion": 0, "texto": "Requiere acceso completo o recursos costosos" },
+          { "valor": "acceso-recursos-especiales", "puntuacion": 4, "texto": "Requiere acceso o recursos especiales" },
+          { "valor": "cierto-acceso-recursos", "puntuacion": 7, "texto": "Requiere cierto acceso o recursos" },
+          { "valor": "ningun-acceso-recurso", "puntuacion": 9, "texto": "No requiere acceso ni recursos" }
+        ]
+      },
+      {
+        "id": "tamano-grupo",
+        "nombre": "Tamaño del grupo",
+        "opciones": [
+          { "valor": "desarrolladores", "puntuacion": 2, "texto": "Desarrolladores" },
+          { "valor": "administradores", "puntuacion": 2, "texto": "Administradores de sistemas" },
+          { "valor": "usuarios-intranet", "puntuacion": 4, "texto": "Usuarios de intranet" },
+          { "valor": "socios", "puntuacion": 5, "texto": "Socios" },
+          { "valor": "usuarios-autenticados", "puntuacion": 6, "texto": "Usuarios autenticados" },
+          { "valor": "usuarios-anonimos", "puntuacion": 9, "texto": "Usuarios anónimos de Internet" }
+        ]
+      }
+    ]
+  },
+  {
+    "medida": "probabilidad",
+    "titulo": "Vulnerabilidad",
+    "factores": [
+      {
+        "id": "facilidad-descubrimiento",
+        "nombre": "Facilidad de descubrimiento",
+        "opciones": [
+          { "valor": "practicamente-imposible", "puntuacion": 1, "texto": "Prácticamente imposible" },
+          { "valor": "dificil", "puntuacion": 3, "texto": "Difícil" },
+          { "valor": "facil", "puntuacion": 7, "texto": "Fácil" },
+          { "valor": "herramientas-automatizadas", "puntuacion": 9, "texto": "Existen herramientas automatizadas" }
+        ]
+      },
+      {
+        "id": "facilidad-explotacion",
+        "nombre": "Facilidad de explotación",
+        "opciones": [
+          { "valor": "teorica", "puntuacion": 1, "texto": "Teórica" },
+          { "valor": "dificil", "puntuacion": 3, "texto": "Difícil" },
+          { "valor": "facil", "puntuacion": 5, "texto": "Fácil" },
+          { "valor": "herramientas-automatizadas", "puntuacion": 9, "texto": "Existen herramientas automatizadas" }
+        ]
+      },
+      {
+        "id": "grado-conocimiento",
+        "nombre": "Grado de conocimiento",
+        "opciones": [
+          { "valor": "desconocida", "puntuacion": 1, "texto": "Desconocida" },
+          { "valor": "oculta", "puntuacion": 4, "texto": "Oculta" },
+          { "valor": "evidente", "puntuacion": 6, "texto": "Evidente" },
+          { "valor": "publica", "puntuacion": 9, "texto": "De conocimiento público" }
+        ]
+      },
+      {
+        "id": "deteccion-intrusiones",
+        "nombre": "Detección de intrusiones",
+        "opciones": [
+          { "valor": "deteccion-activa", "puntuacion": 1, "texto": "Detección activa en la aplicación" },
+          { "valor": "registro-revisado", "puntuacion": 3, "texto": "Eventos registrados y revisados" },
+          { "valor": "registro-sin-revision", "puntuacion": 8, "texto": "Eventos registrados sin revisión" },
+          { "valor": "sin-registro", "puntuacion": 9, "texto": "Sin registro" }
+        ]
+      }
+    ]
+  },
+  {
+    "medida": "impacto-tecnico",
+    "titulo": "Impacto técnico",
+    "factores": [
+      {
+        "id": "perdida-confidencialidad",
+        "nombre": "Pérdida de confidencialidad",
+        "opciones": [
+          { "valor": "limitada-no-sensibles", "puntuacion": 2, "texto": "Divulgación limitada de datos no sensibles" },
+          { "valor": "limitada-criticos", "puntuacion": 6, "texto": "Divulgación limitada de datos críticos" },
+          { "valor": "extensa-no-sensibles", "puntuacion": 6, "texto": "Divulgación extensa de datos no sensibles" },
+          { "valor": "extensa-criticos", "puntuacion": 7, "texto": "Divulgación extensa de datos críticos" },
+          { "valor": "todos-datos", "puntuacion": 9, "texto": "Divulgación de todos los datos" }
+        ]
+      },
+      {
+        "id": "perdida-integridad",
+        "nombre": "Pérdida de integridad",
+        "opciones": [
+          { "valor": "leve-pocos", "puntuacion": 1, "texto": "Alteración leve de pocos datos" },
+          { "valor": "grave-pocos", "puntuacion": 3, "texto": "Alteración grave de pocos datos" },
+          { "valor": "leve-muchos", "puntuacion": 5, "texto": "Alteración leve de muchos datos" },
+          { "valor": "grave-muchos", "puntuacion": 7, "texto": "Alteración grave de muchos datos" },
+          { "valor": "corrupcion-total", "puntuacion": 9, "texto": "Corrupción total de todos los datos" }
+        ]
+      },
+      {
+        "id": "perdida-disponibilidad",
+        "nombre": "Pérdida de disponibilidad",
+        "opciones": [
+          { "valor": "limitada-secundarios", "puntuacion": 1, "texto": "Interrupción limitada de servicios secundarios" },
+          { "valor": "limitada-principales", "puntuacion": 5, "texto": "Interrupción limitada de servicios principales" },
+          { "valor": "extensa-secundarios", "puntuacion": 5, "texto": "Interrupción extensa de servicios secundarios" },
+          { "valor": "extensa-principales", "puntuacion": 7, "texto": "Interrupción extensa de servicios principales" },
+          { "valor": "perdida-total", "puntuacion": 9, "texto": "Pérdida completa de todos los servicios" }
+        ]
+      },
+      {
+        "id": "perdida-trazabilidad",
+        "nombre": "Pérdida de trazabilidad",
+        "opciones": [
+          { "valor": "atribucion-plena", "puntuacion": 1, "texto": "Acciones plenamente atribuibles a una persona" },
+          { "valor": "atribucion-incierta", "puntuacion": 7, "texto": "Acciones atribuibles con incertidumbre" },
+          { "valor": "anonimato-completo", "puntuacion": 9, "texto": "Acciones completamente anónimas" }
+        ]
+      }
+    ]
+  },
+  {
+    "medida": "impacto-negocio",
+    "titulo": "Impacto de negocio",
+    "factores": [
+      {
+        "id": "dano-financiero",
+        "nombre": "Daño financiero",
+        "opciones": [
+          { "valor": "inferior-costo-correccion", "puntuacion": 1, "texto": "Pérdida inferior al costo de corregir la vulnerabilidad" },
+          { "valor": "efecto-menor", "puntuacion": 3, "texto": "Efecto menor en la utilidad anual" },
+          { "valor": "efecto-significativo", "puntuacion": 7, "texto": "Efecto significativo en la utilidad anual" },
+          { "valor": "quiebra", "puntuacion": 9, "texto": "Quiebra" }
+        ]
+      },
+      {
+        "id": "dano-reputacional",
+        "nombre": "Daño reputacional",
+        "opciones": [
+          { "valor": "dano-minimo", "puntuacion": 1, "texto": "Daño mínimo" },
+          { "valor": "perdida-cuentas", "puntuacion": 4, "texto": "Pérdida de cuentas importantes" },
+          { "valor": "perdida-confianza", "puntuacion": 5, "texto": "Pérdida de confianza" },
+          { "valor": "dano-marca", "puntuacion": 9, "texto": "Daño a la marca" }
+        ]
+      },
+      {
+        "id": "incumplimiento",
+        "nombre": "Incumplimiento",
+        "opciones": [
+          { "valor": "infraccion-menor", "puntuacion": 2, "texto": "Infracción menor" },
+          { "valor": "infraccion-clara", "puntuacion": 5, "texto": "Infracción clara" },
+          { "valor": "infraccion-gran-repercusion", "puntuacion": 7, "texto": "Infracción de gran repercusión pública" }
+        ]
+      },
+      {
+        "id": "vulneracion-privacidad",
+        "nombre": "Vulneración de la privacidad",
+        "opciones": [
+          { "valor": "una-persona", "puntuacion": 3, "texto": "Exposición de datos identificables de una persona" },
+          { "valor": "cientos-personas", "puntuacion": 5, "texto": "Exposición de datos identificables de cientos de personas" },
+          { "valor": "miles-personas", "puntuacion": 7, "texto": "Exposición de datos identificables de miles de personas" },
+          { "valor": "millones-personas", "puntuacion": 9, "texto": "Exposición de datos identificables de millones de personas" }
+        ]
+      }
+    ]
+  }
+]

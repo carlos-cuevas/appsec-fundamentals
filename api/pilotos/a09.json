@@ -1,0 +1,54 @@
+{
+  "nombre": "Registro incompleto de eventos de seguridad",
+  "descripcion": "El sistema omite eventos de seguridad o registra información insuficiente para relacionar las acciones de una misma operación y conocer su resultado.",
+  "impactoTecnico": "La ausencia de datos puede impedir la detección de incidentes y la reconstrucción de la secuencia de acciones, especialmente cuando varias operaciones coinciden en el tiempo.",
+  "recomendaciones": [
+    "Identificar los eventos de seguridad que deben registrarse, incluidos los rechazos y los fallos.",
+    "Registrar el momento, el tipo de evento, el resultado y una referencia común a la operación, sin incluir datos sensibles innecesarios.",
+    "Revisar periódicamente que sea posible reconstruir una operación completa a partir de los registros."
+  ],
+  "referencias": [
+    "https://top10.owasp.org/2025/es/A09_2025-Security_Logging_and_Alerting_Failures/",
+    "https://cwe.mitre.org/data/definitions/778.html",
+    "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html#event-attributes",
+    "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html#data-to-exclude"
+  ],
+  "ejemplos": {
+    "Java": {
+      "tipo": "codigo",
+      "contexto": "El ejemplo registra el inicio y el resultado de una comprobación de integridad. La función comprobar devuelve un valor booleano o lanza una excepción. La función auxiliar emitir escribe cuatro campos estructurados de forma síncrona y gestiona internamente los fallos del registro. Cada intento tiene un identificador propio.",
+      "contenido": "boolean verificar(BooleanSupplier comprobar) {\n    String id = UUID.randomUUID().toString();\n    Consumer<String> registrar = estado ->\n        auditoria.emitir(Instant.now(), id, \"integridad\", estado);\n\n    registrar.accept(\"inicio\");\n    boolean valido;\n    try {\n        valido = comprobar.getAsBoolean();\n    } catch (RuntimeException error) {\n        registrar.accept(\"error\");\n        throw error;\n    }\n    registrar.accept(valido ? \"aceptado\" : \"rechazado\");\n    return valido;\n}",
+      "referencias": [
+        "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/UUID.html#randomUUID()",
+        "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html"
+      ]
+    },
+    "C#": {
+      "tipo": "codigo",
+      "contexto": "El ejemplo registra el inicio y el resultado de una comprobación de integridad. La función comprobar devuelve un valor booleano o lanza una excepción. La función auxiliar emitir escribe cuatro campos estructurados de forma síncrona y gestiona internamente los fallos del registro. Cada intento tiene un identificador propio.",
+      "contenido": "bool Verificar(Func<bool> comprobar)\n{\n    var id = Guid.NewGuid();\n    void Registrar(string estado) =>\n        auditoria.Emitir(DateTimeOffset.UtcNow, id, \"integridad\", estado);\n\n    Registrar(\"inicio\");\n    bool valido;\n    try\n    {\n        valido = comprobar();\n    }\n    catch\n    {\n        Registrar(\"error\");\n        throw;\n    }\n    Registrar(valido ? \"aceptado\" : \"rechazado\");\n    return valido;\n}",
+      "referencias": [
+        "https://learn.microsoft.com/en-us/dotnet/api/system.guid.newguid",
+        "https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset.utcnow"
+      ]
+    },
+    "PHP": {
+      "tipo": "codigo",
+      "contexto": "El ejemplo registra el inicio y el resultado de una comprobación de integridad. La función comprobar devuelve un valor booleano o lanza una excepción. La función auxiliar emitir escribe cuatro campos estructurados de forma síncrona y gestiona internamente los fallos del registro. Cada intento tiene un identificador propio.",
+      "contenido": "function verificar(callable $comprobar, Auditoria $auditoria): bool\n{\n    $id = bin2hex(random_bytes(16));\n    $registrar = function (string $estado) use ($auditoria, $id): void {\n        $auditoria->emitir(gmdate('c'), $id, 'integridad', $estado);\n    };\n\n    $registrar('inicio');\n    try {\n        $valido = $comprobar();\n        if (!is_bool($valido)) {\n            throw new UnexpectedValueException();\n        }\n    } catch (Throwable $error) {\n        $registrar('error');\n        throw $error;\n    }\n    $registrar($valido ? 'aceptado' : 'rechazado');\n    return $valido;\n}",
+      "referencias": [
+        "https://www.php.net/manual/es/function.random-bytes.php",
+        "https://www.php.net/manual/es/function.gmdate.php"
+      ]
+    },
+    "TypeScript": {
+      "tipo": "codigo",
+      "contexto": "El ejemplo registra el inicio y el resultado de una comprobación de integridad. La función comprobar devuelve un valor booleano o lanza una excepción. La función auxiliar emitir escribe cuatro campos estructurados de forma síncrona y gestiona internamente los fallos del registro. Cada intento tiene un identificador propio.",
+      "contenido": "import { randomUUID } from \"node:crypto\";\n\nasync function verificar(comprobar: () => Promise<boolean>) {\n    const id = randomUUID();\n    const registrar = (estado: string) =>\n        auditoria.emitir(new Date().toISOString(), id, \"integridad\", estado);\n\n    registrar(\"inicio\");\n    let valido: boolean;\n    try {\n        valido = await comprobar();\n        if (typeof valido !== \"boolean\") throw new TypeError(\"Resultado inválido\");\n    } catch (error) {\n        registrar(\"error\");\n        throw error;\n    }\n    registrar(valido ? \"aceptado\" : \"rechazado\");\n    return valido;\n}",
+      "referencias": [
+        "https://nodejs.org/docs/latest-v24.x/api/crypto.html#cryptorandomuuidoptions",
+        "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/toISOString"
+      ]
+    }
+  }
+}

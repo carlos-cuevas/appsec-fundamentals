@@ -1,0 +1,42 @@
+{
+  "name": "seguridad-aplicaciones",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "db:configurar": "node scripts/configurar-postgres.ts",
+    "db:preparar": "node --env-file-if-exists=.env api/preparar.ts",
+    "db:pilotos": "node --env-file-if-exists=.env api/cargar-pilotos.ts",
+    "db:importar": "node --env-file-if-exists=.env scripts/importar-hallazgos.ts",
+    "db:actualizar": "node --env-file-if-exists=.env scripts/actualizar-investigacion.ts",
+    "db:respaldar": "node --env-file-if-exists=.env scripts/respaldo.ts crear",
+    "db:restaurar": "node --env-file-if-exists=.env scripts/respaldo.ts restaurar",
+    "db:exportar": "node --env-file-if-exists=.env scripts/exportar.ts",
+    "db:iniciar": "pnpm db:configurar && docker compose up -d --wait postgres && pnpm db:preparar",
+    "api": "node --env-file-if-exists=.env api/servidor.ts",
+    "test:api": "node --env-file-if-exists=.env --test pruebas/api.postgres.ts pruebas/importacion.postgres.ts",
+    "test:catalogo": "node --env-file-if-exists=.env --test pruebas/catalogo.postgres.ts",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.sitio.json --noEmit",
+    "build": "pnpm typecheck && node scripts/compilar.ts",
+    "test": "node --test --test-isolation=none pruebas/*.test.ts scripts/*.test.ts",
+    "test:integracion": "playwright test",
+    "seguridad": "node scripts/evaluar.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.5",
+    "@types/pg": "8.23.1",
+    "esbuild": "0.28.2",
+    "handlebars": "4.7.10",
+    "typescript": "7.1.2"
+  },
+  "dependencies": {
+    "@fastify/static": "11.0.0",
+    "fastify": "5.12.10",
+    "pg": "8.23.1",
+    "zod": "4.6.7"
+  }
+}

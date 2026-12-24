@@ -1,0 +1,167 @@
+{
+  "categoria": {
+    "lista": "api",
+    "anio": 2023,
+    "codigo": "API6:2023",
+    "nombre": "Acceso sin restricciones a flujos de negocio sensibles"
+  },
+  "revision": {
+    "estado": "Revisión técnica completada",
+    "fechaInvestigacion": "2026-12-23",
+    "alcance": "Abuso acumulado de operaciones de negocio que individualmente parecen válidas.",
+    "criterio": "Cada ficha pertenece a esta categoría. Las referencias generales documentan la debilidad y las de cada lenguaje respaldan el ejemplo. En el pseudocódigo, las operaciones de dominio representan servicios de la aplicación.",
+    "variantesAgrupadas": []
+  },
+  "hallazgos": [
+    {
+      "nombre": "Acaparamiento de disponibilidad mediante reservas temporales",
+      "descripcion": "Una interfaz permite acumular reservas temporales de un recurso sin limitar cuántas puede mantener un mismo solicitante. El problema persiste aunque cada solicitud se procese de forma secuencial.",
+      "impactoTecnico": "Las reservas pendientes pueden agotar la capacidad disponible e impedir que otros solicitantes completen operaciones legítimas.",
+      "recomendaciones": [
+        "Limitar las reservas activas por solicitante y recurso.",
+        "Definir un plazo de confirmación y liberar la capacidad cuando venza.",
+        "Comprobar los límites acumulados y registrar cada reserva en una misma operación indivisible."
+      ],
+      "referencias": [
+        "https://api-security.owasp.org/editions/2023/en/0xa6-unrestricted-access-to-sensitive-business-flows/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Business_Logic_Security_Cheat_Sheet.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Bot_Management_and_Anti-Automation_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "codigo",
+          "contexto": "Las reservas vencidas ya fueron descontadas. Se verifica el máximo por beneficiario antes de confirmar una nueva reserva bajo bloqueo.",
+          "contenido": "static boolean admitirReserva(long activas, long maximo, long disponibles) {\n    return activas >= 0\n        && activas < maximo\n        && disponibles > 0;\n}",
+          "referencias": [
+            "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/op2.html"
+          ]
+        },
+        "C#": {
+          "tipo": "codigo",
+          "contexto": "Las reservas vencidas ya fueron descontadas. Se verifica el máximo por beneficiario antes de confirmar una nueva reserva bajo bloqueo.",
+          "contenido": "static bool AdmitirReserva(long activas, long maximo, long disponibles) {\n    return activas >= 0\n        && activas < maximo\n        && disponibles > 0;\n}",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/boolean-logical-operators",
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/comparison-operators"
+          ]
+        },
+        "PHP": {
+          "tipo": "codigo",
+          "contexto": "Las reservas vencidas ya fueron descontadas. Se verifica el máximo por beneficiario antes de confirmar una nueva reserva bajo bloqueo.",
+          "contenido": "function admitirReserva(int $activas, int $maximo, int $disponibles): bool {\n    return $activas >= 0\n        && $activas < $maximo\n        && $disponibles > 0;\n}",
+          "referencias": [
+            "https://www.php.net/manual/es/language.operators.comparison.php",
+            "https://www.php.net/manual/es/language.operators.logical.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "codigo",
+          "contexto": "Las reservas vencidas ya fueron descontadas. Se verifica el máximo por beneficiario antes de confirmar una nueva reserva bajo bloqueo.",
+          "contenido": "function admitirReserva(activas: number, maximo: number, disponibles: number): boolean {\n    return Number.isSafeInteger(activas)\n        && Number.isSafeInteger(maximo)\n        && Number.isSafeInteger(disponibles)\n        && activas >= 0\n        && activas < maximo\n        && disponibles > 0;\n}",
+          "referencias": [
+            "https://www.typescriptlang.org/docs/handbook/2/narrowing",
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isSafeInteger"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Aplicación repetida de beneficios de uso único",
+      "descripcion": "El servicio comprueba el derecho a un beneficio por solicitud, pero no conserva una constancia única de su uso por parte de cada destinatario.",
+      "impactoTecnico": "Solicitudes independientes podrían aplicar varias veces un efecto que debía ocurrir una sola vez y alterar el estado asociado al destinatario.",
+      "recomendaciones": [
+        "Identificar el derecho, su titular y el periodo en que se admite un único uso.",
+        "Impedir que se registre más de un consumo para la misma combinación.",
+        "Aplicar el beneficio y registrar su consumo como una sola operación."
+      ],
+      "referencias": [
+        "https://api-security.owasp.org/editions/2023/en/0xa6-unrestricted-access-to-sensitive-business-flows/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Business_Logic_Security_Cheat_Sheet.html",
+        "https://cwe.mitre.org/data/definitions/362.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "Una restricción única respalda el registro de la concesión. Un resultado repetido no genera crédito adicional. Todas las escrituras usan una transacción ya iniciada. Si una comprobación o escritura falla, el gestor revierte la operación completa.",
+          "contenido": "if (!campana.admite(beneficiario)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nif (!concesiones.insertarSiAusente(campana.id(), beneficiario.id())) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nsaldo.acreditar(beneficiario, campana.importe());\ntransaccion.confirmar();",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/Connection.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "Una restricción única respalda el registro de la concesión. Un resultado repetido no genera crédito adicional. Todas las escrituras usan una transacción ya iniciada. Si una comprobación o escritura falla, el gestor revierte la operación completa.",
+          "contenido": "if (!campana.Admite(beneficiario)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nif (!concesiones.InsertarSiAusente(campana.Id(), beneficiario.Id())) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nsaldo.Acreditar(beneficiario, campana.Importe());\ntransaccion.Confirmar();",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/ef/core/saving/transactions"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "Una restricción única respalda el registro de la concesión. Un resultado repetido no genera crédito adicional. Todas las escrituras usan una transacción ya iniciada. Si una comprobación o escritura falla, el gestor revierte la operación completa.",
+          "contenido": "if (!($campana->admite($beneficiario))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nif (!($concesiones->insertarSiAusente($campana->id(), $beneficiario->id()))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\n$saldo->acreditar($beneficiario, $campana->importe());\n$transaccion->confirmar();",
+          "referencias": [
+            "https://www.php.net/manual/es/pdo.transactions.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "Una restricción única respalda el registro de la concesión. Un resultado repetido no genera crédito adicional. Todas las escrituras usan una transacción ya iniciada. Si una comprobación o escritura falla, el gestor revierte la operación completa. Las operaciones de almacenamiento representan pasos ya completados. Con un controlador asíncrono, se espera cada resultado antes de continuar.",
+          "contenido": "if (!campana.admite(beneficiario)) {\n    throw new Error(\"Operación rechazada\");\n}\nif (!concesiones.insertarSiAusente(campana.id(), beneficiario.id())) {\n    throw new Error(\"Operación rechazada\");\n}\nsaldo.acreditar(beneficiario, campana.importe());\ntransaccion.confirmar();",
+          "referencias": [
+            "https://node-postgres.com/features/transactions"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Envíos automatizados no deseados a terceros",
+      "descripcion": "Una interfaz permite iniciar comunicaciones hacia terceros sin controlar el volumen acumulado por destinatario cuando intervienen varios remitentes.",
+      "impactoTecnico": "Los envíos repetidos podrían saturar los canales de entrega y provocar que se retrasen o bloqueen comunicaciones legítimas.",
+      "recomendaciones": [
+        "Aplicar límites de frecuencia tanto por remitente como por destinatario.",
+        "Comprobar las preferencias de recepción antes de programar nuevos envíos.",
+        "Agrupar solicitudes equivalentes pendientes y evitar que la respuesta revele si el destinatario está registrado."
+      ],
+      "referencias": [
+        "https://api-security.owasp.org/editions/2023/en/0xa6-unrestricted-access-to-sensitive-business-flows/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Bot_Management_and_Anti-Automation_Cheat_Sheet.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/User_Privacy_Protection_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "La cola aplica una ventana compartida por destino y propósito. La respuesta externa es uniforme para destinos admitidos y omitidos.",
+          "contenido": "var destino = contactos.normalizar(entrada);\nvar politica = preferencias.reglaDeInvitacion(destino);\ncola.encolarSiAdmitidaYUnica(destino, remitente, politica, ventana);\nreturn respuesta.recepcionGenerica();",
+          "referencias": [
+            "https://docs.spring.io/spring-cloud-gateway/reference/spring-cloud-gateway-server-webflux/gatewayfilter-factories/requestratelimiter-factory.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "La cola aplica una ventana compartida por destino y propósito. La respuesta externa es uniforme para destinos admitidos y omitidos.",
+          "contenido": "var destino = contactos.Normalizar(entrada);\nvar politica = preferencias.ReglaDeInvitacion(destino);\ncola.EncolarSiAdmitidaYUnica(destino, remitente, politica, ventana);\nreturn respuesta.RecepcionGenerica();",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/aspnet/core/performance/rate-limit"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "La cola aplica una ventana compartida por destino y propósito. La respuesta externa es uniforme para destinos admitidos y omitidos.",
+          "contenido": "$destino = $contactos->normalizar($entrada);\n$politica = $preferencias->reglaDeInvitacion($destino);\n$cola->encolarSiAdmitidaYUnica($destino, $remitente, $politica, $ventana);\nreturn $respuesta->recepcionGenerica();",
+          "referencias": [
+            "https://symfony.com/doc/current/rate_limiter.html"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "La cola aplica una ventana compartida por destino y propósito. La respuesta externa es uniforme para destinos admitidos y omitidos.",
+          "contenido": "const destino = contactos.normalizar(entrada);\nconst politica = preferencias.reglaDeInvitacion(destino);\ncola.encolarSiAdmitidaYUnica(destino, remitente, politica, ventana);\nreturn respuesta.recepcionGenerica();",
+          "referencias": [
+            "https://github.com/nestjs/throttler"
+          ]
+        }
+      }
+    }
+  ]
+}

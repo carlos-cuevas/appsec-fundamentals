@@ -1,0 +1,176 @@
+{
+  "categoria": {
+    "lista": "api",
+    "anio": 2023,
+    "codigo": "API5:2023",
+    "nombre": "Fallas de autorización a nivel de función"
+  },
+  "revision": {
+    "estado": "Revisión técnica completada",
+    "fechaInvestigacion": "2026-12-23",
+    "alcance": "Decisiones de acceso a funciones según la acción efectiva, el canal y la delegación.",
+    "criterio": "Cada ficha pertenece a esta categoría. Las referencias generales documentan la debilidad y las de cada lenguaje respaldan el ejemplo. En el pseudocódigo, las operaciones de dominio representan servicios de la aplicación.",
+    "variantesAgrupadas": []
+  },
+  "hallazgos": [
+    {
+      "nombre": "Permisos definidos por ruta sin distinguir la operación",
+      "descripcion": "El servicio comprueba que una persona puede acceder a una ruta, pero reutiliza la misma decisión para acciones de lectura y modificación.",
+      "impactoTecnico": "Un permiso de consulta podría habilitar cambios o eliminaciones sobre recursos que solo deberían leerse.",
+      "recomendaciones": [
+        "Asociar cada combinación de ruta y operación a un permiso explícito.",
+        "Rechazar combinaciones desconocidas.",
+        "Evaluar la acción efectiva que el servidor finalmente ejecuta."
+      ],
+      "referencias": [
+        "https://api-security.owasp.org/editions/2023/en/0xa5-broken-function-level-authorization/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html",
+        "https://cwe.mitre.org/data/definitions/862.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "La ruta se obtiene del enrutador una vez resuelta la petición. La política es cerrada y distingue cada acción admitida.",
+          "contenido": "var accion = rutas.accionEfectiva(solicitud);\nif (!accion.registrada()) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nif (!politica.permite(persona, accion.permiso())) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nreturn despachador.ejecutar(accion);",
+          "referencias": [
+            "https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "La ruta se obtiene del enrutador una vez resuelta la petición. La política es cerrada y distingue cada acción admitida.",
+          "contenido": "var accion = rutas.AccionEfectiva(solicitud);\nif (!accion.Registrada()) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nif (!politica.Permite(persona, accion.Permiso())) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nreturn despachador.Ejecutar(accion);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/aspnet/core/security/authorization/resourcebased"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "La ruta se obtiene del enrutador una vez resuelta la petición. La política es cerrada y distingue cada acción admitida.",
+          "contenido": "$accion = $rutas->accionEfectiva($solicitud);\nif (!($accion->registrada())) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nif (!($politica->permite($persona, $accion->permiso()))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nreturn $despachador->ejecutar($accion);",
+          "referencias": [
+            "https://symfony.com/doc/current/security/voters.html"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "La ruta se obtiene del enrutador una vez resuelta la petición. La política es cerrada y distingue cada acción admitida.",
+          "contenido": "const accion = rutas.accionEfectiva(solicitud);\nif (!accion.registrada()) {\n    throw new Error(\"Operación rechazada\");\n}\nif (!politica.permite(persona, accion.permiso())) {\n    throw new Error(\"Operación rechazada\");\n}\nreturn despachador.ejecutar(accion);",
+          "referencias": [
+            "https://github.com/stalniy/casl"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Funciones administrativas expuestas por esquemas compartidos",
+      "descripcion": "El esquema de una interfaz incorpora operaciones de mantenimiento que deberían estar disponibles únicamente en el entorno de administración.",
+      "impactoTecnico": "Los consumidores de una interfaz ordinaria podrían activar tareas internas o modificar parámetros que afectan a varias cuentas.",
+      "recomendaciones": [
+        "Separar los esquemas públicos y administrativos.",
+        "Limitar el registro de funciones de mantenimiento al canal previsto.",
+        "Comprobar la capacidad administrativa incluso dentro de ese canal."
+      ],
+      "referencias": [
+        "https://api-security.owasp.org/editions/2023/en/0xa5-broken-function-level-authorization/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/GraphQL_Cheat_Sheet.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "codigo",
+          "contexto": "La función de mantenimiento solo se habilita si el canal autenticado y el permiso del operador coinciden. El canal lo identifica el servidor.",
+          "contenido": "static boolean habilitarMantenimiento(String canal, boolean operador) {\n    return java.util.Objects.equals(canal, \"gestion\")\n        && operador;\n}",
+          "referencias": [
+            "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/op2.html",
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Objects.html"
+          ]
+        },
+        "C#": {
+          "tipo": "codigo",
+          "contexto": "La función de mantenimiento solo se habilita si el canal autenticado y el permiso del operador coinciden. El canal lo identifica el servidor.",
+          "contenido": "static bool HabilitarMantenimiento(string canal, bool operador) {\n    return canal == \"gestion\"\n        && operador;\n}",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/boolean-logical-operators",
+            "https://learn.microsoft.com/en-us/dotnet/api/system.string.equals"
+          ]
+        },
+        "PHP": {
+          "tipo": "codigo",
+          "contexto": "La función de mantenimiento solo se habilita si el canal autenticado y el permiso del operador coinciden. El canal lo identifica el servidor. El archivo que llama a la función usa declare(strict_types=1) y valida que los indicadores sean booleanos.",
+          "contenido": "function habilitarMantenimiento(string $canal, bool $operador): bool {\n    return $canal === \"gestion\"\n        && $operador;\n}",
+          "referencias": [
+            "https://www.php.net/manual/es/language.operators.comparison.php",
+            "https://www.php.net/manual/es/language.operators.logical.php",
+            "https://www.php.net/manual/es/language.types.declarations.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "codigo",
+          "contexto": "La función de mantenimiento solo se habilita si el canal autenticado y el permiso del operador coinciden. El canal lo identifica el servidor.",
+          "contenido": "function habilitarMantenimiento(canal: string, operador: boolean): boolean {\n    return canal === \"gestion\"\n        && operador === true;\n}",
+          "referencias": [
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Strict_equality",
+            "https://www.typescriptlang.org/docs/handbook/2/narrowing"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Ejecución de funciones con los privilegios de un intermediario",
+      "descripcion": "Un servicio recibe solicitudes de terceros y utiliza su propia identidad técnica para realizar funciones internas sin conservar los límites de quien las solicitó.",
+      "impactoTecnico": "Un consumidor podría activar funciones fuera de sus permisos aprovechando las capacidades más amplias del intermediario.",
+      "recomendaciones": [
+        "Transmitir una delegación verificable limitada a la función requerida.",
+        "Aplicar la intersección de permisos del servicio y de la persona.",
+        "Denegar solicitudes sin contexto de delegación válido."
+      ],
+      "referencias": [
+        "https://api-security.owasp.org/editions/2023/en/0xa5-broken-function-level-authorization/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/OAuth2_Cheat_Sheet.html",
+        "https://cwe.mitre.org/data/definitions/441.html",
+        "https://www.rfc-editor.org/rfc/rfc8693"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El intermediario solicita una credencial restringida a la acción y al destinatario. El servicio receptor vuelve a verificar la delegación.",
+          "contenido": "if (!politica.permite(persona, accion)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nif (!politica.permite(intermediario, accion)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nvar delegacion = emisor.delegar(persona, intermediario, destino, accion);\nreturn destino.ejecutar(accion, delegacion);",
+          "referencias": [
+            "https://docs.spring.io/spring-security/reference/servlet/oauth2/resource-server/jwt.html",
+            "https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El intermediario solicita una credencial restringida a la acción y al destinatario. El servicio receptor vuelve a verificar la delegación.",
+          "contenido": "if (!politica.Permite(persona, accion)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nif (!politica.Permite(intermediario, accion)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nvar delegacion = emisor.Delegar(persona, intermediario, destino, accion);\nreturn destino.Ejecutar(accion, delegacion);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/aspnet/core/security/authentication/configure-jwt-bearer-authentication",
+            "https://learn.microsoft.com/en-us/aspnet/core/security/authorization/resourcebased"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El intermediario solicita una credencial restringida a la acción y al destinatario. El servicio receptor vuelve a verificar la delegación.",
+          "contenido": "if (!($politica->permite($persona, $accion))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nif (!($politica->permite($intermediario, $accion))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\n$delegacion = $emisor->delegar($persona, $intermediario, $destino, $accion);\nreturn $destino->ejecutar($accion, $delegacion);",
+          "referencias": [
+            "https://symfony.com/doc/current/security/access_token.html",
+            "https://symfony.com/doc/current/security/voters.html"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El intermediario solicita una credencial restringida a la acción y al destinatario. El servicio receptor vuelve a verificar la delegación.",
+          "contenido": "if (!politica.permite(persona, accion)) {\n    throw new Error(\"Operación rechazada\");\n}\nif (!politica.permite(intermediario, accion)) {\n    throw new Error(\"Operación rechazada\");\n}\nconst delegacion = emisor.delegar(persona, intermediario, destino, accion);\nreturn destino.ejecutar(accion, delegacion);",
+          "referencias": [
+            "https://github.com/panva/jose",
+            "https://github.com/stalniy/casl"
+          ]
+        }
+      }
+    }
+  ]
+}

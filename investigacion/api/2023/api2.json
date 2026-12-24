@@ -1,0 +1,172 @@
+{
+  "categoria": {
+    "lista": "api",
+    "anio": 2023,
+    "codigo": "API2:2023",
+    "nombre": "Fallas de autenticación"
+  },
+  "revision": {
+    "estado": "Revisión técnica completada",
+    "fechaInvestigacion": "2026-12-23",
+    "alcance": "Credenciales de acceso y renovación y cambios de factores a través de la interfaz.",
+    "criterio": "Cada ficha pertenece a esta categoría. Las referencias generales documentan la debilidad y las de cada lenguaje respaldan el ejemplo. En el pseudocódigo, las operaciones de dominio representan servicios de la aplicación.",
+    "variantesAgrupadas": []
+  },
+  "hallazgos": [
+    {
+      "nombre": "Aceptación de credenciales emitidas para otro servicio",
+      "descripcion": "La interfaz acepta una credencial válida sin comprobar que su emisor y destinatario coincidan con los previstos para ese servicio.",
+      "impactoTecnico": "Una credencial concedida en otra integración podría utilizarse para establecer una identidad fuera del entorno autorizado.",
+      "recomendaciones": [
+        "Configurar emisores y destinatarios de confianza de forma independiente al mensaje.",
+        "Validar la firma y la vigencia mediante una biblioteca mantenida.",
+        "Exigir que el tipo de credencial corresponda al uso solicitado."
+      ],
+      "referencias": [
+        "https://api-security.owasp.org/editions/2023/en/0xa2-broken-authentication/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/OAuth2_Cheat_Sheet.html",
+        "https://cwe.mitre.org/data/definitions/287.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El verificador tiene claves y algoritmos permitidos configurados localmente. La audiencia se comprueba como elemento completo, incluso cuando se recibe una lista.",
+          "contenido": "var datos = verificador.validarFirmaYFechas(token);\nif (!datos.emisorCoincide(emisorPrevisto)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nif (!datos.incluyeAudiencia(servicioLocal)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nif (!datos.esTokenDeAcceso()) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nreturn identidades.resolver(datos.emisor(), datos.sujeto());",
+          "referencias": [
+            "https://docs.spring.io/spring-security/reference/servlet/oauth2/resource-server/jwt.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El verificador tiene claves y algoritmos permitidos configurados localmente. La audiencia se comprueba como elemento completo, incluso cuando se recibe una lista.",
+          "contenido": "var datos = verificador.ValidarFirmaYFechas(token);\nif (!datos.EmisorCoincide(emisorPrevisto)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nif (!datos.IncluyeAudiencia(servicioLocal)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nif (!datos.EsTokenDeAcceso()) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nreturn identidades.Resolver(datos.Emisor(), datos.Sujeto());",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/aspnet/core/security/authentication/configure-jwt-bearer-authentication"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El verificador tiene claves y algoritmos permitidos configurados localmente. La audiencia se comprueba como elemento completo, incluso cuando se recibe una lista.",
+          "contenido": "$datos = $verificador->validarFirmaYFechas($token);\nif (!($datos->emisorCoincide($emisorPrevisto))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nif (!($datos->incluyeAudiencia($servicioLocal))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nif (!($datos->esTokenDeAcceso())) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nreturn $identidades->resolver($datos->emisor(), $datos->sujeto());",
+          "referencias": [
+            "https://symfony.com/doc/current/security/access_token.html"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El verificador tiene claves y algoritmos permitidos configurados localmente. La audiencia se comprueba como elemento completo, incluso cuando se recibe una lista.",
+          "contenido": "const datos = verificador.validarFirmaYFechas(token);\nif (!datos.emisorCoincide(emisorPrevisto)) {\n    throw new Error(\"Operación rechazada\");\n}\nif (!datos.incluyeAudiencia(servicioLocal)) {\n    throw new Error(\"Operación rechazada\");\n}\nif (!datos.esTokenDeAcceso()) {\n    throw new Error(\"Operación rechazada\");\n}\nreturn identidades.resolver(datos.emisor(), datos.sujeto());",
+          "referencias": [
+            "https://github.com/panva/jose"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Reutilización de credenciales de renovación ya consumidas",
+      "descripcion": "El servicio permite que una misma credencial de renovación genere varias sesiones independientes, incluso después de emitir su reemplazo.",
+      "impactoTecnico": "Una copia retenida podría mantener acceso prolongado a la cuenta en paralelo con la sesión legítima.",
+      "recomendaciones": [
+        "Rotar las credenciales en una operación indivisible.",
+        "Vincular cada renovación al cliente y a la cadena de emisión.",
+        "Ante una reutilización confirmada, invalidar la cadena y solicitar autenticación nueva."
+      ],
+      "referencias": [
+        "https://api-security.owasp.org/editions/2023/en/0xa2-broken-authentication/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/OAuth2_Cheat_Sheet.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html",
+        "https://www.rfc-editor.org/rfc/rfc9700"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "La operación de rotación persiste la revocación de la cadena si detecta reutilización. El rechazo posterior no revierte esa medida.",
+          "contenido": "var resultado = sesiones.rotarORevocarCadena(huella, clienteVerificado);\nif (!resultado.rotacionConfirmada()) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nreturn resultado.credencialesNuevas();",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/Connection.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "La operación de rotación persiste la revocación de la cadena si detecta reutilización. El rechazo posterior no revierte esa medida.",
+          "contenido": "var resultado = sesiones.RotarORevocarCadena(huella, clienteVerificado);\nif (!resultado.RotacionConfirmada()) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nreturn resultado.CredencialesNuevas();",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/ef/core/saving/transactions"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "La operación de rotación persiste la revocación de la cadena si detecta reutilización. El rechazo posterior no revierte esa medida.",
+          "contenido": "$resultado = $sesiones->rotarORevocarCadena($huella, $clienteVerificado);\nif (!($resultado->rotacionConfirmada())) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nreturn $resultado->credencialesNuevas();",
+          "referencias": [
+            "https://www.php.net/manual/es/pdo.transactions.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "La operación de rotación persiste la revocación de la cadena si detecta reutilización. El rechazo posterior no revierte esa medida. Las operaciones de almacenamiento representan pasos ya completados. Con un controlador asíncrono, se espera cada resultado antes de continuar.",
+          "contenido": "const resultado = sesiones.rotarORevocarCadena(huella, clienteVerificado);\nif (!resultado.rotacionConfirmada()) {\n    throw new Error(\"Operación rechazada\");\n}\nreturn resultado.credencialesNuevas();",
+          "referencias": [
+            "https://node-postgres.com/features/transactions"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Cambio de factores de acceso sin autenticación reciente",
+      "descripcion": "Una sesión existente basta para sustituir un factor de acceso o registrar un nuevo medio de recuperación, sin exigir evidencia reciente de identidad.",
+      "impactoTecnico": "Una sesión desatendida podría convertirse en acceso persistente y dejar a la persona titular sin posibilidad de recuperar su cuenta.",
+      "recomendaciones": [
+        "Exigir una comprobación reciente con un factor previamente inscrito.",
+        "Vincular la comprobación al cambio exacto.",
+        "Notificar la modificación por un canal ya verificado."
+      ],
+      "referencias": [
+        "https://api-security.owasp.org/editions/2023/en/0xa2-broken-authentication/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html#changing-mfa-factors"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "codigo",
+          "contexto": "El servidor mide la antigüedad en segundos. La prueba corresponde a un factor ya registrado y debe estar vinculada a la cuenta y a los datos exactos del cambio. Si se acepta, se consume una sola vez al confirmar la modificación. Se notifica el resultado por un canal verificado previamente.",
+          "contenido": "static boolean admitirCambio(long edad, boolean factorPrevio, String proposito, boolean mismoCambio) {\n    return factorPrevio\n        && java.util.Objects.equals(proposito, \"cambiar_factor\")\n        && mismoCambio\n        && edad >= 0\n        && edad <= 300;\n}",
+          "referencias": [
+            "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/op2.html",
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Objects.html"
+          ]
+        },
+        "C#": {
+          "tipo": "codigo",
+          "contexto": "El servidor mide la antigüedad en segundos. La prueba corresponde a un factor ya registrado y debe estar vinculada a la cuenta y a los datos exactos del cambio. Si se acepta, se consume una sola vez al confirmar la modificación. Se notifica el resultado por un canal verificado previamente.",
+          "contenido": "static bool AdmitirCambio(long edad, bool factorPrevio, string proposito, bool mismoCambio) {\n    return factorPrevio\n        && proposito == \"cambiar_factor\"\n        && mismoCambio\n        && edad >= 0\n        && edad <= 300;\n}",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/boolean-logical-operators",
+            "https://learn.microsoft.com/en-us/dotnet/api/system.string.equals"
+          ]
+        },
+        "PHP": {
+          "tipo": "codigo",
+          "contexto": "El servidor mide la antigüedad en segundos. La prueba corresponde a un factor ya registrado y debe estar vinculada a la cuenta y a los datos exactos del cambio. Si se acepta, se consume una sola vez al confirmar la modificación. Se notifica el resultado por un canal verificado previamente. El archivo que llama a la función usa declare(strict_types=1) y valida que los indicadores sean booleanos.",
+          "contenido": "function admitirCambio(int $edad, bool $factorPrevio, string $proposito, bool $mismoCambio): bool {\n    return $factorPrevio\n        && $proposito === \"cambiar_factor\"\n        && $mismoCambio\n        && $edad >= 0\n        && $edad <= 300;\n}",
+          "referencias": [
+            "https://www.php.net/manual/es/language.operators.comparison.php",
+            "https://www.php.net/manual/es/language.operators.logical.php",
+            "https://www.php.net/manual/es/language.types.declarations.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "codigo",
+          "contexto": "El servidor mide la antigüedad en segundos. La prueba corresponde a un factor ya registrado y debe estar vinculada a la cuenta y a los datos exactos del cambio. Si se acepta, se consume una sola vez al confirmar la modificación. Se notifica el resultado por un canal verificado previamente.",
+          "contenido": "function admitirCambio(edad: number, factorPrevio: boolean, proposito: string, mismoCambio: boolean): boolean {\n    return Number.isSafeInteger(edad)\n        && factorPrevio === true\n        && proposito === \"cambiar_factor\"\n        && mismoCambio === true\n        && edad >= 0\n        && edad <= 300;\n}",
+          "referencias": [
+            "https://www.typescriptlang.org/docs/handbook/2/narrowing",
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isSafeInteger"
+          ]
+        }
+      }
+    }
+  ]
+}

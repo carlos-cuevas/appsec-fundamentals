@@ -1,0 +1,50 @@
+{
+  "nombre": "Persistencia de cambios parciales tras un error",
+  "descripcion": "Una operación requiere varios cambios relacionados, pero al fallar una etapa el sistema conserva solo parte de ellos.",
+  "impactoTecnico": "Los datos pueden quedar en estados incompatibles. Otros procesos podrían actuar sobre información incompleta o quedar bloqueados hasta que se restablezca la coherencia.",
+  "recomendaciones": [
+    "Definir qué cambios deben completarse juntos y las condiciones que determinan el éxito de la operación.",
+    "Cuando sea posible, agrupar los cambios en una transacción y confirmarla solo si se cumplen todas las condiciones. Revertirla si falla alguna.",
+    "Para cambios en sistemas independientes, establecer acciones de compensación y comprobar que se recupera un estado coherente."
+  ],
+  "referencias": [
+    "https://top10.owasp.org/2025/es/A10_2025-Mishandling_of_Exceptional_Conditions/",
+    "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+  ],
+  "ejemplos": {
+    "Java": {
+      "tipo": "codigo",
+      "contexto": "El ejemplo guarda una versión nueva y la marca como vigente. Ambas escrituras se realizan en la misma base de datos. La segunda debe actualizar exactamente un registro. Si actualiza cero, se provoca la reversión de la primera escritura. Se asume que el identificador de la nueva versión es único. Los dos repositorios participan en la transacción de TransactionTemplate. La inserción lanza una excepción si falla y la actualización devuelve el número de filas afectadas.",
+      "contenido": "void publicar(long recursoId, long versionId) {\n    transacciones.executeWithoutResult(estado -> {\n        versiones.insertar(recursoId, versionId);\n        int filas = recursos.marcarVigente(recursoId, versionId);\n        if (filas != 1) {\n            throw new IllegalStateException(\"Actualización incompleta\");\n        }\n    });\n}",
+      "referencias": [
+        "https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/transaction/support/TransactionOperations.html"
+      ]
+    },
+    "C#": {
+      "tipo": "codigo",
+      "contexto": "El ejemplo guarda una versión nueva y la marca como vigente. Ambas escrituras se realizan en la misma base de datos. La segunda debe actualizar exactamente un registro. Si actualiza cero, se provoca la reversión de la primera escritura. Se asume que el identificador de la nueva versión es único. El contexto pertenece a esta operación. Si se sale del método antes de confirmar, la transacción se revierte al liberarse. La primera llamada a SaveChangesAsync sigue dentro de la transacción.",
+      "contenido": "async Task Publicar(long recursoId, long versionId)\n{\n    await using var db = await fabrica.CreateDbContextAsync();\n    await using var tx = await db.Database.BeginTransactionAsync();\n\n    db.Versiones.Add(new VersionRecurso {\n        Id = versionId, RecursoId = recursoId\n    });\n    await db.SaveChangesAsync();\n\n    int filas = await db.Recursos\n        .Where(r => r.Id == recursoId)\n        .ExecuteUpdateAsync(c => c.SetProperty(r => r.VigenteId, versionId));\n\n    if (filas != 1)\n        throw new InvalidOperationException(\"Actualización incompleta\");\n\n    await tx.CommitAsync();\n}",
+      "referencias": [
+        "https://learn.microsoft.com/en-us/ef/core/saving/transactions#controlling-transactions",
+        "https://learn.microsoft.com/en-us/ef/core/saving/execute-insert-update-delete"
+      ]
+    },
+    "PHP": {
+      "tipo": "codigo",
+      "contexto": "El ejemplo guarda una versión nueva y la marca como vigente. Ambas escrituras se realizan en la misma base de datos. La segunda debe actualizar exactamente un registro. Si actualiza cero, se provoca la reversión de la primera escritura. Se asume que el identificador de la nueva versión es único. Las dos consultas usan la misma conexión. Si la función lanza una excepción, Laravel revierte la transacción y propaga el error. DB representa la fachada Illuminate\\Support\\Facades\\DB.",
+      "contenido": "function publicar(int $recursoId, int $versionId): void\n{\n    DB::transaction(function () use ($recursoId, $versionId) {\n        $insertada = DB::table('versiones')->insert([\n            'id' => $versionId,\n            'recurso_id' => $recursoId,\n        ]);\n        if (!$insertada) {\n            throw new RuntimeException('Inserción incompleta');\n        }\n\n        $filas = DB::table('recursos')\n            ->where('id', $recursoId)\n            ->update(['vigente_id' => $versionId]);\n\n        if ($filas !== 1) {\n            throw new RuntimeException('Actualización incompleta');\n        }\n    });\n}",
+      "referencias": [
+        "https://laravel.com/php/docs/12.x/database#database-transactions"
+      ]
+    },
+    "TypeScript": {
+      "tipo": "codigo",
+      "contexto": "El ejemplo guarda una versión nueva y la marca como vigente. Ambas escrituras se realizan en la misma base de datos. La segunda debe actualizar exactamente un registro. Si actualiza cero, se provoca la reversión de la primera escritura. Se asume que el identificador de la nueva versión es único. Ambas escrituras usan el administrador de la transacción recibido en tx. El ejemplo utiliza el conteo de filas afectadas que proporciona el controlador de PostgreSQL. Los identificadores ya se validaron como enteros positivos dentro del intervalo seguro de JavaScript.",
+      "contenido": "async function publicar(recursoId: number, versionId: number) {\n    await db.transaction(async tx => {\n        await tx.insert(VersionRecurso, { id: versionId, recursoId });\n        const cambio = await tx.update(\n            Recurso,\n            { id: recursoId },\n            { vigenteId: versionId }\n        );\n        if (cambio.affected !== 1) {\n            throw new Error(\"Actualización incompleta\");\n        }\n    });\n}",
+      "referencias": [
+        "https://typeorm.io/docs/transactions/",
+        "https://typeorm.io/docs/working-with-entity-manager/entity-manager-api/"
+      ]
+    }
+  }
+}

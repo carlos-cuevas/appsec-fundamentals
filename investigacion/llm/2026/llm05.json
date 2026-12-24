@@ -1,0 +1,164 @@
+{
+  "categoria": {
+    "lista": "llm",
+    "anio": 2026,
+    "codigo": "LLM05:2026",
+    "nombre": "Envenenamiento de datos y modelos"
+  },
+  "revision": {
+    "estado": "Revisión técnica completada",
+    "fechaInvestigacion": "2026-12-23",
+    "alcance": "Procedencia de datos, retroalimentación y evaluación independiente antes de publicar un ajuste.",
+    "criterio": "Cada ficha pertenece a esta categoría. Las referencias generales documentan la debilidad y las de cada lenguaje respaldan el ejemplo. En el pseudocódigo, las operaciones de dominio representan servicios de la aplicación.",
+    "variantesAgrupadas": []
+  },
+  "hallazgos": [
+    {
+      "nombre": "Datos de entrenamiento sin procedencia verificable",
+      "descripcion": "El proceso de preparación incorpora conjuntos de origen incierto sin registrar sus transformaciones ni quién autorizó el uso de cada lote.",
+      "impactoTecnico": "Los datos manipulados podrían alterar el comportamiento aprendido y dificultar la identificación de las versiones afectadas.",
+      "recomendaciones": [
+        "Registrar el origen y las transformaciones de cada lote.",
+        "Mantener los datos nuevos en cuarentena hasta completar la revisión.",
+        "Conservar versiones reproducibles para retirar lotes y reconstruir el conjunto."
+      ],
+      "referencias": [
+        "https://genai.owasp.org/llm2026/llm052026-data-and-model-poisoning/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Software_Supply_Chain_Security_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El registro conserva una cadena de procedencia desde el lote de origen hasta la versión preparada. Solo los lotes revisados pasan al conjunto de entrenamiento. La huella identifica el contenido. El registro de linaje y la aprobación se verifican por separado.",
+          "contenido": "var lote = cuarentena.leer(id);\nif (!linaje.verificaOrigenYTransformaciones(lote)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nif (!revision.independienteAprobada(lote.huella())) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nreturn conjuntos.agregarVersionInmutable(lote);",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/security/MessageDigest.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El registro conserva una cadena de procedencia desde el lote de origen hasta la versión preparada. Solo los lotes revisados pasan al conjunto de entrenamiento. La huella identifica el contenido. El registro de linaje y la aprobación se verifican por separado.",
+          "contenido": "var lote = cuarentena.Leer(id);\nif (!linaje.VerificaOrigenYTransformaciones(lote)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nif (!revision.IndependienteAprobada(lote.Huella())) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nreturn conjuntos.AgregarVersionInmutable(lote);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.sha256.hashdata"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El registro conserva una cadena de procedencia desde el lote de origen hasta la versión preparada. Solo los lotes revisados pasan al conjunto de entrenamiento. La huella identifica el contenido. El registro de linaje y la aprobación se verifican por separado.",
+          "contenido": "$lote = $cuarentena->leer($id);\nif (!($linaje->verificaOrigenYTransformaciones($lote))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nif (!($revision->independienteAprobada($lote->huella()))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nreturn $conjuntos->agregarVersionInmutable($lote);",
+          "referencias": [
+            "https://www.php.net/manual/es/function.hash-file.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El registro conserva una cadena de procedencia desde el lote de origen hasta la versión preparada. Solo los lotes revisados pasan al conjunto de entrenamiento. La huella identifica el contenido. El registro de linaje y la aprobación se verifican por separado.",
+          "contenido": "const lote = cuarentena.leer(id);\nif (!linaje.verificaOrigenYTransformaciones(lote)) {\n    throw new Error(\"Operación rechazada\");\n}\nif (!revision.independienteAprobada(lote.huella())) {\n    throw new Error(\"Operación rechazada\");\n}\nreturn conjuntos.agregarVersionInmutable(lote);",
+          "referencias": [
+            "https://nodejs.org/docs/latest-v24.x/api/crypto.html#cryptocreatehashalgorithm-options"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Retroalimentación manipulable incorporada al reentrenamiento",
+      "descripcion": "Las puntuaciones y correcciones recibidas se convierten automáticamente en ejemplos de aprendizaje sin revisar su representatividad ni independencia.",
+      "impactoTecnico": "Un grupo reducido de aportaciones podría dominar los ajustes, degradar la precisión o favorecer respuestas concretas de forma persistente.",
+      "recomendaciones": [
+        "Separar la recepción de comentarios de la selección para entrenamiento.",
+        "Acotar contribuciones correlacionadas y eliminar duplicados.",
+        "Someter los lotes seleccionados a evaluación independiente antes del ajuste."
+      ],
+      "referencias": [
+        "https://genai.owasp.org/llm2026/llm052026-data-and-model-poisoning/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Bot_Management_and_Anti-Automation_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El proceso limita el peso acumulado de cada origen y compara la distribución resultante con una referencia estable antes de pasar el lote a revisión humana.",
+          "contenido": "var unicos = aportes.eliminarDuplicados(lote);\nvar muestra = muestreo.limitarPesoPorOrigen(unicos, politica);\nif (!calidad.distribucionAdmisible(muestra)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nreturn revision.encolarParaEvaluacion(muestra);",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Set.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El proceso limita el peso acumulado de cada origen y compara la distribución resultante con una referencia estable antes de pasar el lote a revisión humana.",
+          "contenido": "var unicos = aportes.EliminarDuplicados(lote);\nvar muestra = muestreo.LimitarPesoPorOrigen(unicos, politica);\nif (!calidad.DistribucionAdmisible(muestra)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nreturn revision.EncolarParaEvaluacion(muestra);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.hashset-1"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El proceso limita el peso acumulado de cada origen y compara la distribución resultante con una referencia estable antes de pasar el lote a revisión humana. La comparación de identificadores usa tipos y valores estrictos.",
+          "contenido": "$unicos = $aportes->eliminarDuplicados($lote);\n$muestra = $muestreo->limitarPesoPorOrigen($unicos, $politica);\nif (!($calidad->distribucionAdmisible($muestra))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nreturn $revision->encolarParaEvaluacion($muestra);",
+          "referencias": [
+            "https://www.php.net/manual/es/function.in-array.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El proceso limita el peso acumulado de cada origen y compara la distribución resultante con una referencia estable antes de pasar el lote a revisión humana.",
+          "contenido": "const unicos = aportes.eliminarDuplicados(lote);\nconst muestra = muestreo.limitarPesoPorOrigen(unicos, politica);\nif (!calidad.distribucionAdmisible(muestra)) {\n    throw new Error(\"Operación rechazada\");\n}\nreturn revision.encolarParaEvaluacion(muestra);",
+          "referencias": [
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/has"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Promoción de ajustes con degradación localizada no detectada",
+      "descripcion": "Al incorporar datos de ajuste potencialmente manipulados, la evaluación del modelo solo considera el rendimiento global. Una alteración dirigida a un conjunto reducido de entradas puede pasar inadvertida.",
+      "impactoTecnico": "El modelo podría producir respuestas sistemáticamente alteradas ante determinadas entradas aunque mantenga un rendimiento aceptable en el resto de las tareas.",
+      "recomendaciones": [
+        "Evaluar cada ajuste con datos independientes y protegidos frente a modificaciones del proceso de entrenamiento.",
+        "Comparar los resultados por grupo de entradas y por tarea con una versión de referencia aprobada.",
+        "Detener la publicación ante desviaciones fuera de los límites establecidos e investigar los datos de ajuste relacionados."
+      ],
+      "referencias": [
+        "https://genai.owasp.org/llm2026/llm052026-data-and-model-poisoning/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Software_Supply_Chain_Security_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "codigo",
+          "contexto": "Las métricas independientes se expresan en puntos básicos. La decisión exige cobertura de todos los grupos y limita la peor caída, incluso si el promedio mejora. El recuento incluye únicamente grupos previstos, distintos y con métricas válidas. Si aparece un grupo desconocido o duplicado, se descarta la evaluación.",
+          "contenido": "static boolean promoverAjuste(long gruposEvaluados, long gruposPrevistos, long peorCaida, long tolerancia) {\n    return gruposPrevistos > 0\n        && gruposEvaluados == gruposPrevistos\n        && tolerancia >= 0\n        && peorCaida >= 0\n        && peorCaida <= tolerancia;\n}",
+          "referencias": [
+            "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/op2.html"
+          ]
+        },
+        "C#": {
+          "tipo": "codigo",
+          "contexto": "Las métricas independientes se expresan en puntos básicos. La decisión exige cobertura de todos los grupos y limita la peor caída, incluso si el promedio mejora. El recuento incluye únicamente grupos previstos, distintos y con métricas válidas. Si aparece un grupo desconocido o duplicado, se descarta la evaluación.",
+          "contenido": "static bool PromoverAjuste(long gruposEvaluados, long gruposPrevistos, long peorCaida, long tolerancia) {\n    return gruposPrevistos > 0\n        && gruposEvaluados == gruposPrevistos\n        && tolerancia >= 0\n        && peorCaida >= 0\n        && peorCaida <= tolerancia;\n}",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/boolean-logical-operators",
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/comparison-operators"
+          ]
+        },
+        "PHP": {
+          "tipo": "codigo",
+          "contexto": "Las métricas independientes se expresan en puntos básicos. La decisión exige cobertura de todos los grupos y limita la peor caída, incluso si el promedio mejora. El recuento incluye únicamente grupos previstos, distintos y con métricas válidas. Si aparece un grupo desconocido o duplicado, se descarta la evaluación.",
+          "contenido": "function promoverAjuste(int $gruposEvaluados, int $gruposPrevistos, int $peorCaida, int $tolerancia): bool {\n    return $gruposPrevistos > 0\n        && $gruposEvaluados === $gruposPrevistos\n        && $tolerancia >= 0\n        && $peorCaida >= 0\n        && $peorCaida <= $tolerancia;\n}",
+          "referencias": [
+            "https://www.php.net/manual/es/language.operators.comparison.php",
+            "https://www.php.net/manual/es/language.operators.logical.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "codigo",
+          "contexto": "Las métricas independientes se expresan en puntos básicos. La decisión exige cobertura de todos los grupos y limita la peor caída, incluso si el promedio mejora. El recuento incluye únicamente grupos previstos, distintos y con métricas válidas. Si aparece un grupo desconocido o duplicado, se descarta la evaluación.",
+          "contenido": "function promoverAjuste(gruposEvaluados: number, gruposPrevistos: number, peorCaida: number, tolerancia: number): boolean {\n    return Number.isSafeInteger(gruposEvaluados)\n        && Number.isSafeInteger(gruposPrevistos)\n        && Number.isSafeInteger(peorCaida)\n        && Number.isSafeInteger(tolerancia)\n        && gruposPrevistos > 0\n        && gruposEvaluados === gruposPrevistos\n        && tolerancia >= 0\n        && peorCaida >= 0\n        && peorCaida <= tolerancia;\n}",
+          "referencias": [
+            "https://www.typescriptlang.org/docs/handbook/2/narrowing",
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isSafeInteger"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,170 @@
+{
+  "categoria": {
+    "lista": "moviles",
+    "anio": 2024,
+    "codigo": "M7",
+    "nombre": "Protecciones insuficientes del binario"
+  },
+  "revision": {
+    "estado": "Revisión técnica completada",
+    "fechaInvestigacion": "2026-12-23",
+    "alcance": "Integridad de instalaciones y metadatos del binario distribuido.",
+    "criterio": "Cada ficha pertenece a esta categoría. Las referencias generales documentan la debilidad y las de cada lenguaje respaldan el ejemplo. En el pseudocódigo, las operaciones de dominio representan servicios de la aplicación.",
+    "variantesAgrupadas": []
+  },
+  "hallazgos": [
+    {
+      "nombre": "Aceptación de paquetes instalados con identidad de firma desconocida",
+      "descripcion": "El servicio confía en que cualquier copia que declare el nombre de la aplicación corresponde a una distribución oficial.",
+      "impactoTecnico": "Una copia modificada podría participar en operaciones reservadas a instalaciones legítimas y presentar información manipulada a sus usuarios.",
+      "recomendaciones": [
+        "Solicitar evidencia de integridad respaldada por la plataforma para operaciones de alto riesgo.",
+        "Verificar en el servidor la identidad del paquete y el firmante aprobado.",
+        "Mantener los permisos de usuario independientes de esa señal."
+      ],
+      "referencias": [
+        "https://owasp.github.io/www-project-mobile-top-10/2023-risks/m7-insufficient-binary-protection.html",
+        "https://mas.owasp.org/MASVS/controls/MASVS-RESILIENCE-2/"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El servidor verifica la evidencia mediante el proveedor oficial y contrasta la identidad de firma con el historial aprobado, incluida la rotación legítima.",
+          "contenido": "var prueba = plataforma.verificarEvidencia(respuesta);\nif (!prueba.correspondeAlPaquete(paqueteOficial)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nif (!firmantes.estaAutorizado(prueba.firmante(), prueba.version())) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nreturn riesgo.registrarIntegridad(prueba);",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/security/Signature.html",
+            "https://developer.android.com/google/play/integrity/verdicts"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El servidor verifica la evidencia mediante el proveedor oficial y contrasta la identidad de firma con el historial aprobado, incluida la rotación legítima. La referencia de firma ilustra una comprobación de autenticidad. El proveedor de la plataforma debe validar la evidencia completa y sus atributos.",
+          "contenido": "var prueba = plataforma.VerificarEvidencia(respuesta);\nif (!prueba.CorrespondeAlPaquete(paqueteOficial)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nif (!firmantes.EstaAutorizado(prueba.Firmante(), prueba.Version())) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nreturn riesgo.RegistrarIntegridad(prueba);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.rsa.verifydata"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El servidor verifica la evidencia mediante el proveedor oficial y contrasta la identidad de firma con el historial aprobado, incluida la rotación legítima. La referencia de firma ilustra una comprobación de autenticidad. El proveedor de la plataforma debe validar la evidencia completa y sus atributos.",
+          "contenido": "$prueba = $plataforma->verificarEvidencia($respuesta);\nif (!($prueba->correspondeAlPaquete($paqueteOficial))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nif (!($firmantes->estaAutorizado($prueba->firmante(), $prueba->version()))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nreturn $riesgo->registrarIntegridad($prueba);",
+          "referencias": [
+            "https://www.php.net/manual/es/function.openssl-verify.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El servidor verifica la evidencia mediante el proveedor oficial y contrasta la identidad de firma con el historial aprobado, incluida la rotación legítima. La referencia de firma ilustra una comprobación de autenticidad. El proveedor de la plataforma debe validar la evidencia completa y sus atributos.",
+          "contenido": "const prueba = plataforma.verificarEvidencia(respuesta);\nif (!prueba.correspondeAlPaquete(paqueteOficial)) {\n    throw new Error(\"Operación rechazada\");\n}\nif (!firmantes.estaAutorizado(prueba.firmante(), prueba.version())) {\n    throw new Error(\"Operación rechazada\");\n}\nreturn riesgo.registrarIntegridad(prueba);",
+          "referencias": [
+            "https://nodejs.org/docs/latest-v24.x/api/crypto.html"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Reutilización de evidencia de integridad para otra operación",
+      "descripcion": "Una prueba válida sobre el estado de la aplicación se acepta en solicitudes distintas de aquella para la que se emitió.",
+      "impactoTecnico": "La evaluación de integridad podría atribuirse a otra transacción o seguir utilizándose después de un cambio del entorno.",
+      "recomendaciones": [
+        "Generar un desafío único en el servidor.",
+        "Vincular la evidencia al contenido de la operación y a su sesión.",
+        "Consumir el desafío una sola vez y aplicar una vigencia breve."
+      ],
+      "referencias": [
+        "https://owasp.github.io/www-project-mobile-top-10/2023-risks/m7-insufficient-binary-protection.html",
+        "https://mas.owasp.org/MASVS/controls/MASVS-RESILIENCE-1/",
+        "https://mas.owasp.org/MASVS/controls/MASVS-RESILIENCE-2/"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "La evidencia ya fue validada por el proveedor de la plataforma. El consumo atómico incluye el resumen de la operación y el plazo de validez.",
+          "contenido": "var reto = prueba.retoVerificado();\nif (!prueba.correspondeA(operacion)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nif (!retos.consumirSiVigente(reto, sesion, operacion)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nreturn riesgo.evaluar(sesion, prueba);",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/security/Signature.html",
+            "https://developer.android.com/google/play/integrity/verdicts"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "La evidencia ya fue validada por el proveedor de la plataforma. El consumo atómico incluye el resumen de la operación y el plazo de validez. La referencia de firma ilustra una comprobación de autenticidad. El proveedor de la plataforma debe validar la evidencia completa y sus atributos.",
+          "contenido": "var reto = prueba.RetoVerificado();\nif (!prueba.CorrespondeA(operacion)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nif (!retos.ConsumirSiVigente(reto, sesion, operacion)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nreturn riesgo.Evaluar(sesion, prueba);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.rsa.verifydata"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "La evidencia ya fue validada por el proveedor de la plataforma. El consumo atómico incluye el resumen de la operación y el plazo de validez. La referencia de firma ilustra una comprobación de autenticidad. El proveedor de la plataforma debe validar la evidencia completa y sus atributos.",
+          "contenido": "$reto = $prueba->retoVerificado();\nif (!($prueba->correspondeA($operacion))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nif (!($retos->consumirSiVigente($reto, $sesion, $operacion))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nreturn $riesgo->evaluar($sesion, $prueba);",
+          "referencias": [
+            "https://www.php.net/manual/es/function.openssl-verify.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "La evidencia ya fue validada por el proveedor de la plataforma. El consumo atómico incluye el resumen de la operación y el plazo de validez. La referencia de firma ilustra una comprobación de autenticidad. El proveedor de la plataforma debe validar la evidencia completa y sus atributos.",
+          "contenido": "const reto = prueba.retoVerificado();\nif (!prueba.correspondeA(operacion)) {\n    throw new Error(\"Operación rechazada\");\n}\nif (!retos.consumirSiVigente(reto, sesion, operacion)) {\n    throw new Error(\"Operación rechazada\");\n}\nreturn riesgo.evaluar(sesion, prueba);",
+          "referencias": [
+            "https://nodejs.org/docs/latest-v24.x/api/crypto.html"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Distribución de binarios con información de depuración innecesaria",
+      "descripcion": "El proceso de publicación incorpora símbolos, mapas de código o metadatos internos que solo se requieren para diagnosticar errores durante el desarrollo.",
+      "impactoTecnico": "La copia distribuida podría revelar nombres internos, rutas de construcción y detalles de componentes que facilitan reconstruir la lógica privada.",
+      "recomendaciones": [
+        "Separar los archivos de diagnóstico del paquete entregado.",
+        "Conservar los mapas necesarios en un repositorio restringido asociado a la versión.",
+        "Examinar el contenido final de cada variante publicada."
+      ],
+      "referencias": [
+        "https://owasp.github.io/www-project-mobile-top-10/2023-risks/m7-insufficient-binary-protection.html",
+        "https://mas.owasp.org/MASVS/controls/MASVS-RESILIENCE-3/",
+        "https://mas.owasp.org/MASVS/controls/MASVS-RESILIENCE-4/"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "codigo",
+          "contexto": "El comprobador de publicación examina el paquete final. Los símbolos privados se conservan aparte para que el equipo pueda interpretar informes de errores.",
+          "contenido": "static boolean binarioDistribuible(long simbolosInternos, long mapasPrivados, String perfil) {\n    return java.util.Objects.equals(perfil, \"distribucion\")\n        && simbolosInternos == 0\n        && mapasPrivados == 0;\n}",
+          "referencias": [
+            "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/op2.html",
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Objects.html",
+            "https://developer.android.com/build/shrink-code"
+          ]
+        },
+        "C#": {
+          "tipo": "codigo",
+          "contexto": "El comprobador de publicación examina el paquete final. Los símbolos privados se conservan aparte para que el equipo pueda interpretar informes de errores.",
+          "contenido": "static bool BinarioDistribuible(long simbolosInternos, long mapasPrivados, string perfil) {\n    return perfil == \"distribucion\"\n        && simbolosInternos == 0\n        && mapasPrivados == 0;\n}",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/boolean-logical-operators",
+            "https://learn.microsoft.com/en-us/dotnet/api/system.string.equals"
+          ]
+        },
+        "PHP": {
+          "tipo": "codigo",
+          "contexto": "El comprobador de publicación examina el paquete final. Los símbolos privados se conservan aparte para que el equipo pueda interpretar informes de errores.",
+          "contenido": "function binarioDistribuible(int $simbolosInternos, int $mapasPrivados, string $perfil): bool {\n    return $perfil === \"distribucion\"\n        && $simbolosInternos === 0\n        && $mapasPrivados === 0;\n}",
+          "referencias": [
+            "https://www.php.net/manual/es/language.operators.comparison.php",
+            "https://www.php.net/manual/es/language.operators.logical.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "codigo",
+          "contexto": "El comprobador de publicación examina el paquete final. Los símbolos privados se conservan aparte para que el equipo pueda interpretar informes de errores.",
+          "contenido": "function binarioDistribuible(simbolosInternos: number, mapasPrivados: number, perfil: string): boolean {\n    return Number.isSafeInteger(simbolosInternos)\n        && Number.isSafeInteger(mapasPrivados)\n        && perfil === \"distribucion\"\n        && simbolosInternos === 0\n        && mapasPrivados === 0;\n}",
+          "referencias": [
+            "https://www.typescriptlang.org/docs/handbook/2/narrowing",
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isSafeInteger"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+{
+  "categoria": {
+    "lista": "moviles",
+    "anio": 2024,
+    "codigo": "M4",
+    "nombre": "Validación insuficiente de entradas y salidas"
+  },
+  "revision": {
+    "estado": "Revisión técnica completada",
+    "fechaInvestigacion": "2026-12-23",
+    "alcance": "Fronteras entre la aplicación, otros componentes del dispositivo y las vistas web.",
+    "criterio": "Cada ficha pertenece a esta categoría. Las referencias generales documentan la debilidad y las de cada lenguaje respaldan el ejemplo. En el pseudocódigo, las operaciones de dominio representan servicios de la aplicación.",
+    "variantesAgrupadas": []
+  },
+  "hallazgos": [
+    {
+      "nombre": "Navegación interna controlada por vínculos externos sin validar",
+      "descripcion": "La aplicación interpreta una dirección entrante como una instrucción de navegación completa. El origen, la pantalla y sus parámetros pueden quedar fuera del conjunto previsto.",
+      "impactoTecnico": "Se podrían presentar pantallas en estados no válidos o activar procesos sin las comprobaciones iniciales del recorrido normal.",
+      "recomendaciones": [
+        "Aceptar solo asociaciones de dominio verificadas.",
+        "Traducir las rutas conocidas a destinos internos definidos por la aplicación.",
+        "Validar los parámetros y exigir autorización antes de abrir el recurso."
+      ],
+      "referencias": [
+        "https://owasp.github.io/www-project-mobile-top-10/2023-risks/m4-insufficient-input-output-validation.html",
+        "https://mas.owasp.org/MASVS/controls/MASVS-PLATFORM-1/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "codigo",
+          "contexto": "El sistema ya verificó el vínculo. La aplicación solo reconoce una ruta de consulta y recibe un identificador numérico positivo. La vista vuelve a comprobar el acceso.",
+          "contenido": "static boolean admitirEnlace(boolean verificado, String ruta, long id) {\n    return verificado\n        && java.util.Objects.equals(ruta, \"/detalle\")\n        && id > 0;\n}",
+          "referencias": [
+            "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/op2.html",
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Objects.html",
+            "https://developer.android.com/training/app-links/verify-applinks"
+          ]
+        },
+        "C#": {
+          "tipo": "codigo",
+          "contexto": "El sistema ya verificó el vínculo. La aplicación solo reconoce una ruta de consulta y recibe un identificador numérico positivo. La vista vuelve a comprobar el acceso.",
+          "contenido": "static bool AdmitirEnlace(bool verificado, string ruta, long id) {\n    return verificado\n        && ruta == \"/detalle\"\n        && id > 0;\n}",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/boolean-logical-operators",
+            "https://learn.microsoft.com/en-us/dotnet/api/system.string.equals"
+          ]
+        },
+        "PHP": {
+          "tipo": "codigo",
+          "contexto": "El sistema ya verificó el vínculo. La aplicación solo reconoce una ruta de consulta y recibe un identificador numérico positivo. La vista vuelve a comprobar el acceso. El archivo que llama a la función usa declare(strict_types=1) y valida que los indicadores sean booleanos.",
+          "contenido": "function admitirEnlace(bool $verificado, string $ruta, int $id): bool {\n    return $verificado\n        && $ruta === \"/detalle\"\n        && $id > 0;\n}",
+          "referencias": [
+            "https://www.php.net/manual/es/language.operators.comparison.php",
+            "https://www.php.net/manual/es/language.operators.logical.php",
+            "https://www.php.net/manual/es/language.types.declarations.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "codigo",
+          "contexto": "El sistema ya verificó el vínculo. La aplicación solo reconoce una ruta de consulta y recibe un identificador numérico positivo. La vista vuelve a comprobar el acceso.",
+          "contenido": "function admitirEnlace(verificado: boolean, ruta: string, id: number): boolean {\n    return Number.isSafeInteger(id)\n        && verificado === true\n        && ruta === \"/detalle\"\n        && id > 0;\n}",
+          "referencias": [
+            "https://www.typescriptlang.org/docs/handbook/2/narrowing",
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isSafeInteger"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Importación de archivos con formato distinto del declarado",
+      "descripcion": "La función de compartir acepta un archivo por el nombre o por el formato indicado por otra aplicación, sin comprobar su representación real.",
+      "impactoTecnico": "Un lector incompatible podría consumir recursos excesivos, fallar durante la importación o almacenar contenido activo donde se esperaba un documento simple.",
+      "recomendaciones": [
+        "Limitar los bytes leídos desde el proveedor externo.",
+        "Verificar el formato real mediante un lector especializado.",
+        "Generar una copia normalizada en almacenamiento privado antes de usarla."
+      ],
+      "referencias": [
+        "https://owasp.github.io/www-project-mobile-top-10/2023-risks/m4-insufficient-input-output-validation.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html",
+        "https://mas.owasp.org/MASVS/controls/MASVS-CODE-4/"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El importador recibe una imagen desde otra aplicación. Se limitan tanto el flujo recibido como las dimensiones y la salida decodificada.",
+          "contenido": "var flujo = proveedor.abrirAcotado(referencia, maximoBytes);\nvar imagen = lector.decodificarImagenPermitida(flujo, maximoPixeles);\nvar copia = imagenes.recodificarSinMetadatos(imagen);\nreturn privado.guardarNuevo(copia);",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/InputStream.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El importador recibe una imagen desde otra aplicación. Se limitan tanto el flujo recibido como las dimensiones y la salida decodificada. Las operaciones del dispositivo representan un adaptador nativo.",
+          "contenido": "var flujo = proveedor.AbrirAcotado(referencia, maximoBytes);\nvar imagen = lector.DecodificarImagenPermitida(flujo, maximoPixeles);\nvar copia = imagenes.RecodificarSinMetadatos(imagen);\nreturn privado.GuardarNuevo(copia);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/system.io.stream",
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/interface"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El importador recibe una imagen desde otra aplicación. Se limitan tanto el flujo recibido como las dimensiones y la salida decodificada. Las operaciones del dispositivo representan un adaptador nativo.",
+          "contenido": "$flujo = $proveedor->abrirAcotado($referencia, $maximoBytes);\n$imagen = $lector->decodificarImagenPermitida($flujo, $maximoPixeles);\n$copia = $imagenes->recodificarSinMetadatos($imagen);\nreturn $privado->guardarNuevo($copia);",
+          "referencias": [
+            "https://www.php.net/manual/es/function.stream-get-contents.php",
+            "https://www.php.net/manual/en/language.oop5.interfaces.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El importador recibe una imagen desde otra aplicación. Se limitan tanto el flujo recibido como las dimensiones y la salida decodificada. Las operaciones del dispositivo representan un adaptador nativo.",
+          "contenido": "const flujo = proveedor.abrirAcotado(referencia, maximoBytes);\nconst imagen = lector.decodificarImagenPermitida(flujo, maximoPixeles);\nconst copia = imagenes.recodificarSinMetadatos(imagen);\nreturn privado.guardarNuevo(copia);",
+          "referencias": [
+            "https://nodejs.org/api/stream.html",
+            "https://www.typescriptlang.org/docs/handbook/2/objects.html"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Puente entre contenido web y funciones nativas sin validar mensajes",
+      "descripcion": "Una vista web entrega mensajes de documentos externos a funciones del dispositivo sin distinguir el origen del documento ni la estructura de cada mensaje.",
+      "impactoTecnico": "Contenido remoto podría iniciar acciones locales o recibir información que solo debía utilizar la interfaz de la aplicación.",
+      "recomendaciones": [
+        "Exponer únicamente operaciones concretas a documentos de confianza.",
+        "Verificar el origen real y el marco emisor con información de la plataforma.",
+        "Validar el mensaje antes de decidir qué función local ejecutar."
+      ],
+      "referencias": [
+        "https://owasp.github.io/www-project-mobile-top-10/2023-risks/m4-insufficient-input-output-validation.html",
+        "https://mas.owasp.org/MASVS/controls/MASVS-PLATFORM-2/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El adaptador de la vista obtiene el origen del evento del sistema. El mensaje solo puede solicitar una vista previa sin acceso general a archivos.",
+          "contenido": "if (!vista.esMarcoPrincipal(evento)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nif (!origenes.permitenExactamente(evento.origenReal())) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nvar peticion = esquema.leerVistaPrevia(evento.datos());\nif (!politica.puedeMostrar(sesion, peticion.id())) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nreturn interfaz.mostrarVistaPrevia(peticion.id());",
+          "referencias": [
+            "https://jakarta.ee/specifications/jsonp/2.1/"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El adaptador de la vista obtiene el origen del evento del sistema. El mensaje solo puede solicitar una vista previa sin acceso general a archivos. Las operaciones del dispositivo representan un adaptador nativo.",
+          "contenido": "if (!vista.EsMarcoPrincipal(evento)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nif (!origenes.PermitenExactamente(evento.OrigenReal())) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nvar peticion = esquema.LeerVistaPrevia(evento.Datos());\nif (!politica.PuedeMostrar(sesion, peticion.Id())) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nreturn interfaz.MostrarVistaPrevia(peticion.Id());",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/standard/serialization/system-text-json/overview",
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/interface"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El adaptador de la vista obtiene el origen del evento del sistema. El mensaje solo puede solicitar una vista previa sin acceso general a archivos. Las operaciones del dispositivo representan un adaptador nativo.",
+          "contenido": "if (!($vista->esMarcoPrincipal($evento))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nif (!($origenes->permitenExactamente($evento->origenReal()))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\n$peticion = $esquema->leerVistaPrevia($evento->datos());\nif (!($politica->puedeMostrar($sesion, $peticion->id()))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nreturn $interfaz->mostrarVistaPrevia($peticion->id());",
+          "referencias": [
+            "https://www.php.net/manual/es/function.json-decode.php",
+            "https://www.php.net/manual/en/language.oop5.interfaces.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El adaptador de la vista obtiene el origen del evento del sistema. El mensaje solo puede solicitar una vista previa sin acceso general a archivos. Las operaciones del dispositivo representan un adaptador nativo.",
+          "contenido": "if (!vista.esMarcoPrincipal(evento)) {\n    throw new Error(\"Operación rechazada\");\n}\nif (!origenes.permitenExactamente(evento.origenReal())) {\n    throw new Error(\"Operación rechazada\");\n}\nconst peticion = esquema.leerVistaPrevia(evento.datos());\nif (!politica.puedeMostrar(sesion, peticion.id())) {\n    throw new Error(\"Operación rechazada\");\n}\nreturn interfaz.mostrarVistaPrevia(peticion.id());",
+          "referencias": [
+            "https://zod.dev/basics",
+            "https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage",
+            "https://www.typescriptlang.org/docs/handbook/2/objects.html"
+          ]
+        }
+      }
+    }
+  ]
+}

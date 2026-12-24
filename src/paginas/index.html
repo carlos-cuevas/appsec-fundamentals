@@ -1,0 +1,53 @@
+<main id="contenido-principal" tabindex="-1">
+  <header class="portada">
+    <div class="portada-contenido">
+      <h1>Seguridad de aplicaciones</h1>
+      <p>
+        Consulta las categorías de riesgo de OWASP, la metodología de evaluación web y la calculadora
+        de severidad.
+      </p>
+      <a class="boton-enlace" href="#top-10">Explorar los Top 10 <span aria-hidden="true">↓</span></a>
+    </div>
+    <div class="trama-portada" aria-hidden="true">
+      <span class="trama-centro"></span>
+      <span class="trama-nodo trama-nodo-superior"></span>
+      <span class="trama-nodo trama-nodo-inferior"></span>
+    </div>
+  </header>
+
+  <section class="seccion-portada" id="top-10" aria-labelledby="titulo-top-10" tabindex="-1">
+    <h2 id="titulo-top-10">Top 10 de OWASP</h2>
+    <ul class="tarjetas-ediciones" role="list">
+      {{#each listas}}
+        <li>
+          <a class="tarjeta-enlace" href="top10-{{clave}}.html">
+            <span class="tarjeta-edicion">Edición {{anio}}</span>
+            <h3>{{tituloCorto}}</h3>
+            <p>{{resumen}}</p>
+            <span class="flecha-tarjeta" aria-hidden="true">→</span>
+          </a>
+        </li>
+      {{/each}}
+    </ul>
+  </section>
+
+  <section class="seccion-portada" aria-labelledby="titulo-evaluacion">
+    <h2 id="titulo-evaluacion">Evaluación de seguridad</h2>
+    <ul class="tarjetas-evaluacion" role="list">
+      <li>
+        <a class="tarjeta-enlace" href="metodologia.html">
+          <h3>Metodología</h3>
+          <p>Las cuatro fases de una evaluación web y sus referencias de herramientas.</p>
+          <span class="flecha-tarjeta" aria-hidden="true">→</span>
+        </a>
+      </li>
+      <li>
+        <a class="tarjeta-enlace" href="calculadora.html">
+          <h3>Calculadora de riesgo</h3>
+          <p>Estima la severidad a partir de los factores de probabilidad e impacto.</p>
+          <span class="flecha-tarjeta" aria-hidden="true">→</span>
+        </a>
+      </li>
+    </ul>
+  </section>
+</main>

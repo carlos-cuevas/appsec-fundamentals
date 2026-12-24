@@ -1,0 +1,176 @@
+{
+  "categoria": {
+    "lista": "moviles",
+    "anio": 2024,
+    "codigo": "M1",
+    "nombre": "Uso inadecuado de credenciales"
+  },
+  "revision": {
+    "estado": "Revisión técnica completada",
+    "fechaInvestigacion": "2026-12-23",
+    "alcance": "Manejo de credenciales en la distribución, el inicio de sesión y los vínculos de retorno.",
+    "criterio": "Cada ficha pertenece a esta categoría. Las referencias generales documentan la debilidad y las de cada lenguaje respaldan el ejemplo. En el pseudocódigo, las operaciones de dominio representan servicios de la aplicación.",
+    "variantesAgrupadas": []
+  },
+  "hallazgos": [
+    {
+      "nombre": "Secretos de servicio incorporados en la aplicación distribuida",
+      "descripcion": "La aplicación contiene una credencial compartida que identifica al servicio completo. Cada instalación recibe una copia del mismo secreto.",
+      "impactoTecnico": "La extracción de una copia podría habilitar el uso de servicios con la identidad de la aplicación y obligar a sustituir la credencial en todas las versiones instaladas.",
+      "recomendaciones": [
+        "Mantener los secretos de servicio en un componente controlado por el proveedor.",
+        "Emitir autorizaciones breves por instalación y finalidad.",
+        "Revocar las credenciales que ya se hayan distribuido."
+      ],
+      "referencias": [
+        "https://owasp.github.io/www-project-mobile-top-10/2023-risks/m1-improper-credential-usage.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html",
+        "https://cwe.mitre.org/data/definitions/798.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El servicio intermediario comprueba la sesión y emite un permiso de alcance reducido. El dispositivo nunca recibe la credencial del proveedor.",
+          "contenido": "var identidad = sesiones.exigirActiva(solicitud);\nif (!politica.permite(identidad, \"consultar\")) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nreturn emisor.permisoTemporal(identidad, \"consultar\", 300);",
+          "referencias": [
+            "https://docs.spring.io/spring-security/reference/servlet/oauth2/authorization-server/core-model-components.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El servicio intermediario comprueba la sesión y emite un permiso de alcance reducido. El dispositivo nunca recibe la credencial del proveedor.",
+          "contenido": "var identidad = sesiones.ExigirActiva(solicitud);\nif (!politica.Permite(identidad, \"consultar\")) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nreturn emisor.PermisoTemporal(identidad, \"consultar\", 300);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/aspnet/core/security/authentication/identity-api-authorization"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El servicio intermediario comprueba la sesión y emite un permiso de alcance reducido. El dispositivo nunca recibe la credencial del proveedor.",
+          "contenido": "$identidad = $sesiones->exigirActiva($solicitud);\nif (!($politica->permite($identidad, \"consultar\"))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nreturn $emisor->permisoTemporal($identidad, \"consultar\", 300);",
+          "referencias": [
+            "https://oauth2.thephpleague.com/access-token-repository-interface/"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El servicio intermediario comprueba la sesión y emite un permiso de alcance reducido. El dispositivo nunca recibe la credencial del proveedor.",
+          "contenido": "const identidad = sesiones.exigirActiva(solicitud);\nif (!politica.permite(identidad, \"consultar\")) {\n    throw new Error(\"Operación rechazada\");\n}\nreturn emisor.permisoTemporal(identidad, \"consultar\", 300);",
+          "referencias": [
+            "https://github.com/panva/jose/blob/main/docs/jwt/sign/classes/SignJWT.md"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Contraseña guardada para iniciar sesión automáticamente",
+      "descripcion": "La función de recordar la cuenta conserva la contraseña reutilizable en el dispositivo para reenviarla en cada inicio.",
+      "impactoTecnico": "Una copia del estado local podría revelar la credencial principal y permitir su uso fuera de la instalación original.",
+      "recomendaciones": [
+        "Delegar el inicio de sesión en un mecanismo de identidad compatible con dispositivos móviles.",
+        "Guardar únicamente una credencial revocable en el almacén protegido.",
+        "Eliminarla al desvincular el dispositivo."
+      ],
+      "referencias": [
+        "https://owasp.github.io/www-project-mobile-top-10/2023-risks/m1-improper-credential-usage.html",
+        "https://mas.owasp.org/MASVS/controls/MASVS-AUTH-1/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/OAuth2_Cheat_Sheet.html",
+        "https://www.rfc-editor.org/rfc/rfc8252"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El adaptador de la plataforma completa un flujo de autorización con prueba de posesión del verificador. Solo guarda la referencia revocable de la cuenta activa.",
+          "contenido": "var flujo = identidad.iniciarConPKCE();\nvar codigo = navegador.autorizar(flujo);\nvar sesion = identidad.canjearYValidar(codigo, flujo);\nboveda.guardarPorCuenta(sesion.cuenta(), sesion.renovacion());",
+          "referencias": [
+            "https://github.com/openid/AppAuth-Android"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El adaptador de la plataforma completa un flujo de autorización con prueba de posesión del verificador. Solo guarda la referencia revocable de la cuenta activa. Las operaciones del dispositivo representan un adaptador nativo.",
+          "contenido": "var flujo = identidad.IniciarConPKCE();\nvar codigo = navegador.Autorizar(flujo);\nvar sesion = identidad.CanjearYValidar(codigo, flujo);\nboveda.GuardarPorCuenta(sesion.Cuenta(), sesion.Renovacion());",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/entra/msal/dotnet/acquiring-tokens/desktop-mobile/acquiring-tokens-interactively",
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/interface"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El adaptador de la plataforma completa un flujo de autorización con prueba de posesión del verificador. Solo guarda la referencia revocable de la cuenta activa. Las operaciones del dispositivo representan un adaptador nativo.",
+          "contenido": "$flujo = $identidad->iniciarConPKCE();\n$codigo = $navegador->autorizar($flujo);\n$sesion = $identidad->canjearYValidar($codigo, $flujo);\n$boveda->guardarPorCuenta($sesion->cuenta(), $sesion->renovacion());",
+          "referencias": [
+            "https://oauth2-client.thephpleague.com/usage/",
+            "https://www.php.net/manual/en/language.oop5.interfaces.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El adaptador de la plataforma completa un flujo de autorización con prueba de posesión del verificador. Solo guarda la referencia revocable de la cuenta activa. Las operaciones del dispositivo representan un adaptador nativo.",
+          "contenido": "const flujo = identidad.iniciarConPKCE();\nconst codigo = navegador.autorizar(flujo);\nconst sesion = identidad.canjearYValidar(codigo, flujo);\nboveda.guardarPorCuenta(sesion.cuenta(), sesion.renovacion());",
+          "referencias": [
+            "https://github.com/panva/openid-client",
+            "https://www.typescriptlang.org/docs/handbook/2/objects.html"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Divulgación de credenciales en vínculos de retorno",
+      "descripcion": "El proceso de inicio de sesión envía credenciales duraderas en una dirección de retorno que puede quedar en historiales o ser recibida por otra aplicación.",
+      "impactoTecnico": "Otros componentes del dispositivo podrían obtener una credencial reutilizable y acceder a la sesión sin intervenir en la identificación original.",
+      "recomendaciones": [
+        "Usar vínculos verificados asociados a la aplicación.",
+        "Entregar solo un código temporal de un uso vinculado al inicio de sesión.",
+        "Validar el estado de la solicitud y canjear el código por un canal protegido."
+      ],
+      "referencias": [
+        "https://owasp.github.io/www-project-mobile-top-10/2023-risks/m1-improper-credential-usage.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/OAuth2_Cheat_Sheet.html",
+        "https://mas.owasp.org/MASVS/controls/MASVS-PLATFORM-1/",
+        "https://www.rfc-editor.org/rfc/rfc8252"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El adaptador comprueba la asociación de la aplicación con el dominio y coteja esquema, autoridad y ruta con el retorno registrado. Se rechazan parámetros inesperados o repetidos y se consume el estado de la solicitud una sola vez antes del canje con PKCE.",
+          "contenido": "if (!plataforma.esRetornoVerificado(enlace)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nif (!flujo.parametrosValidosYUnicos(enlace)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nif (!flujo.coincideDestinoRegistrado(enlace)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nvar pendiente = flujos.consumirEstado(enlace.estado());\nreturn identidad.canjearConVerificador(enlace.codigo(), pendiente);",
+          "referencias": [
+            "https://developer.android.com/training/app-links/verify-applinks",
+            "https://github.com/openid/AppAuth-Android"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El adaptador comprueba la asociación de la aplicación con el dominio y coteja esquema, autoridad y ruta con el retorno registrado. Se rechazan parámetros inesperados o repetidos y se consume el estado de la solicitud una sola vez antes del canje con PKCE. Las operaciones del dispositivo representan un adaptador nativo.",
+          "contenido": "if (!plataforma.EsRetornoVerificado(enlace)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nif (!flujo.ParametrosValidosYUnicos(enlace)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nif (!flujo.CoincideDestinoRegistrado(enlace)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nvar pendiente = flujos.ConsumirEstado(enlace.Estado());\nreturn identidad.CanjearConVerificador(enlace.Codigo(), pendiente);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/system.uri",
+            "https://learn.microsoft.com/en-us/entra/msal/dotnet/acquiring-tokens/desktop-mobile/acquiring-tokens-interactively",
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/interface"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El adaptador comprueba la asociación de la aplicación con el dominio y coteja esquema, autoridad y ruta con el retorno registrado. Se rechazan parámetros inesperados o repetidos y se consume el estado de la solicitud una sola vez antes del canje con PKCE. Las operaciones del dispositivo representan un adaptador nativo.",
+          "contenido": "if (!($plataforma->esRetornoVerificado($enlace))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nif (!($flujo->parametrosValidosYUnicos($enlace))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nif (!($flujo->coincideDestinoRegistrado($enlace))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\n$pendiente = $flujos->consumirEstado($enlace->estado());\nreturn $identidad->canjearConVerificador($enlace->codigo(), $pendiente);",
+          "referencias": [
+            "https://www.php.net/manual/es/function.parse-url.php",
+            "https://oauth2-client.thephpleague.com/usage/",
+            "https://www.php.net/manual/en/language.oop5.interfaces.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El adaptador comprueba la asociación de la aplicación con el dominio y coteja esquema, autoridad y ruta con el retorno registrado. Se rechazan parámetros inesperados o repetidos y se consume el estado de la solicitud una sola vez antes del canje con PKCE. Las operaciones del dispositivo representan un adaptador nativo.",
+          "contenido": "if (!plataforma.esRetornoVerificado(enlace)) {\n    throw new Error(\"Operación rechazada\");\n}\nif (!flujo.parametrosValidosYUnicos(enlace)) {\n    throw new Error(\"Operación rechazada\");\n}\nif (!flujo.coincideDestinoRegistrado(enlace)) {\n    throw new Error(\"Operación rechazada\");\n}\nconst pendiente = flujos.consumirEstado(enlace.estado());\nreturn identidad.canjearConVerificador(enlace.codigo(), pendiente);",
+          "referencias": [
+            "https://nodejs.org/api/url.html",
+            "https://github.com/panva/openid-client",
+            "https://www.typescriptlang.org/docs/handbook/2/objects.html"
+          ]
+        }
+      }
+    }
+  ]
+}

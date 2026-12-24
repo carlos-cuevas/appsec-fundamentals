@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="{{descripcion}}">
+    <title>{{#if titulo}}{{titulo}} · {{/if}}Seguridad de aplicaciones</title>
+
+    <link rel="stylesheet" href="css/estilos.css">
+    {{#if activa.hallazgos}}
+    <link rel="stylesheet" href="css/hallazgos.css">
+    {{/if}}
+
+    <script src="compilado/navegacion.js" defer></script>
+    {{#if script}}
+    <script src="compilado/{{script}}.js" defer></script>
+    {{/if}}
+  </head>
+  <body data-pagina="{{nombre}}">
+    <a class="salto-contenido" href="#contenido-principal">Saltar al contenido principal</a>
+    {{{menu}}}
+
+    {{{contenido}}}
+  </body>
+</html>

@@ -1,0 +1,171 @@
+{
+  "categoria": {
+    "lista": "web",
+    "anio": 2025,
+    "codigo": "A03:2025",
+    "nombre": "Fallas en la cadena de suministro de software"
+  },
+  "revision": {
+    "estado": "Revisión técnica completada",
+    "fechaInvestigacion": "2026-12-23",
+    "alcance": "Procedencia, mantenimiento y permisos del entorno de construcción antes de distribuir el producto.",
+    "criterio": "Cada ficha pertenece a esta categoría. Las referencias generales documentan la debilidad y las de cada lenguaje respaldan el ejemplo. En el pseudocódigo, las operaciones de dominio representan servicios de la aplicación.",
+    "variantesAgrupadas": []
+  },
+  "hallazgos": [
+    {
+      "nombre": "Dependencias vulnerables sin seguimiento transitivo",
+      "descripcion": "El seguimiento de vulnerabilidades solo incluye las dependencias directas. Los componentes que estas incorporan de forma indirecta quedan fuera de la comparación con los avisos de seguridad.",
+      "impactoTecnico": "Una función aparentemente actualizada podría seguir usando componentes con fallas conocidas. La omisión dificulta identificar las versiones del producto que requieren corrección.",
+      "recomendaciones": [
+        "Identificar las versiones efectivas de todos los componentes y sus relaciones de dependencia.",
+        "Comparar también las dependencias indirectas con avisos vigentes.",
+        "Asignar responsables y plazos de actualización según la exposición."
+      ],
+      "referencias": [
+        "https://top10.owasp.org/2025/es/A03_2025-Software_Supply_Chain_Failures/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Vulnerable_Dependency_Management_Cheat_Sheet.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Software_Supply_Chain_Security_Cheat_Sheet.html",
+        "https://cwe.mitre.org/data/definitions/1395.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El análisis incluye el árbol completo. Un informe incompleto o con riesgos bloqueantes impide promover el producto. El inventario y los avisos deben coincidir con el artefacto exacto. Si falta una fuente de avisos, la evaluación se considera incompleta.",
+          "contenido": "var componentes = inventario.resolverArbol(artefacto);\nif (!componentes.estaCompleto()) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nvar informe = avisos.evaluar(componentes);\nif (!(informe.completo() && informe.estaVigente() && informe.bloqueantes() == 0)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nentrega.promover(artefacto);",
+          "referencias": [
+            "https://maven.apache.org/plugins/maven-dependency-plugin/tree-mojo.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El análisis incluye el árbol completo. Un informe incompleto o con riesgos bloqueantes impide promover el producto. El inventario y los avisos deben coincidir con el artefacto exacto. Si falta una fuente de avisos, la evaluación se considera incompleta.",
+          "contenido": "var componentes = inventario.ResolverArbol(artefacto);\nif (!componentes.EstaCompleto()) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nvar informe = avisos.Evaluar(componentes);\nif (!(informe.Completo() && informe.EstaVigente() && informe.Bloqueantes() == 0)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nentrega.Promover(artefacto);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-package-list"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El análisis incluye el árbol completo. Un informe incompleto o con riesgos bloqueantes impide promover el producto. El inventario y los avisos deben coincidir con el artefacto exacto. Si falta una fuente de avisos, la evaluación se considera incompleta.",
+          "contenido": "$componentes = $inventario->resolverArbol($artefacto);\nif (!($componentes->estaCompleto())) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\n$informe = $avisos->evaluar($componentes);\nif (!($informe->completo() && $informe->estaVigente() && $informe->bloqueantes() === 0)) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\n$entrega->promover($artefacto);",
+          "referencias": [
+            "https://getcomposer.org/doc/03-cli.md#audit"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El análisis incluye el árbol completo. Un informe incompleto o con riesgos bloqueantes impide promover el producto. El inventario y los avisos deben coincidir con el artefacto exacto. Si falta una fuente de avisos, la evaluación se considera incompleta.",
+          "contenido": "const componentes = inventario.resolverArbol(artefacto);\nif (!componentes.estaCompleto()) {\n    throw new Error(\"Operación rechazada\");\n}\nconst informe = avisos.evaluar(componentes);\nif (!(informe.completo() && informe.estaVigente() && informe.bloqueantes() === 0)) {\n    throw new Error(\"Operación rechazada\");\n}\nentrega.promover(artefacto);",
+          "referencias": [
+            "https://docs.npmjs.com/cli/v11/commands/npm-audit/",
+            "https://docs.npmjs.com/cli/v11/commands/npm-ls/"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Resolución de paquetes internos desde repositorios no aprobados",
+      "descripcion": "El proceso de construcción busca componentes internos y externos en fuentes intercambiables. Un nombre repetido puede resolverse desde una fuente distinta a la elegida por el equipo.",
+      "impactoTecnico": "La construcción podría incluir código sin la revisión exigida. El componente también podría ejecutarse con los permisos del entorno de construcción.",
+      "recomendaciones": [
+        "Reservar el espacio de nombres interno en un repositorio exclusivo.",
+        "Desactivar la búsqueda alternativa en fuentes públicas para ese espacio.",
+        "Fijar las versiones resueltas y revisar cambios de procedencia."
+      ],
+      "referencias": [
+        "https://top10.owasp.org/2025/es/A03_2025-Software_Supply_Chain_Failures/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Software_Supply_Chain_Security_Cheat_Sheet.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/CI_CD_Security_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El resolvedor recibe un paquete de uso interno. La fuente se selecciona por configuración y se bloquea cualquier sustitución automática.",
+          "contenido": "if (!inventario.esInterno(paquete)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nvar origen = politica.repositorioInterno();\nvar version = bloqueo.versionDe(paquete);\nvar componente = origen.obtenerSinAlternativas(paquete, version);\nif (!bloqueo.coincideConHuella(componente)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\ncompilacion.agregar(componente);",
+          "referencias": [
+            "https://maven.apache.org/guides/mini/guide-mirror-settings.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El resolvedor recibe un paquete de uso interno. La fuente se selecciona por configuración y se bloquea cualquier sustitución automática.",
+          "contenido": "if (!inventario.EsInterno(paquete)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nvar origen = politica.RepositorioInterno();\nvar version = bloqueo.VersionDe(paquete);\nvar componente = origen.ObtenerSinAlternativas(paquete, version);\nif (!bloqueo.CoincideConHuella(componente)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\ncompilacion.Agregar(componente);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/nuget/consume-packages/package-source-mapping"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El resolvedor recibe un paquete de uso interno. La fuente se selecciona por configuración y se bloquea cualquier sustitución automática.",
+          "contenido": "if (!($inventario->esInterno($paquete))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\n$origen = $politica->repositorioInterno();\n$version = $bloqueo->versionDe($paquete);\n$componente = $origen->obtenerSinAlternativas($paquete, $version);\nif (!($bloqueo->coincideConHuella($componente))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\n$compilacion->agregar($componente);",
+          "referencias": [
+            "https://getcomposer.org/doc/articles/repository-priorities.md"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El resolvedor recibe un paquete de uso interno. La fuente se selecciona por configuración y se bloquea cualquier sustitución automática.",
+          "contenido": "if (!inventario.esInterno(paquete)) {\n    throw new Error(\"Operación rechazada\");\n}\nconst origen = politica.repositorioInterno();\nconst version = bloqueo.versionDe(paquete);\nconst componente = origen.obtenerSinAlternativas(paquete, version);\nif (!bloqueo.coincideConHuella(componente)) {\n    throw new Error(\"Operación rechazada\");\n}\ncompilacion.agregar(componente);",
+          "referencias": [
+            "https://docs.npmjs.com/cli/v11/using-npm/scope/"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Credenciales de publicación disponibles en construcciones no confiables",
+      "descripcion": "Los trabajos que procesan contribuciones externas reciben los mismos permisos de publicación que los trabajos de entrega aprobados.",
+      "impactoTecnico": "Una ejecución no revisada podría cambiar paquetes publicados o acceder a credenciales que permiten distribuir versiones nuevas.",
+      "recomendaciones": [
+        "Aislar la validación de contribuciones de los trabajos de publicación.",
+        "Entregar permisos temporales únicamente al trabajo aprobado sobre una revisión protegida.",
+        "Limitar el permiso al destino y a la versión autorizados."
+      ],
+      "referencias": [
+        "https://top10.owasp.org/2025/es/A03_2025-Software_Supply_Chain_Failures/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/CI_CD_Security_Cheat_Sheet.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "codigo",
+          "contexto": "El sistema de construcción proporciona los tres atributos. Una rama protegida por sí sola no habilita la publicación.",
+          "contenido": "static boolean autorizarEntrega(boolean ramaProtegida, boolean revisionAprobada, String trabajo) {\n    return ramaProtegida\n        && revisionAprobada\n        && java.util.Objects.equals(trabajo, \"publicacion\");\n}",
+          "referencias": [
+            "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/op2.html",
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Objects.html"
+          ]
+        },
+        "C#": {
+          "tipo": "codigo",
+          "contexto": "El sistema de construcción proporciona los tres atributos. Una rama protegida por sí sola no habilita la publicación.",
+          "contenido": "static bool AutorizarEntrega(bool ramaProtegida, bool revisionAprobada, string trabajo) {\n    return ramaProtegida\n        && revisionAprobada\n        && trabajo == \"publicacion\";\n}",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/boolean-logical-operators",
+            "https://learn.microsoft.com/en-us/dotnet/api/system.string.equals"
+          ]
+        },
+        "PHP": {
+          "tipo": "codigo",
+          "contexto": "El sistema de construcción proporciona los tres atributos. Una rama protegida por sí sola no habilita la publicación. El archivo que llama a la función usa declare(strict_types=1) y valida que los indicadores sean booleanos.",
+          "contenido": "function autorizarEntrega(bool $ramaProtegida, bool $revisionAprobada, string $trabajo): bool {\n    return $ramaProtegida\n        && $revisionAprobada\n        && $trabajo === \"publicacion\";\n}",
+          "referencias": [
+            "https://www.php.net/manual/es/language.operators.comparison.php",
+            "https://www.php.net/manual/es/language.operators.logical.php",
+            "https://www.php.net/manual/es/language.types.declarations.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "codigo",
+          "contexto": "El sistema de construcción proporciona los tres atributos. Una rama protegida por sí sola no habilita la publicación.",
+          "contenido": "function autorizarEntrega(ramaProtegida: boolean, revisionAprobada: boolean, trabajo: string): boolean {\n    return ramaProtegida === true\n        && revisionAprobada === true\n        && trabajo === \"publicacion\";\n}",
+          "referencias": [
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Strict_equality",
+            "https://www.typescriptlang.org/docs/handbook/2/narrowing"
+          ]
+        }
+      }
+    }
+  ]
+}

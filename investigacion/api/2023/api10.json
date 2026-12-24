@@ -1,0 +1,169 @@
+{
+  "categoria": {
+    "lista": "api",
+    "anio": 2023,
+    "codigo": "API10:2023",
+    "nombre": "Consumo inseguro de API externas"
+  },
+  "revision": {
+    "estado": "Revisión técnica completada",
+    "fechaInvestigacion": "2026-12-23",
+    "alcance": "Validación de datos y contención de fallos en las respuestas de servicios externos.",
+    "criterio": "Cada ficha pertenece a esta categoría. Las referencias generales documentan la debilidad y las de cada lenguaje respaldan el ejemplo. En el pseudocódigo, las operaciones de dominio representan servicios de la aplicación.",
+    "variantesAgrupadas": []
+  },
+  "hallazgos": [
+    {
+      "nombre": "Procesamiento de respuestas externas sin comprobar su estructura",
+      "descripcion": "El consumidor presupone que una integración siempre devuelve tipos, unidades y campos compatibles con las reglas internas.",
+      "impactoTecnico": "Los datos incompatibles podrían alterar registros internos, producir cálculos incorrectos o interrumpir el procesamiento posterior.",
+      "recomendaciones": [
+        "Validar el tipo de contenido y el esquema de la respuesta.",
+        "Comprobar unidades, rangos y relaciones entre campos.",
+        "Convertir únicamente valores válidos al modelo interno."
+      ],
+      "referencias": [
+        "https://api-security.owasp.org/editions/2023/en/0xaa-unsafe-consumption-of-apis/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "codigo",
+          "contexto": "Una integración devuelve importes en centavos. El contrato exige moneda y unidad concretas, y un máximo fijado por la operación.",
+          "contenido": "static boolean importeValido(long centavos, String moneda, String unidad) {\n    return centavos >= 0\n        && centavos <= 1000000\n        && java.util.Objects.equals(moneda, \"MXN\")\n        && java.util.Objects.equals(unidad, \"centavos\");\n}",
+          "referencias": [
+            "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/op2.html",
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Objects.html"
+          ]
+        },
+        "C#": {
+          "tipo": "codigo",
+          "contexto": "Una integración devuelve importes en centavos. El contrato exige moneda y unidad concretas, y un máximo fijado por la operación.",
+          "contenido": "static bool ImporteValido(long centavos, string moneda, string unidad) {\n    return centavos >= 0\n        && centavos <= 1000000\n        && moneda == \"MXN\"\n        && unidad == \"centavos\";\n}",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/boolean-logical-operators",
+            "https://learn.microsoft.com/en-us/dotnet/api/system.string.equals"
+          ]
+        },
+        "PHP": {
+          "tipo": "codigo",
+          "contexto": "Una integración devuelve importes en centavos. El contrato exige moneda y unidad concretas, y un máximo fijado por la operación.",
+          "contenido": "function importeValido(int $centavos, string $moneda, string $unidad): bool {\n    return $centavos >= 0\n        && $centavos <= 1000000\n        && $moneda === \"MXN\"\n        && $unidad === \"centavos\";\n}",
+          "referencias": [
+            "https://www.php.net/manual/es/language.operators.comparison.php",
+            "https://www.php.net/manual/es/language.operators.logical.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "codigo",
+          "contexto": "Una integración devuelve importes en centavos. El contrato exige moneda y unidad concretas, y un máximo fijado por la operación.",
+          "contenido": "function importeValido(centavos: number, moneda: string, unidad: string): boolean {\n    return Number.isSafeInteger(centavos)\n        && centavos >= 0\n        && centavos <= 1000000\n        && moneda === \"MXN\"\n        && unidad === \"centavos\";\n}",
+          "referencias": [
+            "https://www.typescriptlang.org/docs/handbook/2/narrowing",
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isSafeInteger"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Esperas indefinidas en servicios dependientes",
+      "descripcion": "La aplicación espera a un proveedor sin limitar el tiempo de conexión, la lectura o la duración total de la operación.",
+      "impactoTecnico": "Una demora externa podría ocupar los recursos de ejecución y las conexiones disponibles hasta interrumpir otras funciones del servicio.",
+      "recomendaciones": [
+        "Definir plazos de conexión y de lectura dentro de un límite total.",
+        "Cancelar el trabajo cuando venza el plazo.",
+        "Limitar los reintentos y suspender llamadas tras fallos persistentes."
+      ],
+      "referencias": [
+        "https://api-security.owasp.org/editions/2023/en/0xaa-unsafe-consumption-of-apis/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Denial_of_Service_Cheat_Sheet.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El plazo se hereda de la solicitud original y no se reinicia al reintentar. El cliente cancela la lectura y libera la conexión al vencer.",
+          "contenido": "var plazo = reloj.acotarPlazo(plazoOriginal, 3000);\nif (!plazo.tieneTiempo()) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nvar cliente = red.conLimitesDeConexionYLectura(500, 1500);\nreturn cliente.consultarHasta(destinoAprobado, plazo);",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.net.http/java/net/http/HttpClient.Builder.html",
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.net.http/java/net/http/HttpRequest.Builder.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El plazo se hereda de la solicitud original y no se reinicia al reintentar. El cliente cancela la lectura y libera la conexión al vencer.",
+          "contenido": "var plazo = reloj.AcotarPlazo(plazoOriginal, 3000);\nif (!plazo.TieneTiempo()) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nvar cliente = red.ConLimitesDeConexionYLectura(500, 1500);\nreturn cliente.ConsultarHasta(destinoAprobado, plazo);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtokensource.cancelafter"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El plazo se hereda de la solicitud original y no se reinicia al reintentar. El cliente cancela la lectura y libera la conexión al vencer.",
+          "contenido": "$plazo = $reloj->acotarPlazo($plazoOriginal, 3000);\nif (!($plazo->tieneTiempo())) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\n$cliente = $red->conLimitesDeConexionYLectura(500, 1500);\nreturn $cliente->consultarHasta($destinoAprobado, $plazo);",
+          "referencias": [
+            "https://symfony.com/doc/current/http_client.html"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El plazo se hereda de la solicitud original y no se reinicia al reintentar. El cliente cancela la lectura y libera la conexión al vencer.",
+          "contenido": "const plazo = reloj.acotarPlazo(plazoOriginal, 3000);\nif (!plazo.tieneTiempo()) {\n    throw new Error(\"Operación rechazada\");\n}\nconst cliente = red.conLimitesDeConexionYLectura(500, 1500);\nreturn cliente.consultarHasta(destinoAprobado, plazo);",
+          "referencias": [
+            "https://nodejs.org/docs/latest-v24.x/api/globals.html#class-abortsignal"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Acumulación de respuestas externas sin límite de tamaño",
+      "descripcion": "El consumidor carga una respuesta completa en memoria antes de comprobar su tamaño real. La expansión de contenido comprimido puede superar la longitud anunciada.",
+      "impactoTecnico": "Una respuesta externa podría agotar memoria o espacio temporal e interrumpir otras solicitudes del servicio.",
+      "recomendaciones": [
+        "Procesar el cuerpo como flujo.",
+        "Limitar los bytes recibidos y los producidos tras la descompresión.",
+        "Detener el procesamiento y descartar resultados parciales al exceder el límite."
+      ],
+      "referencias": [
+        "https://api-security.owasp.org/editions/2023/en/0xaa-unsafe-consumption-of-apis/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Denial_of_Service_Cheat_Sheet.html",
+        "https://cwe.mitre.org/data/definitions/400.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "Los límites ilustrativos se imponen durante la lectura. Al superar cualquiera de ellos se cierra el flujo antes de entregar datos al analizador.",
+          "contenido": "var entrada = flujos.limitarBytes(respuesta.cuerpo(), 1048576);\nvar expandido = compresion.abrirConLimite(entrada, 4194304);\nreturn lector.leerCompletoOCancelar(expandido);",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/InputStream.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "Los límites ilustrativos se imponen durante la lectura. Al superar cualquiera de ellos se cierra el flujo antes de entregar datos al analizador.",
+          "contenido": "var entrada = flujos.LimitarBytes(respuesta.Cuerpo(), 1048576);\nvar expandido = compresion.AbrirConLimite(entrada, 4194304);\nreturn lector.LeerCompletoOCancelar(expandido);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/system.io.stream"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "Los límites ilustrativos se imponen durante la lectura. Al superar cualquiera de ellos se cierra el flujo antes de entregar datos al analizador.",
+          "contenido": "$entrada = $flujos->limitarBytes($respuesta->cuerpo(), 1048576);\n$expandido = $compresion->abrirConLimite($entrada, 4194304);\nreturn $lector->leerCompletoOCancelar($expandido);",
+          "referencias": [
+            "https://www.php.net/manual/es/function.stream-get-contents.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "Los límites ilustrativos se imponen durante la lectura. Al superar cualquiera de ellos se cierra el flujo antes de entregar datos al analizador.",
+          "contenido": "const entrada = flujos.limitarBytes(respuesta.cuerpo(), 1048576);\nconst expandido = compresion.abrirConLimite(entrada, 4194304);\nreturn lector.leerCompletoOCancelar(expandido);",
+          "referencias": [
+            "https://nodejs.org/api/stream.html"
+          ]
+        }
+      }
+    }
+  ]
+}

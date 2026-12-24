@@ -1,0 +1,164 @@
+{
+  "categoria": {
+    "lista": "llm",
+    "anio": 2026,
+    "codigo": "LLM08:2026",
+    "nombre": "Exposición del contexto oculto"
+  },
+  "revision": {
+    "estado": "Revisión técnica completada",
+    "fechaInvestigacion": "2026-12-23",
+    "alcance": "Protección de instrucciones y datos internos del coordinador frente a su exposición directa o indirecta.",
+    "criterio": "Cada ficha pertenece a esta categoría. Las referencias generales documentan la debilidad y las de cada lenguaje respaldan el ejemplo. En el pseudocódigo, las operaciones de dominio representan servicios de la aplicación.",
+    "variantesAgrupadas": []
+  },
+  "hallazgos": [
+    {
+      "nombre": "Secretos operativos incluidos en instrucciones internas",
+      "descripcion": "La aplicación introduce credenciales o claves de integración en el contexto oculto para que el modelo pueda decidir cómo utilizar un servicio.",
+      "impactoTecnico": "El contenido de las instrucciones podría aparecer en respuestas o ser transmitido a herramientas, exponiendo credenciales reutilizables.",
+      "recomendaciones": [
+        "Excluir secretos de los mensajes enviados al modelo.",
+        "Resolver las credenciales en el componente que ejecuta la acción.",
+        "Entregar al modelo únicamente descripciones de funciones y resultados mínimos."
+      ],
+      "referencias": [
+        "https://genai.owasp.org/llm2026/llm082026-hidden-context-exposure/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El modelo solo conoce una función de consulta. La identidad técnica se obtiene en el ejecutor y nunca se incluye en el texto que recibe el modelo.",
+          "contenido": "if (!politica.permiteConsulta(persona, solicitud)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nvar credencial = boveda.temporalPara(servicio);\nvar datos = servicio.consultar(credencial, solicitud);\nreturn modelo.entregarResultado(proyeccion.sinSecretos(datos));",
+          "referencias": [
+            "https://docs.spring.io/spring-ai/reference/api/tools.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El modelo solo conoce una función de consulta. La identidad técnica se obtiene en el ejecutor y nunca se incluye en el texto que recibe el modelo.",
+          "contenido": "if (!politica.PermiteConsulta(persona, solicitud)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nvar credencial = boveda.TemporalPara(servicio);\nvar datos = servicio.Consultar(credencial, solicitud);\nreturn modelo.EntregarResultado(proyeccion.SinSecretos(datos));",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/ai/quickstarts/use-function-calling"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El modelo solo conoce una función de consulta. La identidad técnica se obtiene en el ejecutor y nunca se incluye en el texto que recibe el modelo.",
+          "contenido": "if (!($politica->permiteConsulta($persona, $solicitud))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\n$credencial = $boveda->temporalPara($servicio);\n$datos = $servicio->consultar($credencial, $solicitud);\nreturn $modelo->entregarResultado($proyeccion->sinSecretos($datos));",
+          "referencias": [
+            "https://symfony.com/doc/current/ai/components/agent.html"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El modelo solo conoce una función de consulta. La identidad técnica se obtiene en el ejecutor y nunca se incluye en el texto que recibe el modelo.",
+          "contenido": "if (!politica.permiteConsulta(persona, solicitud)) {\n    throw new Error(\"Operación rechazada\");\n}\nconst credencial = boveda.temporalPara(servicio);\nconst datos = servicio.consultar(credencial, solicitud);\nreturn modelo.entregarResultado(proyeccion.sinSecretos(datos));",
+          "referencias": [
+            "https://ai-sdk.dev/docs/ai-sdk-core/tools-and-tool-calling"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Controles de seguridad que dependen del secreto de las instrucciones",
+      "descripcion": "Las decisiones de autorización o los límites operativos se expresan exclusivamente en instrucciones privadas. La arquitectura supone que esas reglas serán eficaces mientras se desconozca su contenido.",
+      "impactoTecnico": "Conocer o inferir las reglas podría permitir solicitar operaciones que el sistema debería restringir independientemente del comportamiento del modelo.",
+      "recomendaciones": [
+        "Considerar que las instrucciones pueden hacerse públicas.",
+        "Mantener las decisiones sensibles en componentes deterministas fuera del contexto.",
+        "Comprobar siempre identidad, acción y recurso antes de realizar un cambio."
+      ],
+      "referencias": [
+        "https://genai.owasp.org/llm2026/llm082026-hidden-context-exposure/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El texto generado solo propone una acción. El servidor utiliza su propio registro de operaciones y la identidad de la sesión para tomar la decisión final.",
+          "contenido": "var accion = registro.resolverAccionPermitida(propuesta);\nvar recurso = datos.resolverEnAmbito(sesion, accion.recurso());\nif (!politica.autoriza(sesion.persona(), accion, recurso)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nreturn ejecutor.aplicar(accion, recurso);",
+          "referencias": [
+            "https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El texto generado solo propone una acción. El servidor utiliza su propio registro de operaciones y la identidad de la sesión para tomar la decisión final.",
+          "contenido": "var accion = registro.ResolverAccionPermitida(propuesta);\nvar recurso = datos.ResolverEnAmbito(sesion, accion.Recurso());\nif (!politica.Autoriza(sesion.Persona(), accion, recurso)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nreturn ejecutor.Aplicar(accion, recurso);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/aspnet/core/security/authorization/resourcebased"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El texto generado solo propone una acción. El servidor utiliza su propio registro de operaciones y la identidad de la sesión para tomar la decisión final.",
+          "contenido": "$accion = $registro->resolverAccionPermitida($propuesta);\n$recurso = $datos->resolverEnAmbito($sesion, $accion->recurso());\nif (!($politica->autoriza($sesion->persona(), $accion, $recurso))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nreturn $ejecutor->aplicar($accion, $recurso);",
+          "referencias": [
+            "https://symfony.com/doc/current/security/voters.html"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El texto generado solo propone una acción. El servidor utiliza su propio registro de operaciones y la identidad de la sesión para tomar la decisión final.",
+          "contenido": "const accion = registro.resolverAccionPermitida(propuesta);\nconst recurso = datos.resolverEnAmbito(sesion, accion.recurso());\nif (!politica.autoriza(sesion.persona(), accion, recurso)) {\n    throw new Error(\"Operación rechazada\");\n}\nreturn ejecutor.aplicar(accion, recurso);",
+          "referencias": [
+            "https://github.com/stalniy/casl"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Entrega al cliente del historial interno de ejecución del modelo",
+      "descripcion": "El servicio incluye en la respuesta pública mensajes internos, instrucciones y resultados intermedios que solo debían circular entre los componentes que coordinan la ejecución del modelo.",
+      "impactoTecnico": "La persona podría reconstruir instrucciones ocultas y conocer reglas internas o detalles de herramientas que no formaban parte de la respuesta pública.",
+      "recomendaciones": [
+        "Separar el historial interno de la conversación visible.",
+        "Construir una respuesta con campos de salida explícitos.",
+        "Aplicar la misma selección a mensajes parciales, exportaciones y errores."
+      ],
+      "referencias": [
+        "https://genai.owasp.org/llm2026/llm082026-hidden-context-exposure/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/User_Privacy_Protection_Cheat_Sheet.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El adaptador transmite solo segmentos finales destinados al usuario. El tipo del evento procede del coordinador y no del texto generado.",
+          "contenido": "if (!evento.esSalidaPublicaFinal()) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nvar texto = salida.revisarTextoVisible(evento.texto());\nvar fuentes = catalogo.referenciasPublicas(evento.citas());\nreturn respuesta.crearVistaPublica(texto, fuentes);",
+          "referencias": [
+            "https://docs.spring.io/spring-ai/reference/api/chatclient.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El adaptador transmite solo segmentos finales destinados al usuario. El tipo del evento procede del coordinador y no del texto generado.",
+          "contenido": "if (!evento.EsSalidaPublicaFinal()) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nvar texto = salida.RevisarTextoVisible(evento.Texto());\nvar fuentes = catalogo.ReferenciasPublicas(evento.Citas());\nreturn respuesta.CrearVistaPublica(texto, fuentes);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/ai/microsoft-extensions-ai"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El adaptador transmite solo segmentos finales destinados al usuario. El tipo del evento procede del coordinador y no del texto generado.",
+          "contenido": "if (!($evento->esSalidaPublicaFinal())) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\n$texto = $salida->revisarTextoVisible($evento->texto());\n$fuentes = $catalogo->referenciasPublicas($evento->citas());\nreturn $respuesta->crearVistaPublica($texto, $fuentes);",
+          "referencias": [
+            "https://symfony.com/doc/current/ai/components/agent.html"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El adaptador transmite solo segmentos finales destinados al usuario. El tipo del evento procede del coordinador y no del texto generado.",
+          "contenido": "if (!evento.esSalidaPublicaFinal()) {\n    throw new Error(\"Operación rechazada\");\n}\nconst texto = salida.revisarTextoVisible(evento.texto());\nconst fuentes = catalogo.referenciasPublicas(evento.citas());\nreturn respuesta.crearVistaPublica(texto, fuentes);",
+          "referencias": [
+            "https://ai-sdk.dev/docs/ai-sdk-core/generating-structured-data"
+          ]
+        }
+      }
+    }
+  ]
+}

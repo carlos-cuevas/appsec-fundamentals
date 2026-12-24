@@ -1,0 +1,226 @@
+{
+  "categoria": {
+    "lista": "moviles",
+    "anio": 2024,
+    "codigo": "M9",
+    "nombre": "Almacenamiento de datos inseguro"
+  },
+  "revision": {
+    "estado": "Revisión técnica completada",
+    "fechaInvestigacion": "2026-12-24",
+    "alcance": "Protección de datos persistentes en el dispositivo, respaldos, cachés por cuenta y archivos intermedios.",
+    "criterio": "Cada ficha pertenece a esta categoría. Las referencias generales documentan la debilidad y las de cada lenguaje respaldan el ejemplo. En el pseudocódigo, las operaciones de dominio representan servicios de la aplicación.",
+    "variantesAgrupadas": []
+  },
+  "hallazgos": [
+    {
+      "nombre": "Datos privados incluidos en respaldos automáticos",
+      "descripcion": "La aplicación guarda información sensible en áreas que el sistema copia automáticamente durante respaldos o migraciones entre dispositivos.",
+      "impactoTecnico": "Una copia restaurada podría recuperar datos de una sesión anterior o trasladar información privada fuera del dispositivo autorizado.",
+      "recomendaciones": [
+        "Definir qué clases de datos pueden respaldarse.",
+        "Excluir credenciales, copias temporales y datos ligados al dispositivo.",
+        "Volver a identificar a la persona antes de recuperar información privada."
+      ],
+      "referencias": [
+        "https://owasp.github.io/www-project-mobile-top-10/2023-risks/m9-insecure-data-storage.html",
+        "https://mas.owasp.org/MASVS/controls/MASVS-STORAGE-1/",
+        "https://mas.owasp.org/MASVS/controls/MASVS-STORAGE-2/",
+        "https://cwe.mitre.org/data/definitions/530.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El adaptador utiliza la ubicación de la plataforma excluida de respaldo y de transferencia. La persistencia se cancela si esa política no está disponible.",
+          "contenido": "var zona = sistema.almacenPrivadoSinRespaldo();\nif (!zona.excluyeMigracion()) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nreturn zona.guardarProtegido(referencia, datos);",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Files.html",
+            "https://developer.android.com/identity/data/autobackup"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El adaptador utiliza la ubicación de la plataforma excluida de respaldo y de transferencia. La persistencia se cancela si esa política no está disponible. Las operaciones del dispositivo representan un adaptador nativo.",
+          "contenido": "var zona = sistema.AlmacenPrivadoSinRespaldo();\nif (!zona.ExcluyeMigracion()) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nreturn zona.GuardarProtegido(referencia, datos);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/standard/io/",
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/interface"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El adaptador utiliza la ubicación de la plataforma excluida de respaldo y de transferencia. La persistencia se cancela si esa política no está disponible. Las operaciones del dispositivo representan un adaptador nativo.",
+          "contenido": "$zona = $sistema->almacenPrivadoSinRespaldo();\nif (!($zona->excluyeMigracion())) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nreturn $zona->guardarProtegido($referencia, $datos);",
+          "referencias": [
+            "https://www.php.net/manual/en/book.filesystem.php",
+            "https://www.php.net/manual/en/language.oop5.interfaces.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El adaptador utiliza la ubicación de la plataforma excluida de respaldo y de transferencia. La persistencia se cancela si esa política no está disponible. Las operaciones del dispositivo representan un adaptador nativo.",
+          "contenido": "const zona = sistema.almacenPrivadoSinRespaldo();\nif (!zona.excluyeMigracion()) {\n    throw new Error(\"Operación rechazada\");\n}\nreturn zona.guardarProtegido(referencia, datos);",
+          "referencias": [
+            "https://nodejs.org/api/fs.html",
+            "https://www.typescriptlang.org/docs/handbook/2/objects.html"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Copias locales de otra cuenta visibles después del cambio de sesión",
+      "descripcion": "La aplicación utiliza una caché común y conserva respuestas asociadas a la identidad anterior al cambiar de cuenta.",
+      "impactoTecnico": "Una persona podría ver contenido de otra cuenta sin que se produzca una nueva consulta al servidor.",
+      "recomendaciones": [
+        "Separar la caché por identidad y ámbito.",
+        "Cancelar tareas antiguas al cambiar de sesión.",
+        "Eliminar las copias anteriores y rechazar respuestas tardías de la sesión cerrada."
+      ],
+      "referencias": [
+        "https://owasp.github.io/www-project-mobile-top-10/2023-risks/m9-insecure-data-storage.html",
+        "https://mas.owasp.org/MASVS/controls/MASVS-STORAGE-1/",
+        "https://mas.owasp.org/MASVS/controls/MASVS-STORAGE-2/"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "La caché asigna una generación nueva al cambiar de sesión. La escritura comprueba la generación dentro de la misma sección crítica que guarda los datos.",
+          "contenido": "var ambito = sesiones.ambitoActual();\nif (!respuesta.correspondeA(ambito.cuenta())) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nreturn cache.guardarSiGeneracionActiva(ambito, respuesta.generacion(), respuesta.datos());",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "La caché asigna una generación nueva al cambiar de sesión. La escritura comprueba la generación dentro de la misma sección crítica que guarda los datos.",
+          "contenido": "var ambito = sesiones.AmbitoActual();\nif (!respuesta.CorrespondeA(ambito.Cuenta())) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nreturn cache.GuardarSiGeneracionActiva(ambito, respuesta.Generacion(), respuesta.Datos());",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/system.collections.concurrent.concurrentdictionary-2.tryupdate"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "La caché asigna una generación nueva al cambiar de sesión. La escritura comprueba la generación dentro de la misma sección crítica que guarda los datos.",
+          "contenido": "$ambito = $sesiones->ambitoActual();\nif (!($respuesta->correspondeA($ambito->cuenta()))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nreturn $cache->guardarSiGeneracionActiva($ambito, $respuesta->generacion(), $respuesta->datos());",
+          "referencias": [
+            "https://symfony.com/doc/current/lock.html"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "La caché asigna una generación nueva al cambiar de sesión. La escritura comprueba la generación dentro de la misma sección crítica que guarda los datos.",
+          "contenido": "const ambito = sesiones.ambitoActual();\nif (!respuesta.correspondeA(ambito.cuenta())) {\n    throw new Error(\"Operación rechazada\");\n}\nreturn cache.guardarSiGeneracionActiva(ambito, respuesta.generacion(), respuesta.datos());",
+          "referencias": [
+            "https://developer.mozilla.org/en-US/docs/Web/API/IDBTransaction"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Documentos temporales privados en almacenamiento compartido",
+      "descripcion": "Durante una vista previa o conversión se generan archivos intermedios en una ubicación compartida donde otras aplicaciones pueden conservar una copia.",
+      "impactoTecnico": "Aunque el original se elimine, una representación temporal podría seguir disponible después de cerrar la pantalla o terminar la tarea.",
+      "recomendaciones": [
+        "Usar un espacio temporal privado con la protección del sistema.",
+        "Eliminar los archivos al cerrar la operación incluso ante errores.",
+        "Purgar residuos de ejecuciones interrumpidas al iniciar la aplicación."
+      ],
+      "referencias": [
+        "https://owasp.github.io/www-project-mobile-top-10/2023-risks/m9-insecure-data-storage.html",
+        "https://mas.owasp.org/MASVS/controls/MASVS-STORAGE-1/",
+        "https://mas.owasp.org/MASVS/controls/MASVS-STORAGE-2/",
+        "https://cwe.mitre.org/data/definitions/379.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El gestor de temporales reserva una ubicación privada y garantiza su eliminación al salir, incluso si el visor genera una excepción.",
+          "contenido": "temporales.purgarVencidos();\nvar archivo = temporales.crearPrivadoProtegido();\nreturn visor.abrirYEliminarAlCerrar(archivo, documento);",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Files.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El gestor de temporales reserva una ubicación privada y garantiza su eliminación al salir, incluso si el visor genera una excepción. Las operaciones del dispositivo representan un adaptador nativo.",
+          "contenido": "temporales.PurgarVencidos();\nvar archivo = temporales.CrearPrivadoProtegido();\nreturn visor.AbrirYEliminarAlCerrar(archivo, documento);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/standard/io/",
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/interface"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El gestor de temporales reserva una ubicación privada y garantiza su eliminación al salir, incluso si el visor genera una excepción. Las operaciones del dispositivo representan un adaptador nativo.",
+          "contenido": "$temporales->purgarVencidos();\n$archivo = $temporales->crearPrivadoProtegido();\nreturn $visor->abrirYEliminarAlCerrar($archivo, $documento);",
+          "referencias": [
+            "https://www.php.net/manual/en/book.filesystem.php",
+            "https://www.php.net/manual/en/language.oop5.interfaces.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El gestor de temporales reserva una ubicación privada y garantiza su eliminación al salir, incluso si el visor genera una excepción. Las operaciones del dispositivo representan un adaptador nativo.",
+          "contenido": "temporales.purgarVencidos();\nconst archivo = temporales.crearPrivadoProtegido();\nreturn visor.abrirYEliminarAlCerrar(archivo, documento);",
+          "referencias": [
+            "https://nodejs.org/api/fs.html",
+            "https://www.typescriptlang.org/docs/handbook/2/objects.html"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Datos privados persistentes en texto claro en el dispositivo",
+      "descripcion": "La aplicación conserva información privada en un almacenamiento local persistente sin aplicar la protección de confidencialidad que requiere su sensibilidad.",
+      "impactoTecnico": "El acceso a una copia de los archivos locales podría revelar el contenido de los registros sin necesidad de abrir la aplicación ni mantener una sesión activa.",
+      "recomendaciones": [
+        "Conservar únicamente los campos imprescindibles durante el periodo necesario.",
+        "Proteger los datos antes de persistirlos mediante cifrado autenticado con claves administradas por la plataforma y separadas de los registros.",
+        "Rechazar la escritura si falta el mecanismo de protección y retirar las copias legibles conforme a la política de conservación."
+      ],
+      "referencias": [
+        "https://owasp.github.io/www-project-mobile-top-10/2023-risks/m9-insecure-data-storage.html",
+        "https://mas.owasp.org/MASVS/controls/MASVS-STORAGE-1/",
+        "https://cwe.mitre.org/data/definitions/312.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El adaptador nativo obtiene una clave protegida y sella los datos con cifrado autenticado. Genera un valor único por operación y guarda en el sobre solo los datos cifrados y los metadatos necesarios. Si la plataforma no ofrece esa protección, no se escribe ninguna copia. PHP representa el contrato del adaptador.",
+          "contenido": "var minimo = politica.datosLocalesNecesarios(registro);\nvar sobre = boveda.sellarOAbortar(cuenta, registro.id(), minimo);\nprivado.guardarAtomico(registro.id(), sobre);",
+          "referencias": [
+            "https://developer.android.com/privacy-and-security/keystore",
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/javax/crypto/Cipher.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El adaptador nativo obtiene una clave protegida y sella los datos con cifrado autenticado. Genera un valor único por operación y guarda en el sobre solo los datos cifrados y los metadatos necesarios. Si la plataforma no ofrece esa protección, no se escribe ninguna copia. PHP representa el contrato del adaptador.",
+          "contenido": "var minimo = politica.DatosLocalesNecesarios(registro);\nvar sobre = await boveda.SellarOAbortarAsync(cuenta, registro.Id, minimo);\nawait privado.GuardarAtomicoAsync(registro.Id, sobre);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/maui/platform-integration/storage/secure-storage",
+            "https://learn.microsoft.com/en-us/dotnet/api/android.security.keystore.keygenparameterspec.builder"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El adaptador nativo obtiene una clave protegida y sella los datos con cifrado autenticado. Genera un valor único por operación y guarda en el sobre solo los datos cifrados y los metadatos necesarios. Si la plataforma no ofrece esa protección, no se escribe ninguna copia. PHP representa el contrato del adaptador.",
+          "contenido": "$minimo = $politica->datosLocalesNecesarios($registro);\n$sobre = $boveda->sellarOAbortar($cuenta, $registro->id(), $minimo);\n$privado->guardarAtomico($registro->id(), $sobre);",
+          "referencias": [
+            "https://www.php.net/manual/es/book.sodium.php",
+            "https://www.php.net/manual/en/language.oop5.interfaces.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El adaptador nativo obtiene una clave protegida y sella los datos con cifrado autenticado. Genera un valor único por operación y guarda en el sobre solo los datos cifrados y los metadatos necesarios. Si la plataforma no ofrece esa protección, no se escribe ninguna copia. PHP representa el contrato del adaptador.",
+          "contenido": "const minimo = politica.datosLocalesNecesarios(registro);\nconst sobre = await boveda.sellarOAbortar(cuenta, registro.id, minimo);\nawait privado.guardarAtomico(registro.id, sobre);",
+          "referencias": [
+            "https://nodejs.org/docs/latest-v24.x/api/webcrypto.html",
+            "https://developer.mozilla.org/en-US/docs/Web/API/CryptoKey/extractable"
+          ]
+        }
+      }
+    }
+  ]
+}

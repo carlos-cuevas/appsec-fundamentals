@@ -1,0 +1,174 @@
+{
+  "categoria": {
+    "lista": "api",
+    "anio": 2023,
+    "codigo": "API3:2023",
+    "nombre": "Fallas de autorización a nivel de propiedad del objeto"
+  },
+  "revision": {
+    "estado": "Revisión técnica completada",
+    "fechaInvestigacion": "2026-12-23",
+    "alcance": "Permisos por propiedad en proyecciones, modificaciones parciales y consultas indirectas.",
+    "criterio": "Cada ficha pertenece a esta categoría. Las referencias generales documentan la debilidad y las de cada lenguaje respaldan el ejemplo. En el pseudocódigo, las operaciones de dominio representan servicios de la aplicación.",
+    "variantesAgrupadas": []
+  },
+  "hallazgos": [
+    {
+      "nombre": "Selección de campos sin permisos en consultas dinámicas",
+      "descripcion": "La interfaz deja elegir las propiedades de cada resultado y aplica las reglas solo al objeto principal. Los campos anidados pueden tener restricciones distintas.",
+      "impactoTecnico": "Una consulta válida podría devolver datos privados de relaciones internas o atributos reservados a otro perfil.",
+      "recomendaciones": [
+        "Autorizar cada campo y relación en su ruta completa.",
+        "Resolver los alias al nombre real antes de evaluar permisos.",
+        "Limitar la consulta de origen a la proyección autorizada."
+      ],
+      "referencias": [
+        "https://api-security.owasp.org/editions/2023/en/0xa3-broken-object-property-level-authorization/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/GraphQL_Cheat_Sheet.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El analizador normaliza alias y fragmentos antes de comparar las rutas solicitadas con el esquema visible para la persona.",
+          "contenido": "var rutas = analizador.rutasCanonicas(consulta);\nvar visibles = politica.camposConsultables(persona, recurso);\nif (!visibles.contieneTodas(rutas)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nreturn datos.proyectar(recurso, rutas);",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Set.html",
+            "https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El analizador normaliza alias y fragmentos antes de comparar las rutas solicitadas con el esquema visible para la persona.",
+          "contenido": "var rutas = analizador.RutasCanonicas(consulta);\nvar visibles = politica.CamposConsultables(persona, recurso);\nif (!visibles.ContieneTodas(rutas)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nreturn datos.Proyectar(recurso, rutas);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.hashset-1.issubsetof",
+            "https://learn.microsoft.com/en-us/aspnet/core/security/authorization/resourcebased"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El analizador normaliza alias y fragmentos antes de comparar las rutas solicitadas con el esquema visible para la persona. La comparación de identificadores usa tipos y valores estrictos.",
+          "contenido": "$rutas = $analizador->rutasCanonicas($consulta);\n$visibles = $politica->camposConsultables($persona, $recurso);\nif (!($visibles->contieneTodas($rutas))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nreturn $datos->proyectar($recurso, $rutas);",
+          "referencias": [
+            "https://www.php.net/manual/es/function.in-array.php",
+            "https://symfony.com/doc/current/security/voters.html"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El analizador normaliza alias y fragmentos antes de comparar las rutas solicitadas con el esquema visible para la persona.",
+          "contenido": "const rutas = analizador.rutasCanonicas(consulta);\nconst visibles = politica.camposConsultables(persona, recurso);\nif (!visibles.contieneTodas(rutas)) {\n    throw new Error(\"Operación rechazada\");\n}\nreturn datos.proyectar(recurso, rutas);",
+          "referencias": [
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/has",
+            "https://github.com/stalniy/casl"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Actualizaciones parciales que alcanzan propiedades protegidas",
+      "descripcion": "El servicio autoriza la edición de un objeto sin comprobar todas las rutas afectadas por cada instrucción de cambio. Una operación puede leer una propiedad y escribir en otra.",
+      "impactoTecnico": "Se podrían mover valores privados a campos públicos, alterar atributos internos o eliminar información obligatoria.",
+      "recomendaciones": [
+        "Normalizar las rutas y examinar el origen y el destino de cada cambio.",
+        "Validar la estructura final antes de guardar.",
+        "Rechazar de forma indivisible los conjuntos que incluyan una operación prohibida."
+      ],
+      "referencias": [
+        "https://api-security.owasp.org/editions/2023/en/0xa3-broken-object-property-level-authorization/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html",
+        "https://cwe.mitre.org/data/definitions/915.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "La política examina todas las lecturas y escrituras del documento de cambios, incluidas las de copia y movimiento. El guardado condicional interrumpe la operación si cambió la versión. El plan resuelve las rutas en el orden en que se aplican los cambios.",
+          "contenido": "var plan = parches.analizarSinAplicar(cambios);\nif (!politica.permiteLeerTodas(persona, plan.lecturas())) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nif (!politica.permiteEditarTodas(persona, plan.escrituras())) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nvar nuevo = plan.aplicarSobreCopia(actual);\nif (!esquema.valido(nuevo)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\ndatos.guardarSiVersion(actual.version(), nuevo);",
+          "referencias": [
+            "https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "La política examina todas las lecturas y escrituras del documento de cambios, incluidas las de copia y movimiento. El guardado condicional interrumpe la operación si cambió la versión. El plan resuelve las rutas en el orden en que se aplican los cambios.",
+          "contenido": "var plan = parches.AnalizarSinAplicar(cambios);\nif (!politica.PermiteLeerTodas(persona, plan.Lecturas())) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nif (!politica.PermiteEditarTodas(persona, plan.Escrituras())) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nvar nuevo = plan.AplicarSobreCopia(actual);\nif (!esquema.Valido(nuevo)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\ndatos.GuardarSiVersion(actual.Version(), nuevo);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/aspnet/core/security/authorization/resourcebased",
+            "https://learn.microsoft.com/en-us/ef/core/saving/concurrency"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "La política examina todas las lecturas y escrituras del documento de cambios, incluidas las de copia y movimiento. El guardado condicional interrumpe la operación si cambió la versión. El plan resuelve las rutas en el orden en que se aplican los cambios.",
+          "contenido": "$plan = $parches->analizarSinAplicar($cambios);\nif (!($politica->permiteLeerTodas($persona, $plan->lecturas()))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nif (!($politica->permiteEditarTodas($persona, $plan->escrituras()))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\n$nuevo = $plan->aplicarSobreCopia($actual);\nif (!($esquema->valido($nuevo))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\n$datos->guardarSiVersion($actual->version(), $nuevo);",
+          "referencias": [
+            "https://symfony.com/doc/current/security/voters.html"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "La política examina todas las lecturas y escrituras del documento de cambios, incluidas las de copia y movimiento. El guardado condicional interrumpe la operación si cambió la versión. El plan resuelve las rutas en el orden en que se aplican los cambios.",
+          "contenido": "const plan = parches.analizarSinAplicar(cambios);\nif (!politica.permiteLeerTodas(persona, plan.lecturas())) {\n    throw new Error(\"Operación rechazada\");\n}\nif (!politica.permiteEditarTodas(persona, plan.escrituras())) {\n    throw new Error(\"Operación rechazada\");\n}\nconst nuevo = plan.aplicarSobreCopia(actual);\nif (!esquema.valido(nuevo)) {\n    throw new Error(\"Operación rechazada\");\n}\ndatos.guardarSiVersion(actual.version(), nuevo);",
+          "referencias": [
+            "https://github.com/stalniy/casl"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Inferencia de propiedades privadas mediante filtros y ordenación",
+      "descripcion": "La respuesta omite un campo protegido, pero la interfaz permite utilizarlo como criterio de búsqueda, agrupación u ordenación.",
+      "impactoTecnico": "Las diferencias en posiciones, coincidencias y recuentos podrían revelar valores que la persona no puede consultar directamente.",
+      "recomendaciones": [
+        "Definir por separado las propiedades utilizables en cada operación de consulta.",
+        "Validar filtros y criterios secundarios antes de calcular resultados.",
+        "Aplicar los mismos límites a los recuentos."
+      ],
+      "referencias": [
+        "https://api-security.owasp.org/editions/2023/en/0xa3-broken-object-property-level-authorization/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/GraphQL_Cheat_Sheet.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "La política valida los nombres reales de los campos antes de traducir la consulta a operaciones de almacenamiento.",
+          "contenido": "var plan = consultas.normalizar(solicitud);\nif (!politica.admiteFiltros(persona, plan.filtros())) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nif (!politica.admiteOrden(persona, plan.orden())) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nif (!politica.admiteGrupos(persona, plan.grupos())) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nreturn consultas.ejecutarEnAmbito(plan, persona);",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Set.html",
+            "https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "La política valida los nombres reales de los campos antes de traducir la consulta a operaciones de almacenamiento.",
+          "contenido": "var plan = consultas.Normalizar(solicitud);\nif (!politica.AdmiteFiltros(persona, plan.Filtros())) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nif (!politica.AdmiteOrden(persona, plan.Orden())) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nif (!politica.AdmiteGrupos(persona, plan.Grupos())) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nreturn consultas.EjecutarEnAmbito(plan, persona);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.hashset-1.issubsetof",
+            "https://learn.microsoft.com/en-us/aspnet/core/security/authorization/resourcebased"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "La política valida los nombres reales de los campos antes de traducir la consulta a operaciones de almacenamiento. La comparación de identificadores usa tipos y valores estrictos.",
+          "contenido": "$plan = $consultas->normalizar($solicitud);\nif (!($politica->admiteFiltros($persona, $plan->filtros()))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nif (!($politica->admiteOrden($persona, $plan->orden()))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nif (!($politica->admiteGrupos($persona, $plan->grupos()))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nreturn $consultas->ejecutarEnAmbito($plan, $persona);",
+          "referencias": [
+            "https://www.php.net/manual/es/function.in-array.php",
+            "https://symfony.com/doc/current/security/voters.html"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "La política valida los nombres reales de los campos antes de traducir la consulta a operaciones de almacenamiento.",
+          "contenido": "const plan = consultas.normalizar(solicitud);\nif (!politica.admiteFiltros(persona, plan.filtros())) {\n    throw new Error(\"Operación rechazada\");\n}\nif (!politica.admiteOrden(persona, plan.orden())) {\n    throw new Error(\"Operación rechazada\");\n}\nif (!politica.admiteGrupos(persona, plan.grupos())) {\n    throw new Error(\"Operación rechazada\");\n}\nreturn consultas.ejecutarEnAmbito(plan, persona);",
+          "referencias": [
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/has",
+            "https://github.com/stalniy/casl"
+          ]
+        }
+      }
+    }
+  ]
+}

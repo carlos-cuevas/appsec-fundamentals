@@ -1,0 +1,43 @@
+<header class="barra-lateral">
+  <a class="marca" href="index.html">
+    <span class="simbolo-marca" aria-hidden="true"><span></span></span>
+    <span>Seguridad de<br>aplicaciones</span>
+  </a>
+
+  <button
+    class="boton-menu"
+    type="button"
+    aria-expanded="false"
+    aria-controls="navegacion-principal"
+    hidden
+  >
+    <span class="simbolo-menu" aria-hidden="true"></span> Menú
+  </button>
+
+  <nav id="navegacion-principal" class="navegacion-principal" aria-label="Navegación principal">
+    <ul class="menu-principal" role="list">
+      <li>
+        <a href="index.html" aria-current="{{#if activa.index}}page{{else}}false{{/if}}">Inicio</a>
+      </li>
+      <li class="grupo-top-10">
+        <a href="index.html#top-10" class="titulo-menu">Top 10 de OWASP</a>
+        <ul role="list" aria-label="Listas de OWASP">
+          {{#each listas}}
+            <li>
+              <a href="top10-{{clave}}.html" aria-current="{{#if actual}}page{{else}}false{{/if}}">{{tituloCorto}}</a>
+            </li>
+          {{/each}}
+        </ul>
+      </li>
+      <li>
+        <a href="hallazgos.html" aria-current="{{#if activa.hallazgos}}page{{else}}false{{/if}}">Hallazgos</a>
+      </li>
+      <li>
+        <a href="metodologia.html" aria-current="{{#if activa.metodologia}}page{{else}}false{{/if}}">Metodología</a>
+      </li>
+      <li>
+        <a href="calculadora.html" aria-current="{{#if activa.calculadora}}page{{else}}false{{/if}}">Calculadora</a>
+      </li>
+    </ul>
+  </nav>
+</header>

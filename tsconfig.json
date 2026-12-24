@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "resolveJsonModule": true,
+    "strict": true,
+    "noEmit": true,
+    "erasableSyntaxOnly": true,
+    "allowImportingTsExtensions": true,
+    "types": ["node"]
+  },
+  "include": [
+    "api/**/*.ts",
+    "datos/**/*.ts",
+    "scripts/**/*.ts",
+    "playwright.config.ts",
+    "pruebas/**/*.spec.ts",
+    "pruebas/**/*.test.ts",
+    "pruebas/**/*.postgres.ts"
+  ]
+}

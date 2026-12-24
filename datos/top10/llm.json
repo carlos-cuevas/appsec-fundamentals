@@ -1,0 +1,60 @@
+{
+  "nombre": "Top 10 de aplicaciones con LLM",
+  "tituloCorto": "LLM",
+  "resumen": "Riesgos en aplicaciones con modelos de lenguaje.",
+  "anio": 2026,
+  "descripcion": "Riesgos de seguridad en aplicaciones con modelos de lenguaje, incluidos sus datos, integraciones y salidas.",
+  "fuente": "https://genai.owasp.org/top-10-for-llm-applications-2026/",
+  "categorias": [
+    {
+      "codigo": "LLM01:2026",
+      "nombre": "Inyección de instrucciones al modelo",
+      "descripcion": "Ocurre cuando el modelo interpreta contenido de origen externo como instrucciones que influyen en su comportamiento. El contenido puede llegar en mensajes, documentos, resultados de una herramienta u otros datos integrados en el contexto. El riesgo aumenta cuando la respuesta del modelo determina qué información recibe una persona o qué acciones ejecuta una aplicación conectada."
+    },
+    {
+      "codigo": "LLM02:2026",
+      "nombre": "Divulgación de información sensible",
+      "descripcion": "Se presenta cuando la aplicación expone datos que deberían estar restringidos. La información puede proceder de fuentes de consulta, de interacciones previas, de servicios conectados o de datos a los que el modelo tuvo acceso en su desarrollo. La divulgación puede ocurrir en una respuesta, en registros accesibles o en los datos enviados a una integración."
+    },
+    {
+      "codigo": "LLM03:2026",
+      "nombre": "Autonomía excesiva",
+      "descripcion": "Aparece cuando una aplicación otorga al modelo más funciones, permisos o libertad de acción de la necesaria para su propósito. El riesgo depende de los recursos que el modelo controla y de las consecuencias de que interprete mal una solicitud o un dato. Las operaciones que modifican información o afectan a otras personas pueden tener un impacto más amplio."
+    },
+    {
+      "codigo": "LLM04:2026",
+      "nombre": "Cadena de suministro",
+      "descripcion": "Agrupa los riesgos asociados con los modelos, conjuntos de datos, bibliotecas, servicios y otros componentes incorporados desde fuentes externas. Su procedencia, integridad y mantenimiento influyen en la seguridad de la aplicación. Una dependencia comprometida o insuficientemente verificada puede afectar los resultados del modelo, el acceso a los datos o la disponibilidad del sistema."
+    },
+    {
+      "codigo": "LLM05:2026",
+      "nombre": "Envenenamiento de datos y modelos",
+      "descripcion": "Se refiere a alteraciones de los datos o artefactos que influyen en el comportamiento de un sistema con LLM. Puede afectar conjuntos de entrenamiento o ajuste, fuentes de consulta y otros datos que se incorporan al contexto. La alteración puede reducir la integridad de las respuestas y hacer que el sistema produzca resultados engañosos o poco fiables."
+    },
+    {
+      "codigo": "LLM06:2026",
+      "nombre": "Consumo sin límites",
+      "descripcion": "Se presenta cuando la aplicación permite un uso de recursos superior al previsto para una solicitud, una sesión o un cliente. Abarca costos de procesamiento, capacidad del modelo y dependencias a las que se recurre durante una interacción. El uso excesivo puede degradar la disponibilidad, aumentar los costos o reducir la capacidad disponible para otras personas."
+    },
+    {
+      "codigo": "LLM07:2026",
+      "nombre": "Información incorrecta o engañosa",
+      "descripcion": "Abarca respuestas inexactas, incompletas o presentadas con una seguridad que excede la evidencia disponible. Un modelo puede producir contenido convincente que incorpora datos desactualizados, afirmaciones sin respaldo o referencias inexistentes. El impacto depende de cómo se utilice la respuesta y de las consecuencias de incorporarla a una decisión."
+    },
+    {
+      "codigo": "LLM08:2026",
+      "nombre": "Exposición del contexto oculto",
+      "descripcion": "Ocurre cuando se revela o se puede inferir información interna utilizada para orientar el comportamiento del modelo y que la aplicación pretende mantener reservada. Puede incluir instrucciones internas, detalles sobre herramientas conectadas, configuraciones o datos contextuales. Esa información puede exponer decisiones de diseño o detalles operativos que deberían quedar restringidos."
+    },
+    {
+      "codigo": "LLM09:2026",
+      "nombre": "Debilidades en vectores y representaciones",
+      "descripcion": "Afecta a los sistemas que representan datos como vectores y recuperan información según su similitud. Las debilidades pueden aparecer al almacenar, actualizar o consultar esas representaciones, especialmente cuando varias personas u organizaciones comparten la infraestructura. El riesgo incluye recuperar contenido que corresponde a otra cuenta o incorporar información poco fiable al contexto del modelo."
+    },
+    {
+      "codigo": "LLM10:2026",
+      "nombre": "Manejo inadecuado de las salidas",
+      "descripcion": "Se presenta cuando otro componente usa el resultado del modelo con más confianza de la prevista. Una respuesta puede acabar en una interfaz, una solicitud a otra aplicación o una decisión automatizada. Si el componente que la recibe interpreta el contenido como una instrucción o acepta datos fuera del formato esperado, el efecto puede extenderse más allá de la conversación."
+    }
+  ]
+}

@@ -1,0 +1,215 @@
+{
+  "categoria": {
+    "lista": "llm",
+    "anio": 2026,
+    "codigo": "LLM02:2026",
+    "nombre": "Divulgación de información sensible"
+  },
+  "revision": {
+    "estado": "Revisión técnica completada",
+    "fechaInvestigacion": "2026-12-24",
+    "alcance": "Exposición de datos privados durante el ajuste del modelo, en consultas, resultados reutilizados y registros técnicos.",
+    "criterio": "Cada ficha pertenece a esta categoría. Las referencias generales documentan la debilidad y las de cada lenguaje respaldan el ejemplo. En el pseudocódigo, las operaciones de dominio representan servicios de la aplicación.",
+    "variantesAgrupadas": []
+  },
+  "hallazgos": [
+    {
+      "nombre": "Envío de datos personales innecesarios al proveedor del modelo",
+      "descripcion": "La preparación de una consulta incorpora registros completos cuando la tarea puede resolverse con un subconjunto de atributos sin identificación directa.",
+      "impactoTecnico": "Datos individuales podrían llegar a un proveedor o quedar en sus registros de procesamiento sin ser necesarios para la tarea.",
+      "recomendaciones": [
+        "Definir los campos mínimos para cada finalidad.",
+        "Retirar identificadores y sustituir referencias personales antes de construir la consulta.",
+        "Comprobar las condiciones de tratamiento del proveedor seleccionado."
+      ],
+      "referencias": [
+        "https://genai.owasp.org/llm2026/llm022026-sensitive-information-disclosure/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/User_Privacy_Protection_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El modelo recibe únicamente la categoría y el intervalo de duración de una incidencia. El servicio conserva fuera de la consulta la identidad de la persona.",
+          "contenido": "var resumen = datos.proyectar(incidencia, \"categoria\", \"intervaloDuracion\");\nif (!privacidad.apruebaSalida(resumen, proveedor)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nreturn modelo.clasificar(resumen);",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Record.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El modelo recibe únicamente la categoría y el intervalo de duración de una incidencia. El servicio conserva fuera de la consulta la identidad de la persona.",
+          "contenido": "var resumen = datos.Proyectar(incidencia, \"categoria\", \"intervaloDuracion\");\nif (!privacidad.ApruebaSalida(resumen, proveedor)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nreturn modelo.Clasificar(resumen);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/record"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El modelo recibe únicamente la categoría y el intervalo de duración de una incidencia. El servicio conserva fuera de la consulta la identidad de la persona. La comparación de identificadores usa tipos y valores estrictos.",
+          "contenido": "$resumen = $datos->proyectar($incidencia, \"categoria\", \"intervaloDuracion\");\nif (!($privacidad->apruebaSalida($resumen, $proveedor))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nreturn $modelo->clasificar($resumen);",
+          "referencias": [
+            "https://www.php.net/manual/es/language.types.array.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El modelo recibe únicamente la categoría y el intervalo de duración de una incidencia. El servicio conserva fuera de la consulta la identidad de la persona.",
+          "contenido": "const resumen = datos.proyectar(incidencia, \"categoria\", \"intervaloDuracion\");\nif (!privacidad.apruebaSalida(resumen, proveedor)) {\n    throw new Error(\"Operación rechazada\");\n}\nreturn modelo.clasificar(resumen);",
+          "referencias": [
+            "https://www.typescriptlang.org/docs/handbook/2/objects"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Reutilización de respuestas privadas entre conversaciones",
+      "descripcion": "La caché busca resultados por similitud del texto sin distinguir la persona, el ámbito de datos ni los permisos con los que se produjo la respuesta.",
+      "impactoTecnico": "Una consulta parecida podría recibir parte de una conversación privada anterior o información que dejó de estar autorizada.",
+      "recomendaciones": [
+        "Evitar que las respuestas privadas se reutilicen entre conversaciones de distintos ámbitos.",
+        "Separar las entradas por identidad y versión de permisos.",
+        "Reevaluar el acceso a las fuentes antes de devolver una respuesta almacenada."
+      ],
+      "referencias": [
+        "https://genai.owasp.org/llm2026/llm022026-sensitive-information-disclosure/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/RAG_Security_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "La clave separa la cuenta, la conversación, el ámbito y la versión de permisos. Si no hay una entrada vigente o el acceso a las fuentes cambió, se interrumpe la reutilización de la copia. Solo se puede generar otra respuesta tras volver a autorizar sus fuentes.",
+          "contenido": "var clave = cache.clavePrivada(sesion, conversacion, versionPermisos, consulta);\nvar entrada = cache.buscar(clave);\nif (!(entrada.existe() && entrada.vigente() && acceso.cubreFuentes(sesion, entrada))) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nreturn entrada.respuesta();",
+          "referencias": [
+            "https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "La clave separa la cuenta, la conversación, el ámbito y la versión de permisos. Si no hay una entrada vigente o el acceso a las fuentes cambió, se interrumpe la reutilización de la copia. Solo se puede generar otra respuesta tras volver a autorizar sus fuentes.",
+          "contenido": "var clave = cache.ClavePrivada(sesion, conversacion, versionPermisos, consulta);\nvar entrada = cache.Buscar(clave);\nif (!(entrada.Existe() && entrada.Vigente() && acceso.CubreFuentes(sesion, entrada))) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nreturn entrada.Respuesta();",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/aspnet/core/security/authorization/resourcebased"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "La clave separa la cuenta, la conversación, el ámbito y la versión de permisos. Si no hay una entrada vigente o el acceso a las fuentes cambió, se interrumpe la reutilización de la copia. Solo se puede generar otra respuesta tras volver a autorizar sus fuentes.",
+          "contenido": "$clave = $cache->clavePrivada($sesion, $conversacion, $versionPermisos, $consulta);\n$entrada = $cache->buscar($clave);\nif (!($entrada->existe() && $entrada->vigente() && $acceso->cubreFuentes($sesion, $entrada))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nreturn $entrada->respuesta();",
+          "referencias": [
+            "https://symfony.com/doc/current/security/voters.html"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "La clave separa la cuenta, la conversación, el ámbito y la versión de permisos. Si no hay una entrada vigente o el acceso a las fuentes cambió, se interrumpe la reutilización de la copia. Solo se puede generar otra respuesta tras volver a autorizar sus fuentes.",
+          "contenido": "const clave = cache.clavePrivada(sesion, conversacion, versionPermisos, consulta);\nconst entrada = cache.buscar(clave);\nif (!(entrada.existe() && entrada.vigente() && acceso.cubreFuentes(sesion, entrada))) {\n    throw new Error(\"Operación rechazada\");\n}\nreturn entrada.respuesta();",
+          "referencias": [
+            "https://github.com/stalniy/casl"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Trazas de inferencia con contenido confidencial",
+      "descripcion": "La supervisión de una inferencia conserva el contenido de los mensajes, los fragmentos recuperados y los resultados de herramientas aunque solo se necesiten métricas de funcionamiento.",
+      "impactoTecnico": "Las personas con acceso a la plataforma de observabilidad podrían consultar datos de otras sesiones o información confidencial de los sistemas conectados.",
+      "recomendaciones": [
+        "Registrar por defecto tiempos, cantidades y estados controlados.",
+        "Excluir el contenido de las entradas, el contexto y las salidas de cada etapa antes de exportar las trazas de inferencia.",
+        "Limitar acceso y retención de diagnósticos excepcionales."
+      ],
+      "referencias": [
+        "https://genai.owasp.org/llm2026/llm022026-sensitive-information-disclosure/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/User_Privacy_Protection_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El adaptador de observabilidad recibe una estructura cerrada de métricas. No acepta mensajes, instrucciones ni resultados de herramientas.",
+          "contenido": "var medida = metricas.nuevaInferencia(modelo.idPublico());\nmedida.duracion(reloj.transcurrido());\nmedida.unidades(consumo.total());\nmedida.estado(estados.normalizar(resultado));\nmetricas.enviar(medida);",
+          "referencias": [
+            "https://docs.micrometer.io/micrometer/reference/concepts/meters.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El adaptador de observabilidad recibe una estructura cerrada de métricas. No acepta mensajes, instrucciones ni resultados de herramientas.",
+          "contenido": "var medida = metricas.NuevaInferencia(modelo.IdPublico());\nmedida.Duracion(reloj.Transcurrido());\nmedida.Unidades(consumo.Total());\nmedida.Estado(estados.Normalizar(resultado));\nmetricas.Enviar(medida);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/core/diagnostics/metrics-instrumentation"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El adaptador de observabilidad recibe una estructura cerrada de métricas. No acepta mensajes, instrucciones ni resultados de herramientas.",
+          "contenido": "$medida = $metricas->nuevaInferencia($modelo->idPublico());\n$medida->duracion($reloj->transcurrido());\n$medida->unidades($consumo->total());\n$medida->estado($estados->normalizar($resultado));\n$metricas->enviar($medida);",
+          "referencias": [
+            "https://opentelemetry.io/docs/languages/php/instrumentation/"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El adaptador de observabilidad recibe una estructura cerrada de métricas. No acepta mensajes, instrucciones ni resultados de herramientas.",
+          "contenido": "const medida = metricas.nuevaInferencia(modelo.idPublico());\nmedida.duracion(reloj.transcurrido());\nmedida.unidades(consumo.total());\nmedida.estado(estados.normalizar(resultado));\nmetricas.enviar(medida);",
+          "referencias": [
+            "https://nodejs.org/docs/latest-v24.x/api/perf_hooks.html"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Memorización de información confidencial durante el ajuste del modelo",
+      "descripcion": "El conjunto de ajuste incorpora información confidencial sin una selección y depuración adecuadas. El modelo puede conservar contenido específico de algunos registros y reproducirlo en respuestas posteriores.",
+      "impactoTecnico": "Información restringida podría aparecer en salidas dirigidas a otras personas y continuar disponible en versiones derivadas aun después de retirar el registro original.",
+      "recomendaciones": [
+        "Excluir datos confidenciales que no sean necesarios o cuyo uso para el ajuste no esté autorizado.",
+        "Aplicar una selección explícita de campos, revisar el texto libre, retirar identificadores y reducir repeticiones antes de incorporar un conjunto.",
+        "Evaluar la posible reproducción de contenido restringido con datos sintéticos y detener la publicación si la versión incumple los límites de privacidad."
+      ],
+      "referencias": [
+        "https://genai.owasp.org/llm2026/llm022026-sensitive-information-disclosure/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/User_Privacy_Protection_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El conjunto solo admite dos valores de catálogos cerrados y no contiene texto libre. La revisión independiente incluye el riesgo de reidentificación y la autorización de uso. El conjunto aprobado se vincula a una versión inmutable antes de iniciar el ajuste.",
+          "contenido": "var datos = origen.exigirUsoAutorizado(lote);\nvar muestra = datos.proyectarCodigosValidados(\"tema\", \"resultado\");\nvar version = conjuntos.congelarSinDuplicados(muestra);\nif (!privacidad.aprueba(version)) throw new SecurityException();\nreturn ajuste.iniciar(version);",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html",
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Set.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El conjunto solo admite dos valores de catálogos cerrados y no contiene texto libre. La revisión independiente incluye el riesgo de reidentificación y la autorización de uso. El conjunto aprobado se vincula a una versión inmutable antes de iniciar el ajuste.",
+          "contenido": "var datos = origen.ExigirUsoAutorizado(lote);\nvar muestra = datos.ProyectarCodigosValidados(\"tema\", \"resultado\");\nvar version = conjuntos.CongelarSinDuplicados(muestra);\nif (!privacidad.Aprueba(version)) throw new UnauthorizedAccessException();\nreturn ajuste.Iniciar(version);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/system.linq.enumerable.where?view=net-8.0",
+            "https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.hashset-1"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El conjunto solo admite dos valores de catálogos cerrados y no contiene texto libre. La revisión independiente incluye el riesgo de reidentificación y la autorización de uso. El conjunto aprobado se vincula a una versión inmutable antes de iniciar el ajuste.",
+          "contenido": "$datos = $origen->exigirUsoAutorizado($lote);\n$muestra = $datos->proyectarCodigosValidados(\"tema\", \"resultado\");\n$version = $conjuntos->congelarSinDuplicados($muestra);\nif (!$privacidad->aprueba($version)) throw new RuntimeException(\"Sin aprobación\");\nreturn $ajuste->iniciar($version);",
+          "referencias": [
+            "https://www.php.net/manual/es/language.types.array.php",
+            "https://www.php.net/manual/es/function.in-array.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El conjunto solo admite dos valores de catálogos cerrados y no contiene texto libre. La revisión independiente incluye el riesgo de reidentificación y la autorización de uso. El conjunto aprobado se vincula a una versión inmutable antes de iniciar el ajuste.",
+          "contenido": "const datos = await origen.exigirUsoAutorizado(lote);\nconst muestra = datos.proyectarCodigosValidados(\"tema\", \"resultado\");\nconst version = await conjuntos.congelarSinDuplicados(muestra);\nif (!(await privacidad.aprueba(version))) throw new Error(\"Sin aprobación\");\nreturn ajuste.iniciar(version);",
+          "referencias": [
+            "https://www.typescriptlang.org/docs/handbook/2/objects",
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/has"
+          ]
+        }
+      }
+    }
+  ]
+}

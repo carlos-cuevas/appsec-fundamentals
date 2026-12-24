@@ -1,0 +1,60 @@
+{
+  "nombre": "Top 10 de API",
+  "tituloCorto": "API",
+  "resumen": "Riesgos en interfaces y servicios.",
+  "anio": 2023,
+  "descripcion": "Riesgos de seguridad en interfaces de programación que exponen datos y operaciones a clientes y otros servicios.",
+  "fuente": "https://api-security.owasp.org/editions/2023/en/0x11-t10/",
+  "categorias": [
+    {
+      "codigo": "API1:2023",
+      "nombre": "Fallas de autorización a nivel de objeto",
+      "descripcion": "Ocurren cuando una API permite que una identidad acceda a un registro fuera de sus permisos. Los objetos afectados pueden ser facturas, pedidos, expedientes u otros recursos individuales. La decisión de autorización depende tanto de la operación solicitada como de la relación entre la persona y el registro concreto."
+    },
+    {
+      "codigo": "API2:2023",
+      "nombre": "Fallas de autenticación",
+      "descripcion": "Abarca debilidades en los mecanismos con los que una API reconoce a una persona, aplicación cliente o servicio. Puede verse afectada la validación de credenciales, la emisión de tokens y el cierre o la renovación de sesiones. Una falla permite asociar solicitudes con otra identidad o aceptar credenciales fuera de su contexto previsto."
+    },
+    {
+      "codigo": "API3:2023",
+      "nombre": "Fallas de autorización a nivel de propiedad del objeto",
+      "descripcion": "Se presentan cuando una identidad puede acceder a un objeto y, dentro de él, leer o modificar propiedades reservadas. Un perfil podría tener campos públicos, datos de contacto privados y atributos administrativos, cada uno con permisos distintos. La categoría abarca tanto campos expuestos en las respuestas como valores que la API acepta modificar."
+    },
+    {
+      "codigo": "API4:2023",
+      "nombre": "Consumo de recursos sin restricciones",
+      "descripcion": "Una API utiliza recursos como memoria, procesamiento, almacenamiento, ancho de banda y servicios externos facturados por uso. Cuando el consumo carece de límites adecuados para la operación y el cliente, una solicitud o una carga acumulada puede degradar el servicio. El riesgo incluye tanto la pérdida de disponibilidad como los costos operativos inesperados."
+    },
+    {
+      "codigo": "API5:2023",
+      "nombre": "Fallas de autorización a nivel de función",
+      "descripcion": "Aparecen cuando una API permite ejecutar una operación fuera de las funciones autorizadas para un rol o grupo. Una misma aplicación puede ofrecer acciones para clientes, operadores y administradores con permisos diferentes. La categoría se centra en el acceso a la operación, como aprobar, exportar o administrar recursos."
+    },
+    {
+      "codigo": "API6:2023",
+      "nombre": "Acceso sin restricciones a flujos de negocio sensibles",
+      "descripcion": "Se refiere al uso excesivo de funciones legítimas que tienen un impacto directo en el negocio. Procesos como reservar cupos, realizar compras o publicar contenido pueden facilitar el abuso cuando carecen de controles acordes con su sensibilidad. Las consecuencias pueden afectar la disponibilidad, la integridad del proceso o el acceso equitativo."
+    },
+    {
+      "codigo": "API7:2023",
+      "nombre": "Falsificación de solicitudes del lado del servidor (SSRF)",
+      "descripcion": "Afecta las funciones en las que una API obtiene recursos externos por cuenta del cliente. Si el destino de esas solicitudes queda fuera del alcance previsto, el servidor puede comunicarse con sistemas usando sus propios permisos de red. La gravedad depende de los servicios a los que tiene acceso y de la información que intercambia con ellos."
+    },
+    {
+      "codigo": "API8:2023",
+      "nombre": "Configuración de seguridad incorrecta",
+      "descripcion": "Comprende ajustes inseguros en la API, sus intermediarios o la infraestructura que la ejecuta. Puede incluir políticas de acceso demasiado abiertas, depuración habilitada, transporte mal configurado o respuestas con detalles internos. El riesgo puede surgir de la interacción entre varias capas aunque la configuración de cada una parezca razonable de forma aislada."
+    },
+    {
+      "codigo": "API9:2023",
+      "nombre": "Gestión inadecuada del inventario",
+      "descripcion": "Se presenta cuando los equipos pierden visibilidad de los servicios, rutas, versiones y entornos de API que siguen publicados. Las versiones antiguas, las interfaces de prueba y las integraciones sin responsable pueden continuar disponibles fuera del mantenimiento habitual. Un inventario incompleto dificulta aplicar controles y saber qué componentes manejan datos sensibles."
+    },
+    {
+      "codigo": "API10:2023",
+      "nombre": "Consumo inseguro de API externas",
+      "descripcion": "Ocurre cuando una aplicación otorga más confianza de la prevista a los datos o servicios que recibe de otras API. La procedencia de la integración puede ser legítima y sus respuestas contener datos inesperados, incompletos o alterados. La categoría abarca tanto la forma de establecer la conexión como las decisiones que se toman a partir de la respuesta."
+    }
+  ]
+}

@@ -1,0 +1,174 @@
+{
+  "categoria": {
+    "lista": "moviles",
+    "anio": 2024,
+    "codigo": "M5",
+    "nombre": "Comunicación insegura"
+  },
+  "revision": {
+    "estado": "Revisión técnica completada",
+    "fechaInvestigacion": "2026-12-23",
+    "alcance": "Validación de transporte en el cliente móvil y sus recursos secundarios.",
+    "criterio": "Cada ficha pertenece a esta categoría. Las referencias generales documentan la debilidad y las de cada lenguaje respaldan el ejemplo. En el pseudocódigo, las operaciones de dominio representan servicios de la aplicación.",
+    "variantesAgrupadas": []
+  },
+  "hallazgos": [
+    {
+      "nombre": "Conexiones móviles que aceptan certificados no confiables",
+      "descripcion": "El cliente sustituye la validación normal del canal por una comprobación que acepta certificados sin establecer una cadena de confianza válida para el destino.",
+      "impactoTecnico": "Un intermediario podría hacerse pasar por el servicio, leer información enviada y modificar las respuestas recibidas.",
+      "recomendaciones": [
+        "Mantener las comprobaciones de cadena, vigencia y nombre del sistema.",
+        "Separar las autoridades de prueba de la configuración publicada.",
+        "Cancelar la conexión ante cualquier fallo de validación."
+      ],
+      "referencias": [
+        "https://owasp.github.io/www-project-mobile-top-10/2023-risks/m5-insecure-communication.html",
+        "https://mas.owasp.org/MASVS/controls/MASVS-NETWORK-1/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html",
+        "https://cwe.mitre.org/data/definitions/295.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "La conexión delega la verificación completa en la biblioteca del sistema. La variante de distribución utiliza el conjunto de confianza aprobado para producción.",
+          "contenido": "var cliente = plataforma.clienteConValidacionEstandar();\ncliente.exigirNombreDelServidor();\ncliente.usarConfianzaDeProduccion();\nreturn cliente.solicitarHttps(destinoPermitido);",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/javax/net/ssl/SSLParameters.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "La conexión delega la verificación completa en la biblioteca del sistema. La variante de distribución utiliza el conjunto de confianza aprobado para producción. Las operaciones del dispositivo representan un adaptador nativo.",
+          "contenido": "var cliente = plataforma.ClienteConValidacionEstandar();\ncliente.ExigirNombreDelServidor();\ncliente.UsarConfianzaDeProduccion();\nreturn cliente.SolicitarHttps(destinoPermitido);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/system.net.security.sslclientauthenticationoptions"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "La conexión delega la verificación completa en la biblioteca del sistema. La variante de distribución utiliza el conjunto de confianza aprobado para producción. Las operaciones del dispositivo representan un adaptador nativo.",
+          "contenido": "$cliente = $plataforma->clienteConValidacionEstandar();\n$cliente->exigirNombreDelServidor();\n$cliente->usarConfianzaDeProduccion();\nreturn $cliente->solicitarHttps($destinoPermitido);",
+          "referencias": [
+            "https://www.php.net/manual/en/context.ssl.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "La conexión delega la verificación completa en la biblioteca del sistema. La variante de distribución utiliza el conjunto de confianza aprobado para producción. Las operaciones del dispositivo representan un adaptador nativo.",
+          "contenido": "const cliente = plataforma.clienteConValidacionEstandar();\ncliente.exigirNombreDelServidor();\ncliente.usarConfianzaDeProduccion();\nreturn cliente.solicitarHttps(destinoPermitido);",
+          "referencias": [
+            "https://nodejs.org/docs/latest-v24.x/api/tls.html"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Descenso a transporte inseguro tras un fallo de conexión",
+      "descripcion": "La aplicación intenta recuperar conectividad cambiando a un canal sin protección cuando falla la negociación segura.",
+      "impactoTecnico": "Una incidencia de red podría hacer que solicitudes posteriores transmitieran datos privados sin la protección prevista.",
+      "recomendaciones": [
+        "Prohibir el tráfico en claro en la configuración de publicación.",
+        "Mantener el destino seguro al reintentar y rechazar redirecciones a esquemas inseguros.",
+        "Mostrar un estado sin conexión cuando no se pueda establecer un canal válido."
+      ],
+      "referencias": [
+        "https://owasp.github.io/www-project-mobile-top-10/2023-risks/m5-insecure-communication.html",
+        "https://mas.owasp.org/MASVS/controls/MASVS-NETWORK-1/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "codigo",
+          "contexto": "El plan de reintentos conserva el origen previamente aprobado. Ningún fallo habilita conexiones en claro y se acota el número de reintentos.",
+          "contenido": "static boolean reintentoSeguro(String esquema, boolean mismoOrigen, long intento) {\n    return java.util.Objects.equals(esquema, \"https\")\n        && mismoOrigen\n        && intento > 0\n        && intento <= 2;\n}",
+          "referencias": [
+            "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/op2.html",
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Objects.html"
+          ]
+        },
+        "C#": {
+          "tipo": "codigo",
+          "contexto": "El plan de reintentos conserva el origen previamente aprobado. Ningún fallo habilita conexiones en claro y se acota el número de reintentos.",
+          "contenido": "static bool ReintentoSeguro(string esquema, bool mismoOrigen, long intento) {\n    return esquema == \"https\"\n        && mismoOrigen\n        && intento > 0\n        && intento <= 2;\n}",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/boolean-logical-operators",
+            "https://learn.microsoft.com/en-us/dotnet/api/system.string.equals"
+          ]
+        },
+        "PHP": {
+          "tipo": "codigo",
+          "contexto": "El plan de reintentos conserva el origen previamente aprobado. Ningún fallo habilita conexiones en claro y se acota el número de reintentos. El archivo que llama a la función usa declare(strict_types=1) y valida que los indicadores sean booleanos.",
+          "contenido": "function reintentoSeguro(string $esquema, bool $mismoOrigen, int $intento): bool {\n    return $esquema === \"https\"\n        && $mismoOrigen\n        && $intento > 0\n        && $intento <= 2;\n}",
+          "referencias": [
+            "https://www.php.net/manual/es/language.operators.comparison.php",
+            "https://www.php.net/manual/es/language.operators.logical.php",
+            "https://www.php.net/manual/es/language.types.declarations.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "codigo",
+          "contexto": "El plan de reintentos conserva el origen previamente aprobado. Ningún fallo habilita conexiones en claro y se acota el número de reintentos.",
+          "contenido": "function reintentoSeguro(esquema: string, mismoOrigen: boolean, intento: number): boolean {\n    return Number.isSafeInteger(intento)\n        && esquema === \"https\"\n        && mismoOrigen === true\n        && intento > 0\n        && intento <= 2;\n}",
+          "referencias": [
+            "https://www.typescriptlang.org/docs/handbook/2/narrowing",
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isSafeInteger"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Contenido secundario inseguro en vistas web móviles",
+      "descripcion": "Una pantalla protegida permite cargar recursos secundarios mediante canales menos seguros o desde orígenes sin revisar.",
+      "impactoTecnico": "Un recurso secundario alterado podría modificar el contenido mostrado o recopilar datos disponibles en la vista.",
+      "recomendaciones": [
+        "Bloquear contenido mixto en todas las vistas.",
+        "Restringir los orígenes de recursos secundarios.",
+        "Evitar que una vista con funciones nativas navegue a contenido remoto no aprobado."
+      ],
+      "referencias": [
+        "https://owasp.github.io/www-project-mobile-top-10/2023-risks/m5-insecure-communication.html",
+        "https://mas.owasp.org/MASVS/controls/MASVS-PLATFORM-2/",
+        "https://mas.owasp.org/MASVS/controls/MASVS-NETWORK-1/"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "La configuración se aplica antes de cargar el documento y abarca recursos secundarios y navegaciones posteriores.",
+          "contenido": "vista.bloquearContenidoMixto();\nvista.restringirRecursos(origenesAprobados);\nvista.desactivarPuentesNativos();\nvista.abrirDocumentoSeguro(paginaVerificada);",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/net/URI.html",
+            "https://developer.android.com/reference/android/webkit/WebSettings"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "La configuración se aplica antes de cargar el documento y abarca recursos secundarios y navegaciones posteriores. Las operaciones del dispositivo representan un adaptador nativo.",
+          "contenido": "vista.BloquearContenidoMixto();\nvista.RestringirRecursos(origenesAprobados);\nvista.DesactivarPuentesNativos();\nvista.AbrirDocumentoSeguro(paginaVerificada);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/system.uri",
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/interface"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "La configuración se aplica antes de cargar el documento y abarca recursos secundarios y navegaciones posteriores. Las operaciones del dispositivo representan un adaptador nativo.",
+          "contenido": "$vista->bloquearContenidoMixto();\n$vista->restringirRecursos($origenesAprobados);\n$vista->desactivarPuentesNativos();\n$vista->abrirDocumentoSeguro($paginaVerificada);",
+          "referencias": [
+            "https://www.php.net/manual/es/function.parse-url.php",
+            "https://www.php.net/manual/en/language.oop5.interfaces.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "La configuración se aplica antes de cargar el documento y abarca recursos secundarios y navegaciones posteriores. Las operaciones del dispositivo representan un adaptador nativo.",
+          "contenido": "vista.bloquearContenidoMixto();\nvista.restringirRecursos(origenesAprobados);\nvista.desactivarPuentesNativos();\nvista.abrirDocumentoSeguro(paginaVerificada);",
+          "referencias": [
+            "https://nodejs.org/api/url.html",
+            "https://www.typescriptlang.org/docs/handbook/2/objects.html"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,163 @@
+{
+  "categoria": {
+    "lista": "llm",
+    "anio": 2026,
+    "codigo": "LLM04:2026",
+    "nombre": "Cadena de suministro"
+  },
+  "revision": {
+    "estado": "Revisión técnica completada",
+    "fechaInvestigacion": "2026-12-23",
+    "alcance": "Versiones de modelos, componentes de carga y conectores externos de la aplicación.",
+    "criterio": "Cada ficha pertenece a esta categoría. Las referencias generales documentan la debilidad y las de cada lenguaje respaldan el ejemplo. En el pseudocódigo, las operaciones de dominio representan servicios de la aplicación.",
+    "variantesAgrupadas": []
+  },
+  "hallazgos": [
+    {
+      "nombre": "Carga de modelos mediante etiquetas de versión cambiantes",
+      "descripcion": "La aplicación obtiene modelos por un nombre que puede apuntar a archivos distintos en cada despliegue. Una revisión previa pierde validez cuando cambia el contenido asociado.",
+      "impactoTecnico": "Dos instancias con la misma configuración podrían utilizar modelos diferentes y producir resultados incompatibles con los controles evaluados.",
+      "recomendaciones": [
+        "Fijar una revisión inmutable del modelo y sus componentes.",
+        "Comprobar la procedencia y la huella de los archivos antes de cargarlos.",
+        "Mantener una versión anterior aprobada para restauración."
+      ],
+      "referencias": [
+        "https://genai.owasp.org/llm2026/llm042026-supply-chain/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Software_Supply_Chain_Security_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El catálogo de confianza identifica los pesos, el vocabulario y la configuración como una sola versión evaluada. Se rechaza cualquier componente adicional. La huella se calcula sobre el paquete y se coteja con la revisión aprobada por un canal de confianza.",
+          "contenido": "var version = catalogo.revisionAprobada(modelo);\nvar paquete = deposito.obtenerPorHuella(version.huella());\nif (!version.verificaTodosLosComponentes(paquete)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nreturn motor.cargarLocal(paquete);",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/security/MessageDigest.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El catálogo de confianza identifica los pesos, el vocabulario y la configuración como una sola versión evaluada. Se rechaza cualquier componente adicional. La huella se calcula sobre el paquete y se coteja con la revisión aprobada por un canal de confianza.",
+          "contenido": "var version = catalogo.RevisionAprobada(modelo);\nvar paquete = deposito.ObtenerPorHuella(version.Huella());\nif (!version.VerificaTodosLosComponentes(paquete)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nreturn motor.CargarLocal(paquete);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.sha256.hashdata"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El catálogo de confianza identifica los pesos, el vocabulario y la configuración como una sola versión evaluada. Se rechaza cualquier componente adicional. La huella se calcula sobre el paquete y se coteja con la revisión aprobada por un canal de confianza.",
+          "contenido": "$version = $catalogo->revisionAprobada($modelo);\n$paquete = $deposito->obtenerPorHuella($version->huella());\nif (!($version->verificaTodosLosComponentes($paquete))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nreturn $motor->cargarLocal($paquete);",
+          "referencias": [
+            "https://www.php.net/manual/es/function.hash-file.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El catálogo de confianza identifica los pesos, el vocabulario y la configuración como una sola versión evaluada. Se rechaza cualquier componente adicional. La huella se calcula sobre el paquete y se coteja con la revisión aprobada por un canal de confianza.",
+          "contenido": "const version = catalogo.revisionAprobada(modelo);\nconst paquete = deposito.obtenerPorHuella(version.huella());\nif (!version.verificaTodosLosComponentes(paquete)) {\n    throw new Error(\"Operación rechazada\");\n}\nreturn motor.cargarLocal(paquete);",
+          "referencias": [
+            "https://nodejs.org/docs/latest-v24.x/api/crypto.html#cryptocreatehashalgorithm-options"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Ejecución de código adicional durante la carga del modelo",
+      "descripcion": "El cargador permite ejecutar rutinas incluidas por la persona que publicó los archivos, aunque la tarea solo necesita parámetros de inferencia.",
+      "impactoTecnico": "La inicialización podría ejecutar operaciones ajenas al modelo con acceso al entorno del servicio y a sus datos.",
+      "recomendaciones": [
+        "Preferir formatos de datos sin ejecución implícita.",
+        "Deshabilitar la carga automática de código remoto.",
+        "Aislar la conversión de formatos heredados en entornos sin secretos ni acceso de red."
+      ],
+      "referencias": [
+        "https://genai.owasp.org/llm2026/llm042026-supply-chain/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Deserialization_Cheat_Sheet.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Software_Supply_Chain_Security_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El cargador opera con implementaciones locales aprobadas y solo admite datos de parámetros. Un formato no reconocido interrumpe el inicio.",
+          "contenido": "if (!formatos.esSoloDatos(archivo)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nvar lector = modelos.lectorSinCodigoRemoto();\nlector.restringirArquitecturas(arquitecturasAprobadas);\nreturn lector.cargarPesos(archivo);",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Files.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El cargador opera con implementaciones locales aprobadas y solo admite datos de parámetros. Un formato no reconocido interrumpe el inicio.",
+          "contenido": "if (!formatos.EsSoloDatos(archivo)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nvar lector = modelos.LectorSinCodigoRemoto();\nlector.RestringirArquitecturas(arquitecturasAprobadas);\nreturn lector.CargarPesos(archivo);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/standard/io/"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El cargador opera con implementaciones locales aprobadas y solo admite datos de parámetros. Un formato no reconocido interrumpe el inicio.",
+          "contenido": "if (!($formatos->esSoloDatos($archivo))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\n$lector = $modelos->lectorSinCodigoRemoto();\n$lector->restringirArquitecturas($arquitecturasAprobadas);\nreturn $lector->cargarPesos($archivo);",
+          "referencias": [
+            "https://www.php.net/manual/en/book.filesystem.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El cargador opera con implementaciones locales aprobadas y solo admite datos de parámetros. Un formato no reconocido interrumpe el inicio.",
+          "contenido": "if (!formatos.esSoloDatos(archivo)) {\n    throw new Error(\"Operación rechazada\");\n}\nconst lector = modelos.lectorSinCodigoRemoto();\nlector.restringirArquitecturas(arquitecturasAprobadas);\nreturn lector.cargarPesos(archivo);",
+          "referencias": [
+            "https://nodejs.org/api/fs.html"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Incorporación de conectores externos con permisos no revisados",
+      "descripcion": "Un conector instalado desde un catálogo externo puede cambiar sus funciones o solicitar capacidades nuevas tras una actualización automática.",
+      "impactoTecnico": "El asistente podría enviar datos a destinos diferentes o ejecutar acciones nuevas que no estaban incluidas en la aprobación inicial.",
+      "recomendaciones": [
+        "Inventariar los conectores junto con sus destinos y permisos.",
+        "Comparar cada versión con el manifiesto aprobado.",
+        "Suspender la activación automática si cambian las capacidades, el proveedor o el destino."
+      ],
+      "referencias": [
+        "https://genai.owasp.org/llm2026/llm042026-supply-chain/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Software_Supply_Chain_Security_Cheat_Sheet.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "La aprobación se vincula al contenido exacto del conector y a su manifiesto. La activación recibe los mismos datos inmutables que se verificaron.",
+          "contenido": "var manifiesto = registro.verificarEditor(paquete);\nif (!revision.apruebaHuella(manifiesto.huella(), paquete.huella())) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nif (!red.admiteDestinos(manifiesto.destinos())) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nif (!politica.admiteCapacidades(manifiesto.permisos())) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nconectores.activar(paquete, manifiesto);",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Set.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "La aprobación se vincula al contenido exacto del conector y a su manifiesto. La activación recibe los mismos datos inmutables que se verificaron.",
+          "contenido": "var manifiesto = registro.VerificarEditor(paquete);\nif (!revision.ApruebaHuella(manifiesto.Huella(), paquete.Huella())) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nif (!red.AdmiteDestinos(manifiesto.Destinos())) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nif (!politica.AdmiteCapacidades(manifiesto.Permisos())) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nconectores.Activar(paquete, manifiesto);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.hashset-1.issubsetof"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "La aprobación se vincula al contenido exacto del conector y a su manifiesto. La activación recibe los mismos datos inmutables que se verificaron.",
+          "contenido": "$manifiesto = $registro->verificarEditor($paquete);\nif (!($revision->apruebaHuella($manifiesto->huella(), $paquete->huella()))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nif (!($red->admiteDestinos($manifiesto->destinos()))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nif (!($politica->admiteCapacidades($manifiesto->permisos()))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\n$conectores->activar($paquete, $manifiesto);",
+          "referencias": [
+            "https://www.php.net/manual/es/function.in-array.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "La aprobación se vincula al contenido exacto del conector y a su manifiesto. La activación recibe los mismos datos inmutables que se verificaron.",
+          "contenido": "const manifiesto = registro.verificarEditor(paquete);\nif (!revision.apruebaHuella(manifiesto.huella(), paquete.huella())) {\n    throw new Error(\"Operación rechazada\");\n}\nif (!red.admiteDestinos(manifiesto.destinos())) {\n    throw new Error(\"Operación rechazada\");\n}\nif (!politica.admiteCapacidades(manifiesto.permisos())) {\n    throw new Error(\"Operación rechazada\");\n}\nconectores.activar(paquete, manifiesto);",
+          "referencias": [
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/has"
+          ]
+        }
+      }
+    }
+  ]
+}

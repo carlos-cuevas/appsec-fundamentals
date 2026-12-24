@@ -1,0 +1,767 @@
+{
+  "categoria": {
+    "lista": "web",
+    "anio": 2025,
+    "codigo": "A01:2025",
+    "nombre": "Pérdida de control de acceso"
+  },
+  "revision": {
+    "estado": "Revisión técnica completada",
+    "fechaInvestigacion": "2026-12-23",
+    "alcance": "Autorización de funciones y recursos, aislamiento de datos, permisos y límites de acceso en aplicaciones web.",
+    "criterio": "Cada ficha describe una causa y un control preventivo. Se agrupan variantes con la misma corrección. Las referencias CWE complementan la clasificación de OWASP y no representan categorías adicionales.",
+    "variantesAgrupadas": [
+      {
+        "variante": "Navegación directa a funciones restringidas y controles exclusivos de la interfaz",
+        "incluidaEn": "Ejecución de funciones restringidas sin autorización"
+      },
+      {
+        "variante": "Acceso a registros ajenos mediante una clave de base de datos",
+        "incluidaEn": "Acceso a recursos ajenos mediante identificadores directos (IDOR)"
+      },
+      {
+        "variante": "Uso de rutas relativas o absolutas para acceder a otra ubicación",
+        "incluidaEn": "Acceso a archivos fuera del directorio autorizado (path traversal)"
+      }
+    ],
+    "cobertura": "Selección de hallazgos web diferenciados. Las debilidades específicas de plataforma, como el seguimiento de enlaces del sistema de archivos, quedan fuera de este lote."
+  },
+  "hallazgos": [
+    {
+      "nombre": "Ejecución de funciones restringidas sin autorización",
+      "descripcion": "Una función reservada se ejecuta sin comprobar que la persona tenga permiso para realizar esa acción. La aplicación puede ocultar el botón o la página y, aun así, aceptar la operación cuando recibe la solicitud.",
+      "impactoTecnico": "Una cuenta con permisos básicos podría modificar configuraciones, activar procesos o cambiar el estado de recursos reservados a otras funciones. El alcance depende de las operaciones que acepte el servidor.",
+      "recomendaciones": [
+        "Definir un permiso para cada operación restringida y denegar las acciones que carezcan de una regla explícita.",
+        "Comprobar el permiso en el servidor antes de ejecutar la acción, incluso si la interfaz ya limita las opciones disponibles.",
+        "Obtener los permisos de la identidad verificada y de la política vigente. Rechazar la operación cuando falte esa información."
+      ],
+      "referencias": [
+        "https://top10.owasp.org/2025/es/A01_2025-Broken_Access_Control/",
+        "https://cwe.mitre.org/data/definitions/862.html",
+        "https://cwe.mitre.org/data/definitions/425.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "codigo",
+          "contexto": "El servidor verifica un permiso específico antes de iniciar una publicación. La lista procede de la política vigente. Si el resultado es falso, la operación termina sin publicar.",
+          "contenido": "static boolean puedePublicar(Set<String> permisos) {\n    return permisos != null && permisos.contains(\"contenido.publicar\");\n}",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Set.html"
+          ]
+        },
+        "C#": {
+          "tipo": "codigo",
+          "contexto": "El servidor verifica un permiso específico antes de iniciar una publicación. La lista procede de la política vigente. Si el resultado es falso, la operación termina sin publicar.",
+          "contenido": "static bool PuedePublicar(IEnumerable<string>? permisos)\n{\n    return permisos != null &&\n        permisos.Contains(\"contenido.publicar\", StringComparer.Ordinal);\n}",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/system.linq.enumerable.contains",
+            "https://learn.microsoft.com/en-us/dotnet/api/system.stringcomparer.ordinal"
+          ]
+        },
+        "PHP": {
+          "tipo": "codigo",
+          "contexto": "El servidor verifica un permiso específico antes de iniciar una publicación. La lista procede de la política vigente. Si el resultado es falso, la operación termina sin publicar.",
+          "contenido": "function puedePublicar(?array $permisos): bool\n{\n    return in_array('contenido.publicar', $permisos ?? [], true);\n}",
+          "referencias": [
+            "https://www.php.net/manual/es/function.in-array.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "codigo",
+          "contexto": "El servidor verifica un permiso específico antes de iniciar una publicación. La lista procede de la política vigente. Si el resultado es falso, la operación termina sin publicar.",
+          "contenido": "function puedePublicar(permisos: ReadonlySet<string> | null): boolean {\n    return permisos?.has(\"contenido.publicar\") === true;\n}",
+          "referencias": [
+            "https://www.typescriptlang.org/docs/handbook/2/objects",
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/has"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Acceso a recursos ajenos mediante identificadores directos (IDOR)",
+      "descripcion": "El sistema utiliza el identificador recibido para localizar un recurso y omite la comprobación de que la persona puede acceder a ese recurso concreto. Tener permiso para usar la función de consulta puede dar así acceso a registros de otras personas.",
+      "impactoTecnico": "Una persona podría consultar datos ajenos. Cuando la misma omisión afecta a operaciones de escritura, también podría alterar o eliminar recursos fuera de su ámbito.",
+      "recomendaciones": [
+        "Determinar la identidad a partir de la sesión verificada y obtener del sistema la relación de propiedad o el permiso compartido.",
+        "Limitar la consulta o modificación al identificador solicitado y al conjunto de recursos autorizado para la acción.",
+        "Aplicar la misma restricción al descargar, actualizar y eliminar. Los identificadores difíciles de adivinar solo reducen la posibilidad de descubrir un recurso."
+      ],
+      "referencias": [
+        "https://top10.owasp.org/2025/es/A01_2025-Broken_Access_Control/",
+        "https://cwe.mitre.org/data/definitions/639.html",
+        "https://cwe.mitre.org/data/definitions/283.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "codigo",
+          "contexto": "Solo el titular puede consultar el título. El identificador de la persona procede de la sesión. Los registros representan datos de confianza. En almacenamiento persistente se aplican ambos criterios en la propia consulta.",
+          "contenido": "record Documento(long id, long titular, String titulo) {}\n\nstatic Optional<String> buscarTitulo(List<Documento> datos, long id, long persona) {\n    return datos.stream()\n        .filter(d -> d.id() == id && d.titular() == persona)\n        .map(Documento::titulo)\n        .findFirst();\n}",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html",
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Record.html"
+          ]
+        },
+        "C#": {
+          "tipo": "codigo",
+          "contexto": "Solo el titular puede consultar el título. El identificador de la persona procede de la sesión. Los registros representan datos de confianza. En almacenamiento persistente se aplican ambos criterios en la propia consulta.",
+          "contenido": "record Documento(long Id, long Titular, string Titulo);\n\nstatic string? BuscarTitulo(IEnumerable<Documento> datos, long id, long persona)\n{\n    return datos.FirstOrDefault(d => d.Id == id && d.Titular == persona)?.Titulo;\n}",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/system.linq.enumerable.firstordefault?view=net-8.0",
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/record"
+          ]
+        },
+        "PHP": {
+          "tipo": "codigo",
+          "contexto": "Solo el titular puede consultar el título. El identificador de la persona procede de la sesión. Los registros representan datos de confianza. En almacenamiento persistente se aplican ambos criterios en la propia consulta.",
+          "contenido": "function buscarTitulo(array $datos, int $id, int $persona): ?string\n{\n    foreach ($datos as $documento) {\n        if ($documento['id'] === $id && $documento['titular'] === $persona) {\n            return $documento['titulo'];\n        }\n    }\n    return null;\n}",
+          "referencias": [
+            "https://www.php.net/manual/es/control-structures.foreach.php",
+            "https://www.php.net/manual/es/language.operators.comparison.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "codigo",
+          "contexto": "Solo el titular puede consultar el título. El identificador de la persona procede de la sesión. Los registros representan datos de confianza. En almacenamiento persistente se aplican ambos criterios en la propia consulta. Se admiten identificadores enteros dentro del rango seguro de JavaScript.",
+          "contenido": "type Documento = { id: number; titular: number; titulo: string };\n\nfunction buscarTitulo(datos: Documento[], id: number, persona: number) {\n    if (!Number.isSafeInteger(id) || !Number.isSafeInteger(persona)) return undefined;\n    return datos.find(d => d.id === id && d.titular === persona)?.titulo;\n}",
+          "referencias": [
+            "https://www.typescriptlang.org/docs/handbook/2/objects",
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/find",
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isSafeInteger"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Falta de aislamiento de datos entre organizaciones",
+      "descripcion": "Cuando varias organizaciones comparten una aplicación, una consulta puede combinar datos de distintos grupos si omite el ámbito de la organización activa. El problema también afecta a resultados agregados, incluso cuando no se muestran registros individuales.",
+      "impactoTecnico": "Los listados, recuentos o exportaciones pueden revelar actividad de otras organizaciones. Una actualización que use el mismo ámbito incompleto podría modificar datos de varios grupos.",
+      "recomendaciones": [
+        "Obtener la organización activa de un contexto verificado y confirmar que la persona mantiene su pertenencia a ella.",
+        "Incluir la organización en las consultas, agregaciones, claves de caché y tareas en segundo plano que procesen datos compartidos.",
+        "Interrumpir la operación si falta el ámbito autorizado. Aplicar el filtro antes de calcular totales o paginar resultados."
+      ],
+      "referencias": [
+        "https://top10.owasp.org/2025/es/A01_2025-Broken_Access_Control/",
+        "https://cwe.mitre.org/data/definitions/863.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "codigo",
+          "contexto": "El servidor ya verificó la pertenencia y el permiso para consultar el total. Se cuenta una entrada por registro usando su organización de origen. Una organización ausente o inválida interrumpe el cálculo.",
+          "contenido": "static long contarRegistros(List<Long> organizaciones, long activa) {\n    if (activa <= 0) throw new SecurityException();\n    return organizaciones.stream().filter(id -> id != null && id == activa).count();\n}",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html"
+          ]
+        },
+        "C#": {
+          "tipo": "codigo",
+          "contexto": "El servidor ya verificó la pertenencia y el permiso para consultar el total. Se cuenta una entrada por registro usando su organización de origen. Una organización ausente o inválida interrumpe el cálculo.",
+          "contenido": "static int ContarRegistros(IEnumerable<long> organizaciones, long activa)\n{\n    if (activa <= 0) throw new UnauthorizedAccessException();\n    return organizaciones.Count(id => id == activa);\n}",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/system.linq.enumerable.count?view=net-8.0"
+          ]
+        },
+        "PHP": {
+          "tipo": "codigo",
+          "contexto": "El servidor ya verificó la pertenencia y el permiso para consultar el total. Se cuenta una entrada por registro usando su organización de origen. Una organización ausente o inválida interrumpe el cálculo.",
+          "contenido": "function contarRegistros(array $organizaciones, int $activa): int\n{\n    if ($activa <= 0) throw new RuntimeException('Falta la organización');\n    return count(array_filter($organizaciones, fn($id) => is_int($id) && $id === $activa));\n}",
+          "referencias": [
+            "https://www.php.net/manual/es/function.array-filter.php",
+            "https://www.php.net/manual/es/language.operators.comparison.php",
+            "https://www.php.net/manual/es/function.is-int.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "codigo",
+          "contexto": "El servidor ya verificó la pertenencia y el permiso para consultar el total. Se cuenta una entrada por registro usando su organización de origen. Una organización ausente o inválida interrumpe el cálculo.",
+          "contenido": "function contarRegistros(organizaciones: number[], activa: number): number {\n    if (!Number.isSafeInteger(activa) || activa <= 0) {\n        throw new Error(\"Falta la organización\");\n    }\n    return organizaciones.filter(id => id === activa).length;\n}",
+          "referencias": [
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isSafeInteger",
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/filter"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Protección desigual de vías de acceso a una misma operación",
+      "descripcion": "Una operación cuenta con controles en su vía principal, pero otra entrada permite ejecutar la misma acción con menos requisitos. Puede ocurrir al incorporar exportaciones, procesos por lotes o tareas programadas que reutilizan funciones internas.",
+      "impactoTecnico": "Una persona podría obtener el mismo resultado que se le deniega en la vía principal. Si la entrada alternativa procesa varios recursos, la exposición puede extenderse a un conjunto completo.",
+      "recomendaciones": [
+        "Identificar todas las entradas que conducen a la misma operación, incluidas las que se ejecutan sin interacción directa.",
+        "Situar la decisión de autorización en el servicio común y evitar el acceso directo a la función interna sin ese control.",
+        "En trabajos diferidos, conservar la identidad de quien solicita la acción y volver a evaluar sus permisos al ejecutarla."
+      ],
+      "referencias": [
+        "https://top10.owasp.org/2025/es/A01_2025-Broken_Access_Control/",
+        "https://cwe.mitre.org/data/definitions/424.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Testing_Automation_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "codigo",
+          "contexto": "La descarga interactiva y la tarea programada llaman a esta misma función. El permiso se calcula en el servidor al ejecutar el trabajo. La lectura se entrega como función para que los datos se generen solo después de autorizar. Se usa java.util.function.Supplier.",
+          "contenido": "static String exportar(boolean autorizado, Supplier<String> leer) {\n    if (!autorizado) throw new SecurityException();\n    return leer.get();\n}",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Supplier.html"
+          ]
+        },
+        "C#": {
+          "tipo": "codigo",
+          "contexto": "La descarga interactiva y la tarea programada llaman a esta misma función. El permiso se calcula en el servidor al ejecutar el trabajo. La lectura se entrega como función para que los datos se generen solo después de autorizar.",
+          "contenido": "static string Exportar(bool autorizado, Func<string> leer)\n{\n    if (!autorizado) throw new UnauthorizedAccessException();\n    return leer();\n}",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/system.func-1"
+          ]
+        },
+        "PHP": {
+          "tipo": "codigo",
+          "contexto": "La descarga interactiva y la tarea programada llaman a esta misma función. El permiso se calcula en el servidor al ejecutar el trabajo. La lectura se entrega como función para que los datos se generen solo después de autorizar. El permiso es un booleano generado internamente. Se usa strict_types=1. El archivo que llama a la función usa declare(strict_types=1) y valida que los indicadores sean booleanos.",
+          "contenido": "function exportar(bool $autorizado, callable $leer): string\n{\n    if (!$autorizado) throw new RuntimeException('Acceso denegado');\n    return $leer();\n}",
+          "referencias": [
+            "https://www.php.net/manual/es/language.types.callable.php",
+            "https://www.php.net/manual/es/language.types.declarations.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "codigo",
+          "contexto": "La descarga interactiva y la tarea programada llaman a esta misma función. El permiso se calcula en el servidor al ejecutar el trabajo. La lectura se entrega como función para que los datos se generen solo después de autorizar.",
+          "contenido": "function exportar(autorizado: boolean, leer: () => string): string {\n    if (autorizado !== true) throw new Error(\"Acceso denegado\");\n    return leer();\n}",
+          "referencias": [
+            "https://www.typescriptlang.org/docs/handbook/2/functions"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Exposición de campos restringidos en las respuestas",
+      "descripcion": "El sistema entrega un registro completo a quien solo tiene permiso para consultar una parte de él. La interfaz puede mostrar únicamente los campos permitidos mientras la respuesta todavía contiene información reservada.",
+      "impactoTecnico": "Los destinatarios podrían obtener datos personales, notas internas o identificadores reservados. Una copia de la respuesta podría llevar esa información a otros sistemas con un nivel de protección menor.",
+      "recomendaciones": [
+        "Determinar los campos que necesita cada destinatario para la operación autorizada.",
+        "Construir una respuesta específica con los campos permitidos antes de enviar los datos.",
+        "Aplicar la selección también en listas, descargas y exportaciones. Mantener privados los campos nuevos hasta revisar si se pueden divulgar."
+      ],
+      "referencias": [
+        "https://top10.owasp.org/2025/es/A01_2025-Broken_Access_Control/",
+        "https://cwe.mitre.org/data/definitions/201.html",
+        "https://cwe.mitre.org/data/definitions/359.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "codigo",
+          "contexto": "El directorio permite mostrar el alias, pero el correo es privado. Después de autorizar la consulta se crea un objeto nuevo para la respuesta y se serializa únicamente ese objeto.",
+          "contenido": "record Cuenta(String alias, String correo) {}\nrecord VistaPublica(String alias) {}\n\nstatic VistaPublica proyectar(Cuenta cuenta) {\n    return new VistaPublica(cuenta.alias());\n}",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Record.html"
+          ]
+        },
+        "C#": {
+          "tipo": "codigo",
+          "contexto": "El directorio permite mostrar el alias, pero el correo es privado. Después de autorizar la consulta se crea un objeto nuevo para la respuesta y se serializa únicamente ese objeto.",
+          "contenido": "record Cuenta(string Alias, string Correo);\nrecord VistaPublica(string Alias);\n\nstatic VistaPublica Proyectar(Cuenta cuenta)\n{\n    return new VistaPublica(cuenta.Alias);\n}",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/record"
+          ]
+        },
+        "PHP": {
+          "tipo": "codigo",
+          "contexto": "El directorio permite mostrar el alias, pero el correo es privado. Después de autorizar la consulta se crea un objeto nuevo para la respuesta y se serializa únicamente ese objeto.",
+          "contenido": "function proyectar(array $cuenta): array\n{\n    return ['alias' => $cuenta['alias']];\n}",
+          "referencias": [
+            "https://www.php.net/manual/es/language.types.array.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "codigo",
+          "contexto": "El directorio permite mostrar el alias, pero el correo es privado. Después de autorizar la consulta se crea un objeto nuevo para la respuesta y se serializa únicamente ese objeto.",
+          "contenido": "type Cuenta = { alias: string; correo: string };\n\nfunction proyectar(cuenta: Cuenta): { alias: string } {\n    return { alias: cuenta.alias };\n}",
+          "referencias": [
+            "https://www.typescriptlang.org/docs/handbook/2/objects"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Delegación de permisos fuera del alcance autorizado",
+      "descripcion": "Una persona con capacidad para compartir un recurso puede conceder facultades que la política reserva a otros responsables. El fallo aparece cuando se confunde el permiso para utilizar una función con la facultad de otorgarla a terceros.",
+      "impactoTecnico": "Los destinatarios podrían adquirir acceso de escritura, administración o redistribución sin cumplir las condiciones previstas. Los permisos concedidos podrían seguir activos después de que cambie el acceso de quien los otorgó.",
+      "recomendaciones": [
+        "Definir de forma independiente los permisos de uso y los que se pueden delegar sobre cada recurso.",
+        "Verificar el destinatario y el ámbito de la delegación. Rechazar la solicitud completa si incluye un permiso que no se puede conceder.",
+        "Limitar la vigencia de las concesiones y revisar las delegaciones dependientes al retirar el permiso de origen."
+      ],
+      "referencias": [
+        "https://top10.owasp.org/2025/es/A01_2025-Broken_Access_Control/",
+        "https://cwe.mitre.org/data/definitions/732.html",
+        "https://cwe.mitre.org/data/definitions/863.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "codigo",
+          "contexto": "El servidor calcula los permisos delegables para este recurso y destinatario. Cada permiso solicitado debe pertenecer al conjunto. La operación rechaza el lote entero si contiene una concesión no permitida.",
+          "contenido": "static boolean puedeDelegar(Set<String> delegables, Set<String> pedidos) {\n    return !pedidos.isEmpty() && delegables.containsAll(pedidos);\n}",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Set.html"
+          ]
+        },
+        "C#": {
+          "tipo": "codigo",
+          "contexto": "El servidor calcula los permisos delegables para este recurso y destinatario. Cada permiso solicitado debe pertenecer al conjunto. La operación rechaza el lote entero si contiene una concesión no permitida.",
+          "contenido": "static bool PuedeDelegar(string[] delegables, string[] pedidos)\n{\n    return pedidos.Length > 0 &&\n        pedidos.All(p => delegables.Contains(p, StringComparer.Ordinal));\n}",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/system.linq.enumerable.all?view=net-8.0",
+            "https://learn.microsoft.com/en-us/dotnet/api/system.linq.enumerable.contains",
+            "https://learn.microsoft.com/en-us/dotnet/api/system.stringcomparer.ordinal"
+          ]
+        },
+        "PHP": {
+          "tipo": "codigo",
+          "contexto": "El servidor calcula los permisos delegables para este recurso y destinatario. Cada permiso solicitado debe pertenecer al conjunto. La operación rechaza el lote entero si contiene una concesión no permitida.",
+          "contenido": "function puedeDelegar(array $delegables, array $pedidos): bool\n{\n    foreach ($pedidos as $permiso) {\n        if (!is_string($permiso) || !in_array($permiso, $delegables, true)) {\n            return false;\n        }\n    }\n    return count($pedidos) > 0;\n}",
+          "referencias": [
+            "https://www.php.net/manual/es/function.in-array.php",
+            "https://www.php.net/manual/es/control-structures.foreach.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "codigo",
+          "contexto": "El servidor calcula los permisos delegables para este recurso y destinatario. Cada permiso solicitado debe pertenecer al conjunto. La operación rechaza el lote entero si contiene una concesión no permitida. Los permisos solicitados se reciben como una lista JSON de cadenas ya validada.",
+          "contenido": "function puedeDelegar(delegables: ReadonlySet<string>, pedidos: string[]): boolean {\n    if (pedidos.length === 0) return false;\n    for (const permiso of pedidos) {\n        if (typeof permiso !== \"string\" || !delegables.has(permiso)) return false;\n    }\n    return true;\n}",
+          "referencias": [
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for...of",
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/has"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Persistencia del acceso después de revocar permisos",
+      "descripcion": "El sistema continúa aceptando una autorización calculada antes de un cambio de permisos. Puede ocurrir cuando conserva una copia en la sesión o en una caché y la reutiliza sin comprobar si sigue vigente.",
+      "impactoTecnico": "Una persona que cambió de función o dejó un grupo podría seguir consultando información o ejecutando acciones retiradas. El periodo de exposición dura hasta que las decisiones antiguas dejan de aceptarse.",
+      "recomendaciones": [
+        "Invalidar las decisiones guardadas al modificar permisos, desactivar cuentas o cambiar la pertenencia a un grupo.",
+        "Vincular cada decisión a la identidad, al ámbito, al recurso y a la acción. Comprobar su vigencia antes de reutilizarla.",
+        "Cuando falte información actual o la decisión haya caducado, denegar el acceso hasta obtener una nueva evaluación válida."
+      ],
+      "referencias": [
+        "https://top10.owasp.org/2025/es/A01_2025-Broken_Access_Control/",
+        "https://cwe.mitre.org/data/definitions/863.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "codigo",
+          "contexto": "La decisión previa corresponde a la misma persona, organización, acción y recurso. La versión vigente se obtiene de una fuente de confianza y aumenta con cada cambio de permisos. Un resultado falso obliga a detener la operación o evaluarla de nuevo.",
+          "contenido": "record Decision(boolean permitida, long version) {}\n\nstatic boolean reutilizable(Decision previa, long vigente) {\n    return previa != null && previa.permitida()\n        && vigente > 0 && previa.version() == vigente;\n}",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Record.html"
+          ]
+        },
+        "C#": {
+          "tipo": "codigo",
+          "contexto": "La decisión previa corresponde a la misma persona, organización, acción y recurso. La versión vigente se obtiene de una fuente de confianza y aumenta con cada cambio de permisos. Un resultado falso obliga a detener la operación o evaluarla de nuevo.",
+          "contenido": "record Decision(bool Permitida, long Version);\n\nstatic bool Reutilizable(Decision? previa, long vigente)\n{\n    return previa is { Permitida: true }\n        && vigente > 0 && previa.Version == vigente;\n}",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/record"
+          ]
+        },
+        "PHP": {
+          "tipo": "codigo",
+          "contexto": "La decisión previa corresponde a la misma persona, organización, acción y recurso. La versión vigente se obtiene de una fuente de confianza y aumenta con cada cambio de permisos. Un resultado falso obliga a detener la operación o evaluarla de nuevo.",
+          "contenido": "function reutilizable(?array $previa, int $vigente): bool\n{\n    return ($previa['permitida'] ?? false) === true\n        && $vigente > 0\n        && ($previa['version'] ?? null) === $vigente;\n}",
+          "referencias": [
+            "https://www.php.net/manual/es/language.operators.comparison.php",
+            "https://www.php.net/manual/es/language.types.array.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "codigo",
+          "contexto": "La decisión previa corresponde a la misma persona, organización, acción y recurso. La versión vigente se obtiene de una fuente de confianza y aumenta con cada cambio de permisos. Un resultado falso obliga a detener la operación o evaluarla de nuevo.",
+          "contenido": "type Decision = { permitida: boolean; version: number };\n\nfunction reutilizable(previa: Decision | null, vigente: number): boolean {\n    return previa?.permitida === true && Number.isSafeInteger(vigente)\n        && vigente > 0 && previa.version === vigente;\n}",
+          "referencias": [
+            "https://www.typescriptlang.org/docs/handbook/2/objects",
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isSafeInteger"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Falsificación de solicitudes entre sitios (CSRF)",
+      "descripcion": "Una aplicación acepta cambios usando credenciales que el navegador adjunta automáticamente, sin comprobar que la solicitud se originó en una interacción válida con la aplicación. Así puede procesar una acción iniciada desde otro sitio con la sesión de la persona.",
+      "impactoTecnico": "Se podrían modificar preferencias, enviar solicitudes o confirmar operaciones con los permisos de la sesión activa. Los registros de actividad podrían atribuir el cambio a la persona afectada.",
+      "recomendaciones": [
+        "Usar la protección contra CSRF del entorno de desarrollo para todas las operaciones que cambien el estado y evitar cambios mediante solicitudes de consulta.",
+        "Cuando se use una sesión en el servidor, emitir un valor aleatorio vinculado a ella y exigir que se devuelva en el cuerpo o en una cabecera específica. Rechazar valores ausentes o incorrectos antes de modificar datos.",
+        "Mantener ese valor fuera de las URL y los registros. Complementar la protección con restricciones de envío de cookies y comprobaciones del origen."
+      ],
+      "referencias": [
+        "https://top10.owasp.org/2025/es/A01_2025-Broken_Access_Control/",
+        "https://cwe.mitre.org/data/definitions/352.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "codigo",
+          "contexto": "El servidor conserva 32 bytes aleatorios por sesión. La capa de entrada decodifica estrictamente el valor enviado en una cabecera y rechaza formatos inválidos. La comparación se realiza antes de cualquier cambio. Se utiliza java.security.MessageDigest.",
+          "contenido": "static boolean csrfValido(byte[] esperado, byte[] recibido) {\n    return esperado != null && recibido != null\n        && esperado.length == 32 && recibido.length == 32\n        && MessageDigest.isEqual(esperado, recibido);\n}",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/security/MessageDigest.html"
+          ]
+        },
+        "C#": {
+          "tipo": "codigo",
+          "contexto": "El servidor conserva 32 bytes aleatorios por sesión. La capa de entrada decodifica estrictamente el valor enviado en una cabecera y rechaza formatos inválidos. La comparación se realiza antes de cualquier cambio. CryptographicOperations pertenece a System.Security.Cryptography.",
+          "contenido": "static bool CsrfValido(byte[]? esperado, byte[]? recibido)\n{\n    return esperado?.Length == 32 && recibido?.Length == 32\n        && CryptographicOperations.FixedTimeEquals(esperado, recibido);\n}",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.cryptographicoperations.fixedtimeequals?view=net-8.0"
+          ]
+        },
+        "PHP": {
+          "tipo": "codigo",
+          "contexto": "El servidor conserva 32 bytes aleatorios por sesión. La capa de entrada decodifica estrictamente el valor enviado en una cabecera y rechaza formatos inválidos. La comparación se realiza antes de cualquier cambio.",
+          "contenido": "function csrfValido(?string $esperado, ?string $recibido): bool\n{\n    return $esperado !== null && $recibido !== null\n        && strlen($esperado) === 32 && strlen($recibido) === 32\n        && hash_equals($esperado, $recibido);\n}",
+          "referencias": [
+            "https://www.php.net/manual/es/function.hash-equals.php",
+            "https://www.php.net/manual/es/function.strlen.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "codigo",
+          "contexto": "El servidor conserva 32 bytes aleatorios por sesión. La capa de entrada decodifica estrictamente el valor enviado en una cabecera y rechaza formatos inválidos. La comparación se realiza antes de cualquier cambio. Ejemplo para Node.js.",
+          "contenido": "import { timingSafeEqual } from \"node:crypto\";\n\nfunction csrfValido(esperado: Buffer | null, recibido: Buffer | null): boolean {\n    return esperado?.length === 32 && recibido?.length === 32\n        && timingSafeEqual(esperado, recibido);\n}",
+          "referencias": [
+            "https://nodejs.org/docs/latest-v24.x/api/crypto.html#cryptotimingsafeequala-b",
+            "https://nodejs.org/api/buffer.html"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Solicitudes del servidor a destinos no autorizados (SSRF)",
+      "descripcion": "Una función que consulta recursos externos permite que quien la utiliza elija destinos fuera del alcance previsto. El servidor realiza la conexión desde su propio entorno y puede disponer de acceso a servicios que la persona solicitante no tiene.",
+      "impactoTecnico": "El servidor podría comunicar información a terceros o acceder a servicios de uso interno. Si devuelve el resultado de la consulta, también podría divulgar datos reservados.",
+      "recomendaciones": [
+        "Cuando los destinos se conocen de antemano, recibir una clave de servicio y resolverla mediante un catálogo cerrado bajo control del servidor.",
+        "Restringir los protocolos, destinos y puertos de salida en la aplicación y en la red. Rechazar cualquier destino que no esté autorizado.",
+        "Construir la dirección de destino exclusivamente con información aprobada por el servidor y limitar las credenciales de salida al servicio seleccionado."
+      ],
+      "referencias": [
+        "https://top10.owasp.org/2025/es/A01_2025-Broken_Access_Control/",
+        "https://cwe.mitre.org/data/definitions/918.html",
+        "https://cwe.mitre.org/data/definitions/441.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "codigo",
+          "contexto": "El servicio solo consulta un catálogo previamente aprobado. El cliente de red utiliza exclusivamente la dirección devuelta, sin concatenar datos externos ni seguir redirecciones. Una clave desconocida impide la conexión. Se utiliza java.net.URI.",
+          "contenido": "static URI destinoServicio(String servicio) {\n    if (!\"catalogo\".equals(servicio)) throw new IllegalArgumentException();\n    return URI.create(\"https://datos.example.org/v1/catalogo\");\n}",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/net/URI.html",
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html"
+          ]
+        },
+        "C#": {
+          "tipo": "codigo",
+          "contexto": "El servicio solo consulta un catálogo previamente aprobado. El cliente de red utiliza exclusivamente la dirección devuelta, sin concatenar datos externos ni seguir redirecciones. Una clave desconocida impide la conexión.",
+          "contenido": "static Uri DestinoServicio(string servicio) => servicio switch\n{\n    \"catalogo\" => new Uri(\"https://datos.example.org/v1/catalogo\"),\n    _ => throw new ArgumentException()\n};",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/system.uri?view=net-8.0",
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/switch-expression"
+          ]
+        },
+        "PHP": {
+          "tipo": "codigo",
+          "contexto": "El servicio solo consulta un catálogo previamente aprobado. El cliente de red utiliza exclusivamente la dirección devuelta, sin concatenar datos externos ni seguir redirecciones. Una clave desconocida impide la conexión.",
+          "contenido": "function destinoServicio(string $servicio): string\n{\n    return match ($servicio) {\n        'catalogo' => 'https://datos.example.org/v1/catalogo',\n        default => throw new InvalidArgumentException(),\n    };\n}",
+          "referencias": [
+            "https://www.php.net/manual/es/control-structures.match.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "codigo",
+          "contexto": "El servicio solo consulta un catálogo previamente aprobado. El cliente de red utiliza exclusivamente la dirección devuelta, sin concatenar datos externos ni seguir redirecciones. Una clave desconocida impide la conexión.",
+          "contenido": "function destinoServicio(servicio: string): URL {\n    if (servicio !== \"catalogo\") throw new Error(\"Servicio no permitido\");\n    return new URL(\"https://datos.example.org/v1/catalogo\");\n}",
+          "referencias": [
+            "https://nodejs.org/api/url.html",
+            "https://www.typescriptlang.org/docs/handbook/2/narrowing"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Redirección a destinos externos no autorizados",
+      "descripcion": "El sistema utiliza un destino proporcionado por la persona solicitante para decidir a qué ubicación enviará el navegador. La redirección permite salir del conjunto de páginas previsto por la aplicación.",
+      "impactoTecnico": "Un enlace que comienza en un sitio de confianza podría conducir a una página ajena. Si la aplicación transfiere parámetros a la nueva ubicación, también podría divulgar información del flujo original.",
+      "recomendaciones": [
+        "Representar los destinos permitidos mediante claves que el servidor traduzca a rutas internas fijas.",
+        "Definir una página local segura para claves desconocidas y evitar copiar parámetros sensibles a la dirección de destino.",
+        "Comprobar los permisos en la página de llegada aunque el flujo anterior ya haya validado a la persona."
+      ],
+      "referencias": [
+        "https://top10.owasp.org/2025/es/A01_2025-Broken_Access_Control/",
+        "https://cwe.mitre.org/data/definitions/601.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Unvalidated_Redirects_and_Forwards_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "codigo",
+          "contexto": "La aplicación admite dos destinos tras completar una operación. Las claves desconocidas llevan a la portada. La respuesta usa directamente la ruta devuelta y no incorpora datos adicionales de la solicitud. Se compara cada clave completa de forma sensible a mayúsculas y minúsculas.",
+          "contenido": "static String rutaRetorno(String clave) {\n    if (\"perfil\".equals(clave)) return \"/perfil\";\n    if (\"panel\".equals(clave)) return \"/panel\";\n    return \"/\";\n}",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html"
+          ]
+        },
+        "C#": {
+          "tipo": "codigo",
+          "contexto": "La aplicación admite dos destinos tras completar una operación. Las claves desconocidas llevan a la portada. La respuesta usa directamente la ruta devuelta y no incorpora datos adicionales de la solicitud.",
+          "contenido": "static string RutaRetorno(string? clave) => clave switch\n{\n    \"perfil\" => \"/perfil\",\n    \"panel\" => \"/panel\",\n    _ => \"/\"\n};",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/switch-expression"
+          ]
+        },
+        "PHP": {
+          "tipo": "codigo",
+          "contexto": "La aplicación admite dos destinos tras completar una operación. Las claves desconocidas llevan a la portada. La respuesta usa directamente la ruta devuelta y no incorpora datos adicionales de la solicitud.",
+          "contenido": "function rutaRetorno(?string $clave): string\n{\n    return match ($clave) {\n        'perfil' => '/perfil',\n        'panel' => '/panel',\n        default => '/',\n    };\n}",
+          "referencias": [
+            "https://www.php.net/manual/es/control-structures.match.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "codigo",
+          "contexto": "La aplicación admite dos destinos tras completar una operación. Las claves desconocidas llevan a la portada. La respuesta usa directamente la ruta devuelta y no incorpora datos adicionales de la solicitud.",
+          "contenido": "function rutaRetorno(clave: string | null): string {\n    switch (clave) {\n        case \"perfil\": return \"/perfil\";\n        case \"panel\": return \"/panel\";\n        default: return \"/\";\n    }\n}",
+          "referencias": [
+            "https://www.typescriptlang.org/docs/handbook/2/narrowing"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Acceso a archivos fuera del directorio autorizado (path traversal)",
+      "descripcion": "Una operación combina una ubicación de almacenamiento con un nombre o una ruta externa sin limitar el resultado al directorio autorizado. La referencia puede acabar designando un archivo distinto del que corresponde a la operación.",
+      "impactoTecnico": "Según los permisos del proceso, podrían leerse archivos privados o modificarse datos fuera de la ubicación prevista. Una escritura en un archivo de configuración podría alterar el funcionamiento del servicio.",
+      "recomendaciones": [
+        "Aceptar un identificador de archivo y resolver su ubicación a partir de una base fija y un nombre generado por el servidor.",
+        "Restringir el formato del identificador completo y rechazar rutas absolutas, separadores y componentes de navegación.",
+        "Verificar el permiso sobre el archivo. Impedir que terceros creen enlaces o sustituyan entradas dentro del directorio y sus antecesores."
+      ],
+      "referencias": [
+        "https://top10.owasp.org/2025/es/A01_2025-Broken_Access_Control/",
+        "https://cwe.mitre.org/data/definitions/22.html",
+        "https://cwe.mitre.org/data/definitions/23.html",
+        "https://cwe.mitre.org/data/definitions/36.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html",
+        "https://owasp.org/www-community/attacks/Path_Traversal"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "codigo",
+          "contexto": "El archivo ya fue autorizado. Su clave consta de 32 caracteres hexadecimales en minúscula. La carpeta base es absoluta, está bajo control exclusivo del servicio y no admite enlaces creados por terceros. Se construye un único nombre de archivo. Se utiliza java.nio.file.Path.",
+          "contenido": "static Path rutaArchivo(Path base, String clave) {\n    if (!clave.matches(\"[0-9a-f]{32}\")) throw new IllegalArgumentException();\n    return base.resolve(clave + \".bin\");\n}",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html",
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/regex/Pattern.html"
+          ]
+        },
+        "C#": {
+          "tipo": "codigo",
+          "contexto": "El archivo ya fue autorizado. Su clave consta de 32 caracteres hexadecimales en minúscula. La carpeta base es absoluta, está bajo control exclusivo del servicio y no admite enlaces creados por terceros. Se construye un único nombre de archivo. Se usan System.IO y System.Text.RegularExpressions.",
+          "contenido": "static string RutaArchivo(string carpeta, string clave)\n{\n    if (!Regex.IsMatch(clave, @\"\\A[0-9a-f]{32}\\z\"))\n        throw new ArgumentException();\n    return Path.Combine(carpeta, clave + \".bin\");\n}",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/system.io.path.combine",
+            "https://learn.microsoft.com/en-us/dotnet/api/system.text.regularexpressions.regex.ismatch?view=net-8.0"
+          ]
+        },
+        "PHP": {
+          "tipo": "codigo",
+          "contexto": "El archivo ya fue autorizado. Su clave consta de 32 caracteres hexadecimales en minúscula. La carpeta base es absoluta, está bajo control exclusivo del servicio y no admite enlaces creados por terceros. Se construye un único nombre de archivo.",
+          "contenido": "function rutaArchivo(string $base, string $clave): string\n{\n    if (preg_match('/\\A[0-9a-f]{32}\\z/', $clave) !== 1) {\n        throw new InvalidArgumentException();\n    }\n    return $base . DIRECTORY_SEPARATOR . $clave . '.bin';\n}",
+          "referencias": [
+            "https://www.php.net/manual/es/function.preg-match.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "codigo",
+          "contexto": "El archivo ya fue autorizado. Su clave consta de 32 caracteres hexadecimales en minúscula. La carpeta base es absoluta, está bajo control exclusivo del servicio y no admite enlaces creados por terceros. Se construye un único nombre de archivo. Ejemplo para Node.js.",
+          "contenido": "import { join } from \"node:path\";\n\nfunction rutaArchivo(base: string, clave: string): string {\n    if (typeof clave !== \"string\" || clave.length !== 32 || /[^0-9a-f]/.test(clave)) {\n        throw new Error(\"Clave de archivo inválida\");\n    }\n    return join(base, clave + \".bin\");\n}",
+          "referencias": [
+            "https://nodejs.org/api/path.html",
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/test"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Almacenamiento de archivos privados en ubicaciones públicas",
+      "descripcion": "Un archivo que requiere autorización se guarda en una ubicación que el servidor publica directamente. Aunque la página de descarga compruebe los permisos, la entrega estática del archivo queda fuera de esa comprobación.",
+      "impactoTecnico": "Una persona que conozca la ubicación podría recuperar informes, documentos o copias de respaldo sin pasar por la aplicación. Los archivos podrían seguir disponibles tras retirar los permisos de consulta.",
+      "recomendaciones": [
+        "Separar el almacenamiento privado de las carpetas publicadas y de los espacios con lectura anónima.",
+        "Crear archivos con nombres internos y permisos restrictivos en una ubicación administrada por el servicio.",
+        "Entregar los archivos a través de una operación que compruebe el acceso al recurso y evitar publicar su ubicación física."
+      ],
+      "referencias": [
+        "https://top10.owasp.org/2025/es/A01_2025-Broken_Access_Control/",
+        "https://cwe.mitre.org/data/definitions/219.html",
+        "https://cwe.mitre.org/data/definitions/552.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "codigo",
+          "contexto": "El servicio recibe por configuración una carpeta privada ya creada fuera del directorio web, sin acceso de terceros y con permisos de creación restrictivos. Se reserva un archivo vacío nuevo, sin reutilizar rutas. Si la carpeta no existe, se interrumpe la operación. Se usan java.nio.file y java.io.IOException.",
+          "contenido": "static Path reservarPrivado(Path carpeta) throws IOException {\n    return Files.createTempFile(carpeta, \"informe-\", \".bin\");\n}",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Files.html",
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html"
+          ]
+        },
+        "C#": {
+          "tipo": "codigo",
+          "contexto": "El servicio recibe por configuración una carpeta privada ya creada fuera del directorio web, sin acceso de terceros y con permisos de creación restrictivos. Se reserva un archivo vacío nuevo, sin reutilizar rutas. Si la carpeta no existe, se interrumpe la operación.",
+          "contenido": "static string ReservarPrivado(string carpeta)\n{\n    string ruta = Path.Combine(carpeta, Guid.NewGuid().ToString(\"N\") + \".bin\");\n    using var archivo = new FileStream(ruta, FileMode.CreateNew, FileAccess.Write);\n    return ruta;\n}",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/system.guid.newguid",
+            "https://learn.microsoft.com/en-us/dotnet/api/system.io.filemode?view=net-8.0",
+            "https://learn.microsoft.com/en-us/dotnet/api/system.io.filestream",
+            "https://learn.microsoft.com/en-us/dotnet/api/system.io.path.combine"
+          ]
+        },
+        "PHP": {
+          "tipo": "codigo",
+          "contexto": "El servicio recibe por configuración una carpeta privada ya creada fuera del directorio web, sin acceso de terceros y con permisos de creación restrictivos. Se reserva un archivo vacío nuevo, sin reutilizar rutas. Si la carpeta no existe, se interrumpe la operación. La configuración del servicio impide mostrar al usuario avisos del sistema de archivos.",
+          "contenido": "function reservarPrivado(string $carpeta): string\n{\n    $ruta = $carpeta . DIRECTORY_SEPARATOR . bin2hex(random_bytes(16)) . '.bin';\n    $archivo = fopen($ruta, 'xb');\n    if ($archivo === false) throw new RuntimeException('No se pudo crear el archivo');\n    fclose($archivo);\n    return $ruta;\n}",
+          "referencias": [
+            "https://www.php.net/manual/es/function.fopen.php",
+            "https://www.php.net/manual/es/function.random-bytes.php",
+            "https://www.php.net/manual/es/function.bin2hex.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "codigo",
+          "contexto": "El servicio recibe por configuración una carpeta privada ya creada fuera del directorio web, sin acceso de terceros y con permisos de creación restrictivos. Se reserva un archivo vacío nuevo, sin reutilizar rutas. Si la carpeta no existe, se interrumpe la operación. Ejemplo para Node.js en un sistema con permisos POSIX.",
+          "contenido": "import { randomUUID } from \"node:crypto\";\nimport { writeFileSync } from \"node:fs\";\nimport { join } from \"node:path\";\n\nfunction reservarPrivado(carpeta: string): string {\n    const ruta = join(carpeta, randomUUID() + \".bin\");\n    writeFileSync(ruta, \"\", { flag: \"wx\", mode: 0o600 });\n    return ruta;\n}",
+          "referencias": [
+            "https://nodejs.org/api/fs.html",
+            "https://nodejs.org/docs/latest-v24.x/api/crypto.html#cryptorandomuuidoptions",
+            "https://nodejs.org/api/path.html"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Divulgación de archivos mediante listados de directorios",
+      "descripcion": "El sistema permite enumerar el contenido de una carpeta sin determinar qué entradas pueden anunciarse a la persona solicitante. Los nombres y metadatos quedan expuestos incluso cuando la descarga individual exige permisos.",
+      "impactoTecnico": "El listado podría revelar la existencia de documentos, nombres de personas o proyectos, fechas de actividad y versiones internas. Esa información puede ser confidencial por sí misma.",
+      "recomendaciones": [
+        "Desactivar la generación automática de índices de directorios en los servidores que distribuyen contenido.",
+        "Generar los listados a partir de un inventario autorizado y excluir las entradas sin una decisión explícita de visibilidad.",
+        "Publicar solo los metadatos necesarios y comprobar por separado los permisos de descarga de cada archivo."
+      ],
+      "referencias": [
+        "https://top10.owasp.org/2025/es/A01_2025-Broken_Access_Control/",
+        "https://cwe.mitre.org/data/definitions/548.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "codigo",
+          "contexto": "El índice automático del servidor está desactivado. El listado se construye a partir de un inventario interno cuya marca de visibilidad se calcula para la persona actual. Solo se devuelven los nombres autorizados.",
+          "contenido": "record Entrada(String nombre, boolean visible) {}\n\nstatic List<String> listarNombres(List<Entrada> inventario) {\n    return inventario.stream()\n        .filter(Entrada::visible)\n        .map(Entrada::nombre)\n        .toList();\n}",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html",
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Record.html"
+          ]
+        },
+        "C#": {
+          "tipo": "codigo",
+          "contexto": "El índice automático del servidor está desactivado. El listado se construye a partir de un inventario interno cuya marca de visibilidad se calcula para la persona actual. Solo se devuelven los nombres autorizados.",
+          "contenido": "record Entrada(string Nombre, bool Visible);\n\nstatic string[] ListarNombres(IEnumerable<Entrada> inventario)\n{\n    return inventario.Where(e => e.Visible).Select(e => e.Nombre).ToArray();\n}",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/system.linq.enumerable.where?view=net-8.0",
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/record"
+          ]
+        },
+        "PHP": {
+          "tipo": "codigo",
+          "contexto": "El índice automático del servidor está desactivado. El listado se construye a partir de un inventario interno cuya marca de visibilidad se calcula para la persona actual. Solo se devuelven los nombres autorizados.",
+          "contenido": "function listarNombres(array $inventario): array\n{\n    $nombres = [];\n    foreach ($inventario as $entrada) {\n        if (($entrada['visible'] ?? false) === true) {\n            $nombres[] = $entrada['nombre'];\n        }\n    }\n    return $nombres;\n}",
+          "referencias": [
+            "https://www.php.net/manual/es/control-structures.foreach.php",
+            "https://www.php.net/manual/es/language.operators.comparison.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "codigo",
+          "contexto": "El índice automático del servidor está desactivado. El listado se construye a partir de un inventario interno cuya marca de visibilidad se calcula para la persona actual. Solo se devuelven los nombres autorizados.",
+          "contenido": "type Entrada = { nombre: string; visible: boolean };\n\nfunction listarNombres(inventario: Entrada[]): string[] {\n    return inventario.filter(e => e.visible === true).map(e => e.nombre);\n}",
+          "referencias": [
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/filter",
+            "https://www.typescriptlang.org/docs/handbook/2/objects"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Permisos iniciales excesivos en recursos nuevos",
+      "descripcion": "El proceso de creación concede acceso a más personas de las previstas por la política. Un recurso puede quedar compartido automáticamente por una plantilla o por la herencia de permisos de su ubicación inicial.",
+      "impactoTecnico": "Personas ajenas podrían leer o modificar datos desde el instante de creación. Corregir los permisos más tarde no recupera la información que ya se consultó o copió.",
+      "recomendaciones": [
+        "Definir para cada tipo de recurso el conjunto mínimo de destinatarios y acciones iniciales.",
+        "Establecer los permisos junto con la creación del recurso, sin intervalos de acceso público. Revisar las reglas de herencia de la ubicación de destino.",
+        "Exigir una decisión explícita para ampliar el acceso y rechazar la creación cuando no se pueda identificar al responsable."
+      ],
+      "referencias": [
+        "https://top10.owasp.org/2025/es/A01_2025-Broken_Access_Control/",
+        "https://cwe.mitre.org/data/definitions/276.html",
+        "https://cwe.mitre.org/data/definitions/732.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "codigo",
+          "contexto": "Los borradores nuevos se mantienen privados. La operación de creación guarda esta lista de lectores junto con el borrador y no hereda otras concesiones. El titular procede de la identidad verificada en el servidor.",
+          "contenido": "static Set<Long> lectoresIniciales(long titular) {\n    if (titular <= 0) throw new IllegalArgumentException();\n    return Set.of(titular);\n}",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Set.html"
+          ]
+        },
+        "C#": {
+          "tipo": "codigo",
+          "contexto": "Los borradores nuevos se mantienen privados. La operación de creación guarda esta lista de lectores junto con el borrador y no hereda otras concesiones. El titular procede de la identidad verificada en el servidor.",
+          "contenido": "static HashSet<long> LectoresIniciales(long titular)\n{\n    if (titular <= 0) throw new ArgumentException();\n    return new HashSet<long> { titular };\n}",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.hashset-1"
+          ]
+        },
+        "PHP": {
+          "tipo": "codigo",
+          "contexto": "Los borradores nuevos se mantienen privados. La operación de creación guarda esta lista de lectores junto con el borrador y no hereda otras concesiones. El titular procede de la identidad verificada en el servidor.",
+          "contenido": "function lectoresIniciales(int $titular): array\n{\n    if ($titular <= 0) throw new InvalidArgumentException();\n    return [$titular];\n}",
+          "referencias": [
+            "https://www.php.net/manual/es/language.types.array.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "codigo",
+          "contexto": "Los borradores nuevos se mantienen privados. La operación de creación guarda esta lista de lectores junto con el borrador y no hereda otras concesiones. El titular procede de la identidad verificada en el servidor.",
+          "contenido": "function lectoresIniciales(titular: number): ReadonlySet<number> {\n    if (!Number.isSafeInteger(titular) || titular <= 0) {\n        throw new Error(\"Falta el titular\");\n    }\n    return new Set([titular]);\n}",
+          "referencias": [
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isSafeInteger",
+            "https://www.typescriptlang.org/docs/handbook/2/objects"
+          ]
+        }
+      }
+    }
+  ]
+}

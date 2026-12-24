@@ -1,0 +1,173 @@
+{
+  "categoria": {
+    "lista": "moviles",
+    "anio": 2024,
+    "codigo": "M8",
+    "nombre": "Configuración de seguridad incorrecta"
+  },
+  "revision": {
+    "estado": "Revisión técnica completada",
+    "fechaInvestigacion": "2026-12-23",
+    "alcance": "Configuración efectiva de componentes, entornos y permisos entre aplicaciones.",
+    "criterio": "Cada ficha pertenece a esta categoría. Las referencias generales documentan la debilidad y las de cada lenguaje respaldan el ejemplo. En el pseudocódigo, las operaciones de dominio representan servicios de la aplicación.",
+    "variantesAgrupadas": []
+  },
+  "hallazgos": [
+    {
+      "nombre": "Componentes internos accesibles desde otras aplicaciones",
+      "descripcion": "Un componente destinado a intercambios internos queda registrado como público en la configuración de distribución sin una necesidad funcional.",
+      "impactoTecnico": "Otras aplicaciones podrían iniciar procesos internos o consultar información mediante canales que se suponían privados.",
+      "recomendaciones": [
+        "Declarar privados los componentes de uso interno.",
+        "Limitar las excepciones a interfaces documentadas con permisos explícitos.",
+        "Verificar la configuración efectiva después de combinar todas las variantes."
+      ],
+      "referencias": [
+        "https://owasp.github.io/www-project-mobile-top-10/2023-risks/m8-security-misconfiguration.html",
+        "https://mas.owasp.org/MASVS/controls/MASVS-PLATFORM-1/",
+        "https://cwe.mitre.org/data/definitions/926.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "codigo",
+          "contexto": "El control de compilación examina un componente reservado a la propia aplicación. Rechaza también permisos temporales de acceso externo no previstos.",
+          "contenido": "static boolean componentePrivado(boolean exportado, boolean accesoTemporalExterno) {\n    return !exportado\n        && !accesoTemporalExterno;\n}",
+          "referencias": [
+            "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/op2.html",
+            "https://developer.android.com/build/manage-manifests"
+          ]
+        },
+        "C#": {
+          "tipo": "codigo",
+          "contexto": "El control de compilación examina un componente reservado a la propia aplicación. Rechaza también permisos temporales de acceso externo no previstos.",
+          "contenido": "static bool ComponentePrivado(bool exportado, bool accesoTemporalExterno) {\n    return !exportado\n        && !accesoTemporalExterno;\n}",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/boolean-logical-operators",
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/comparison-operators"
+          ]
+        },
+        "PHP": {
+          "tipo": "codigo",
+          "contexto": "El control de compilación examina un componente reservado a la propia aplicación. Rechaza también permisos temporales de acceso externo no previstos. El archivo que llama a la función usa declare(strict_types=1) y valida que los indicadores sean booleanos.",
+          "contenido": "function componentePrivado(bool $exportado, bool $accesoTemporalExterno): bool {\n    return !$exportado\n        && !$accesoTemporalExterno;\n}",
+          "referencias": [
+            "https://www.php.net/manual/es/language.operators.comparison.php",
+            "https://www.php.net/manual/es/language.operators.logical.php",
+            "https://www.php.net/manual/es/language.types.declarations.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "codigo",
+          "contexto": "El control de compilación examina un componente reservado a la propia aplicación. Rechaza también permisos temporales de acceso externo no previstos.",
+          "contenido": "function componentePrivado(exportado: boolean, accesoTemporalExterno: boolean): boolean {\n    return exportado === false\n        && accesoTemporalExterno === false;\n}",
+          "referencias": [
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Strict_equality",
+            "https://www.typescriptlang.org/docs/handbook/2/narrowing"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Configuración publicada con canales de prueba habilitados",
+      "descripcion": "La variante entregada a las personas conserva selectores de entorno o servicios de prueba capaces de modificar el comportamiento normal de la aplicación.",
+      "impactoTecnico": "Los datos reales podrían enviarse a sistemas de prueba o quedar asociados a un flujo con controles reducidos.",
+      "recomendaciones": [
+        "Separar recursos y valores de cada variante.",
+        "Fijar los destinos autorizados de producción al generar la entrega.",
+        "Excluir selectores de entorno y proveedores simulados del paquete firmado."
+      ],
+      "referencias": [
+        "https://owasp.github.io/www-project-mobile-top-10/2023-risks/m8-security-misconfiguration.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Infrastructure_as_Code_Security_Cheat_Sheet.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/CI_CD_Security_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El verificador inspecciona el paquete ensamblado. Los destinos efectivos se comparan con el registro independiente de servicios de producción.",
+          "contenido": "var config = paquete.leerConfiguracionFinal();\nif (!produccion.admiteTodos(config.destinos())) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nif (!(config.selectoresDeEntorno() == 0)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nif (!(config.proveedoresSimulados() == 0)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\npublicacion.aprobar(paquete);",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Set.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El verificador inspecciona el paquete ensamblado. Los destinos efectivos se comparan con el registro independiente de servicios de producción.",
+          "contenido": "var config = paquete.LeerConfiguracionFinal();\nif (!produccion.AdmiteTodos(config.Destinos())) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nif (!(config.SelectoresDeEntorno() == 0)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nif (!(config.ProveedoresSimulados() == 0)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\npublicacion.Aprobar(paquete);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.hashset-1.issubsetof"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El verificador inspecciona el paquete ensamblado. Los destinos efectivos se comparan con el registro independiente de servicios de producción. La comparación de identificadores usa tipos y valores estrictos.",
+          "contenido": "$config = $paquete->leerConfiguracionFinal();\nif (!($produccion->admiteTodos($config->destinos()))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nif (!($config->selectoresDeEntorno() === 0)) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nif (!($config->proveedoresSimulados() === 0)) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\n$publicacion->aprobar($paquete);",
+          "referencias": [
+            "https://www.php.net/manual/es/function.in-array.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El verificador inspecciona el paquete ensamblado. Los destinos efectivos se comparan con el registro independiente de servicios de producción.",
+          "contenido": "const config = paquete.leerConfiguracionFinal();\nif (!produccion.admiteTodos(config.destinos())) {\n    throw new Error(\"Operación rechazada\");\n}\nif (!(config.selectoresDeEntorno() === 0)) {\n    throw new Error(\"Operación rechazada\");\n}\nif (!(config.proveedoresSimulados() === 0)) {\n    throw new Error(\"Operación rechazada\");\n}\npublicacion.aprobar(paquete);",
+          "referencias": [
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/has"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Permisos temporales de archivos compartidos demasiado amplios",
+      "descripcion": "Al compartir un archivo, la configuración concede a otra aplicación acceso de escritura o a una carpeta completa cuando solo se necesita una lectura puntual.",
+      "impactoTecnico": "La aplicación receptora podría conservar acceso a documentos posteriores o alterar el archivo original.",
+      "recomendaciones": [
+        "Emitir una referencia para un único elemento.",
+        "Restringir el permiso a lectura y al destinatario elegido.",
+        "Revocar la concesión al completar el intercambio o superar el plazo."
+      ],
+      "referencias": [
+        "https://owasp.github.io/www-project-mobile-top-10/2023-risks/m8-security-misconfiguration.html",
+        "https://mas.owasp.org/MASVS/controls/MASVS-PLATFORM-1/",
+        "https://cwe.mitre.org/data/definitions/732.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El intermediario del sistema concede acceso al documento seleccionado sin exponer su carpeta. La concesión caduca aunque el receptor no confirme la lectura.",
+          "contenido": "var referencia = archivos.referenciaIndividual(documento);\nvar permiso = sistema.concederLecturaTemporal(receptor, referencia, plazo);\nreturn intercambio.enviarYRevocarAlFinalizar(receptor, permiso);",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Files.html",
+            "https://developer.android.com/training/secure-file-sharing"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El intermediario del sistema concede acceso al documento seleccionado sin exponer su carpeta. La concesión caduca aunque el receptor no confirme la lectura. Las operaciones del dispositivo representan un adaptador nativo.",
+          "contenido": "var referencia = archivos.ReferenciaIndividual(documento);\nvar permiso = sistema.ConcederLecturaTemporal(receptor, referencia, plazo);\nreturn intercambio.EnviarYRevocarAlFinalizar(receptor, permiso);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/standard/io/",
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/interface"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El intermediario del sistema concede acceso al documento seleccionado sin exponer su carpeta. La concesión caduca aunque el receptor no confirme la lectura. Las operaciones del dispositivo representan un adaptador nativo.",
+          "contenido": "$referencia = $archivos->referenciaIndividual($documento);\n$permiso = $sistema->concederLecturaTemporal($receptor, $referencia, $plazo);\nreturn $intercambio->enviarYRevocarAlFinalizar($receptor, $permiso);",
+          "referencias": [
+            "https://www.php.net/manual/en/book.filesystem.php",
+            "https://www.php.net/manual/en/language.oop5.interfaces.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El intermediario del sistema concede acceso al documento seleccionado sin exponer su carpeta. La concesión caduca aunque el receptor no confirme la lectura. Las operaciones del dispositivo representan un adaptador nativo.",
+          "contenido": "const referencia = archivos.referenciaIndividual(documento);\nconst permiso = sistema.concederLecturaTemporal(receptor, referencia, plazo);\nreturn intercambio.enviarYRevocarAlFinalizar(receptor, permiso);",
+          "referencias": [
+            "https://nodejs.org/api/fs.html",
+            "https://www.typescriptlang.org/docs/handbook/2/objects.html"
+          ]
+        }
+      }
+    }
+  ]
+}

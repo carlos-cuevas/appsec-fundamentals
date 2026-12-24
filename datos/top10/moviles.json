@@ -1,0 +1,60 @@
+{
+  "nombre": "Top 10 de aplicaciones móviles",
+  "tituloCorto": "Móviles",
+  "resumen": "Riesgos en aplicaciones y dispositivos móviles.",
+  "anio": 2024,
+  "descripcion": "Riesgos en aplicaciones móviles, su distribución, su interacción con el dispositivo y su comunicación con otros servicios.",
+  "fuente": "https://owasp.org/www-project-mobile-top-10/2023-risks/",
+  "categorias": [
+    {
+      "codigo": "M1",
+      "nombre": "Uso inadecuado de credenciales",
+      "descripcion": "Abarca prácticas inseguras al guardar, distribuir o usar credenciales de una aplicación móvil. Las contraseñas, los tokens, las llaves de API y los certificados pueden quedar expuestos en el dispositivo, en el código distribuido o en registros de diagnóstico. La exposición puede afectar tanto el acceso de una persona como la identidad con la que la aplicación se comunica con sus servicios."
+    },
+    {
+      "codigo": "M2",
+      "nombre": "Seguridad insuficiente en la cadena de suministro",
+      "descripcion": "Comprende riesgos en los componentes y procesos que intervienen entre el desarrollo y la instalación de una aplicación móvil. Incluye bibliotecas, SDK, herramientas de construcción, mecanismos de firma y canales de distribución. Una falla puede introducir código vulnerable o alterar la aplicación que recibe la persona, con consecuencias sobre los datos y permisos del dispositivo."
+    },
+    {
+      "codigo": "M3",
+      "nombre": "Autenticación y autorización inseguras",
+      "descripcion": "Incluye fallas al identificar a la persona usuaria y al determinar qué acciones tiene permitidas. Abarca la apertura y recuperación de sesiones, así como la comprobación de permisos al usar funciones protegidas. En una aplicación con servicios remotos, las decisiones deben ser coherentes entre lo que muestra el cliente móvil y las operaciones que acepta el servicio."
+    },
+    {
+      "codigo": "M4",
+      "nombre": "Validación insuficiente de entradas y salidas",
+      "descripcion": "Se presenta cuando datos procedentes de la interfaz, de otros componentes del dispositivo o de un servicio remoto se procesan sin verificar su forma y contexto. También abarca salidas entregadas a otros componentes con un formato o contenido inseguro. El riesgo depende de cómo se interpretan los datos y de qué funciones pueden verse afectadas por ellos."
+    },
+    {
+      "codigo": "M5",
+      "nombre": "Comunicación insegura",
+      "descripcion": "Afecta a los datos intercambiados entre la aplicación móvil y los servicios a los que se conecta. Puede deberse a transporte sin cifrar, validación defectuosa de certificados o protocolos que ofrecen una protección insuficiente. Una comunicación débil puede exponer credenciales, sesiones o datos personales, o permitir que se altere la información durante su tránsito."
+    },
+    {
+      "codigo": "M6",
+      "nombre": "Controles de privacidad inadecuados",
+      "descripcion": "Surgen cuando una aplicación recopila, usa, comparte o conserva datos personales fuera de las expectativas o necesidades del servicio. Pueden verse afectados la ubicación, los identificadores del dispositivo y otros datos obtenidos mediante permisos o SDK de terceros. La categoría considera el ciclo completo de tratamiento de la información, desde su recolección hasta su eliminación."
+    },
+    {
+      "codigo": "M7",
+      "nombre": "Protecciones insuficientes del binario",
+      "descripcion": "Abarca protecciones insuficientes frente al análisis y la modificación del paquete distribuido de una aplicación. Una alteración puede afectar su lógica, el uso de datos o los controles que se ejecutan en el dispositivo. El impacto varía según el valor de los componentes expuestos y según la confianza que el servicio deposita en el cliente móvil."
+    },
+    {
+      "codigo": "M8",
+      "nombre": "Configuración de seguridad incorrecta",
+      "descripcion": "Comprende ajustes del cliente móvil o de la plataforma que amplían el acceso más allá de lo previsto. Incluye permisos excesivos, funciones de depuración disponibles en producción o componentes que quedan accesibles a otras aplicaciones sin necesitarlo. El riesgo también puede aparecer cuando las configuraciones de prueba llegan a la versión distribuida."
+    },
+    {
+      "codigo": "M9",
+      "nombre": "Almacenamiento de datos inseguro",
+      "descripcion": "Se presenta cuando datos sensibles quedan en el dispositivo con una protección insuficiente. Pueden aparecer en archivos, preferencias, bases locales, cachés, registros o respaldos. El riesgo depende de qué información se conserva, de quién puede acceder a ella y de cuánto tiempo permanece disponible incluso después de cerrar sesión o dejar de usar la aplicación."
+    },
+    {
+      "codigo": "M10",
+      "nombre": "Criptografía insuficiente",
+      "descripcion": "Comprende debilidades en los algoritmos, parámetros o mecanismos de gestión de claves que usa la aplicación móvil. Puede manifestarse en cifrado débil, claves reutilizadas o material criptográfico expuesto en el dispositivo. Estas fallas afectan a los datos o funciones que dependen de que el mecanismo garantice confidencialidad, integridad o autenticidad."
+    }
+  ]
+}

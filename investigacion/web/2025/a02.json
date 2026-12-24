@@ -1,0 +1,220 @@
+{
+  "categoria": {
+    "lista": "web",
+    "anio": 2025,
+    "codigo": "A02:2025",
+    "nombre": "Configuración de seguridad incorrecta"
+  },
+  "revision": {
+    "estado": "Revisión técnica completada",
+    "fechaInvestigacion": "2026-12-23",
+    "alcance": "Configuración de producción, procesamiento de documentos, protección de cookies y políticas de intercambio entre orígenes.",
+    "criterio": "Cada ficha pertenece a esta categoría. Las referencias generales documentan la debilidad y las de cada lenguaje respaldan el ejemplo. En el pseudocódigo, las operaciones de dominio representan servicios de la aplicación.",
+    "variantesAgrupadas": []
+  },
+  "hallazgos": [
+    {
+      "nombre": "Funciones de diagnóstico activas en producción",
+      "descripcion": "La configuración de producción conserva herramientas de inspección pensadas para desarrollo. Estas herramientas pueden mostrar el estado interno de la aplicación durante una petición normal.",
+      "impactoTecnico": "Las respuestas podrían divulgar rutas, variables de entorno y detalles de ejecución. Una consola interactiva también podría permitir cambios en el proceso.",
+      "recomendaciones": [
+        "Separar las configuraciones de desarrollo y producción.",
+        "Desactivar la depuración y las consolas de diagnóstico antes del arranque.",
+        "Bloquear el despliegue si no se puede determinar el entorno."
+      ],
+      "referencias": [
+        "https://top10.owasp.org/2025/es/A02_2025-Security_Misconfiguration/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Infrastructure_as_Code_Security_Cheat_Sheet.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html",
+        "https://cwe.mitre.org/data/definitions/489.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "codigo",
+          "contexto": "La función se ejecuta al iniciar el servicio público. Solo se permite el perfil previsto, sin herramientas interactivas.",
+          "contenido": "static boolean perfilPublicable(String perfil, boolean depuracion, boolean consola) {\n    return java.util.Objects.equals(perfil, \"produccion\")\n        && !depuracion\n        && !consola;\n}",
+          "referencias": [
+            "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/op2.html",
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Objects.html"
+          ]
+        },
+        "C#": {
+          "tipo": "codigo",
+          "contexto": "La función se ejecuta al iniciar el servicio público. Solo se permite el perfil previsto, sin herramientas interactivas.",
+          "contenido": "static bool PerfilPublicable(string perfil, bool depuracion, bool consola) {\n    return perfil == \"produccion\"\n        && !depuracion\n        && !consola;\n}",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/boolean-logical-operators",
+            "https://learn.microsoft.com/en-us/dotnet/api/system.string.equals"
+          ]
+        },
+        "PHP": {
+          "tipo": "codigo",
+          "contexto": "La función se ejecuta al iniciar el servicio público. Solo se permite el perfil previsto, sin herramientas interactivas. El archivo que llama a la función usa declare(strict_types=1) y valida que los indicadores sean booleanos.",
+          "contenido": "function perfilPublicable(string $perfil, bool $depuracion, bool $consola): bool {\n    return $perfil === \"produccion\"\n        && !$depuracion\n        && !$consola;\n}",
+          "referencias": [
+            "https://www.php.net/manual/es/language.operators.comparison.php",
+            "https://www.php.net/manual/es/language.operators.logical.php",
+            "https://www.php.net/manual/es/language.types.declarations.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "codigo",
+          "contexto": "La función se ejecuta al iniciar el servicio público. Solo se permite el perfil previsto, sin herramientas interactivas.",
+          "contenido": "function perfilPublicable(perfil: string, depuracion: boolean, consola: boolean): boolean {\n    return perfil === \"produccion\"\n        && depuracion === false\n        && consola === false;\n}",
+          "referencias": [
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Strict_equality",
+            "https://www.typescriptlang.org/docs/handbook/2/narrowing"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Expansión de entidades externas al procesar documentos XML",
+      "descripcion": "El lector de documentos permite que una declaración externa provoque la consulta de archivos o servicios durante el análisis del contenido.",
+      "impactoTecnico": "El procesamiento podría revelar contenido local, contactar recursos internos o consumir memoria desproporcionada antes de completar la validación.",
+      "recomendaciones": [
+        "Desactivar las declaraciones de tipo de documento y la resolución de entidades externas.",
+        "Impedir el acceso a recursos externos desde esquemas y transformaciones.",
+        "Rechazar documentos demasiado grandes o profundos antes de procesarlos por completo."
+      ],
+      "referencias": [
+        "https://top10.owasp.org/2025/es/A02_2025-Security_Misconfiguration/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/XML_External_Entity_Prevention_Cheat_Sheet.html",
+        "https://cwe.mitre.org/data/definitions/611.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "La política se aplica al lector antes de abrir el documento. El constructor rechaza la configuración si alguna restricción obligatoria no está disponible.",
+          "contenido": "var lector = xml.crearLector();\nlector.prohibirDeclaracionesDTD();\nlector.bloquearRecursosExternos();\nlector.limitarProfundidad(32);\nif (!lector.politicaActiva()) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nreturn lector.leerConLimite(documento, 1048576);",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/security/java-api-xml-processing-jaxp-security-guide.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "La política se aplica al lector antes de abrir el documento. El constructor rechaza la configuración si alguna restricción obligatoria no está disponible.",
+          "contenido": "var lector = xml.CrearLector();\nlector.ProhibirDeclaracionesDTD();\nlector.BloquearRecursosExternos();\nlector.LimitarProfundidad(32);\nif (!lector.PoliticaActiva()) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nreturn lector.LeerConLimite(documento, 1048576);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/system.xml.xmlreadersettings.dtdprocessing"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "La política se aplica al lector antes de abrir el documento. El constructor rechaza la configuración si alguna restricción obligatoria no está disponible.",
+          "contenido": "$lector = $xml->crearLector();\n$lector->prohibirDeclaracionesDTD();\n$lector->bloquearRecursosExternos();\n$lector->limitarProfundidad(32);\nif (!($lector->politicaActiva())) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nreturn $lector->leerConLimite($documento, 1048576);",
+          "referencias": [
+            "https://www.php.net/manual/es/libxml.constants.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "La política se aplica al lector antes de abrir el documento. El constructor rechaza la configuración si alguna restricción obligatoria no está disponible.",
+          "contenido": "const lector = xml.crearLector();\nlector.prohibirDeclaracionesDTD();\nlector.bloquearRecursosExternos();\nlector.limitarProfundidad(32);\nif (!lector.politicaActiva()) {\n    throw new Error(\"Operación rechazada\");\n}\nreturn lector.leerConLimite(documento, 1048576);",
+          "referencias": [
+            "https://github.com/lddubeau/saxes"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Cookies de sesión accesibles a programas de la página",
+      "descripcion": "Una cookie de sesión que solo necesita el servidor se entrega sin restringir la lectura desde los programas que se ejecutan en la página.",
+      "impactoTecnico": "Un programa que acceda al contenido de la página podría copiar la referencia de sesión y transmitirla fuera del navegador.",
+      "recomendaciones": [
+        "Impedir la lectura de la cookie desde programas de la página.",
+        "Exigir transporte seguro y reducir el alcance al dominio necesario.",
+        "Establecer la política de envío entre sitios según el flujo previsto."
+      ],
+      "referencias": [
+        "https://top10.owasp.org/2025/es/A02_2025-Security_Misconfiguration/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html",
+        "https://cwe.mitre.org/data/definitions/1004.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "La sesión se usa en un sitio sin integración entre dominios. Se configuran las restricciones antes de emitir la cookie.",
+          "contenido": "var cookie = sesiones.crearCookieDeHost(sesion);\ncookie.marcarHttpOnly(true);\ncookie.marcarSecure(true);\ncookie.mismoSitio(\"Strict\");\nrespuesta.agregarCookie(cookie);",
+          "referencias": [
+            "https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/http/ResponseCookie.ResponseCookieBuilder.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "La sesión se usa en un sitio sin integración entre dominios. Se configuran las restricciones antes de emitir la cookie.",
+          "contenido": "var cookie = sesiones.CrearCookieDeHost(sesion);\ncookie.MarcarHttpOnly(true);\ncookie.MarcarSecure(true);\ncookie.MismoSitio(\"Strict\");\nrespuesta.AgregarCookie(cookie);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.http.cookieoptions"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "La sesión se usa en un sitio sin integración entre dominios. Se configuran las restricciones antes de emitir la cookie.",
+          "contenido": "$cookie = $sesiones->crearCookieDeHost($sesion);\n$cookie->marcarHttpOnly(true);\n$cookie->marcarSecure(true);\n$cookie->mismoSitio(\"Strict\");\n$respuesta->agregarCookie($cookie);",
+          "referencias": [
+            "https://www.php.net/manual/es/function.setcookie.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "La sesión se usa en un sitio sin integración entre dominios. Se configuran las restricciones antes de emitir la cookie.",
+          "contenido": "const cookie = sesiones.crearCookieDeHost(sesion);\ncookie.marcarHttpOnly(true);\ncookie.marcarSecure(true);\ncookie.mismoSitio(\"Strict\");\nrespuesta.agregarCookie(cookie);",
+          "referencias": [
+            "https://expressjs.com/en/5x/api.html"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Lectura de respuestas desde orígenes no autorizados (CORS)",
+      "descripcion": "La política de intercambio de recursos entre orígenes permite que el navegador comparta respuestas con sitios ajenos al conjunto previsto. Esto ocurre cuando se acepta cualquier origen o se comprueba solo parte de él.",
+      "impactoTecnico": "Un sitio no autorizado podría leer información de las respuestas que el navegador le permita solicitar, incluidos datos privados si la política admite credenciales.",
+      "recomendaciones": [
+        "Habilitar el intercambio entre orígenes solo en los recursos que lo necesiten.",
+        "Comparar el esquema, el dominio y el puerto con una lista de orígenes permitidos. Omitir el permiso de lectura si el origen no coincide.",
+        "Limitar el uso de credenciales a los orígenes que las requieran y separar las respuestas en caché según el origen."
+      ],
+      "referencias": [
+        "https://top10.owasp.org/2025/es/A02_2025-Security_Misconfiguration/",
+        "https://cwe.mitre.org/data/definitions/942.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/CORS_Security_Cheat_Sheet.html",
+        "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "codigo",
+          "contexto": "Solo un portal puede leer la respuesta desde otro origen. El servidor usa el valor devuelto en Access-Control-Allow-Origin, omite esa cabecera si no hay coincidencia y añade Origin a Vary en todas las variantes.",
+          "contenido": "static String origenPermitido(String origen) {\n    String portal = \"https://portal.example.org\";\n    return portal.equals(origen) ? portal : null;\n}",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html"
+          ]
+        },
+        "C#": {
+          "tipo": "codigo",
+          "contexto": "Solo un portal puede leer la respuesta desde otro origen. El servidor usa el valor devuelto en Access-Control-Allow-Origin, omite esa cabecera si no hay coincidencia y añade Origin a Vary en todas las variantes.",
+          "contenido": "static string? OrigenPermitido(string? origen)\n{\n    const string portal = \"https://portal.example.org\";\n    return string.Equals(origen, portal, StringComparison.Ordinal) ? portal : null;\n}",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/system.string.equals"
+          ]
+        },
+        "PHP": {
+          "tipo": "codigo",
+          "contexto": "Solo un portal puede leer la respuesta desde otro origen. El servidor usa el valor devuelto en Access-Control-Allow-Origin, omite esa cabecera si no hay coincidencia y añade Origin a Vary en todas las variantes.",
+          "contenido": "function origenPermitido(?string $origen): ?string\n{\n    $portal = 'https://portal.example.org';\n    return $origen === $portal ? $portal : null;\n}",
+          "referencias": [
+            "https://www.php.net/manual/es/language.operators.comparison.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "codigo",
+          "contexto": "Solo un portal puede leer la respuesta desde otro origen. El servidor usa el valor devuelto en Access-Control-Allow-Origin, omite esa cabecera si no hay coincidencia y añade Origin a Vary en todas las variantes.",
+          "contenido": "function origenPermitido(origen: string | undefined): string | undefined {\n    const portal = \"https://portal.example.org\";\n    return origen === portal ? portal : undefined;\n}",
+          "referencias": [
+            "https://www.typescriptlang.org/docs/handbook/2/narrowing"
+          ]
+        }
+      }
+    }
+  ]
+}

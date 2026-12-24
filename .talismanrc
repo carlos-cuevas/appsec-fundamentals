@@ -1,6 +1,31 @@
+# Excepciones por contenido para referencias públicas, ejemplos y variables de entorno revisados.
 fileignoreconfig:
-- filename: .github/security/validar-semgrep.py
-  checksum: dfcd93468fd20c71e8e780c8c79e92a871ac5dd972777a2ae7f97d8d21488e63
 - filename: .github/workflows/seguridad.yml
-  checksum: cc52f87e0345dd5fed28f641a10c50625cdb2348d9613b828d74b3f3de28bc97
+  checksum: ed0eb1ea7f9381cf394df67dac04dd76ffe78d17aa260d2823253aeeb6c862d8
+- filename: Dockerfile
+  checksum: 99a289a622066a4f135f1fbf5f9f2bdc5115d3e1cd338e8f741ce54fe2295dab
+- filename: README.md
+  checksum: 5e6858850458377dbd72cb0584d4a2402e6b883bda7752b61ac4010666e01816
+- filename: api/base.ts
+  checksum: 6db04f61fdfbe48ad07dac59aeaadcb342fc5039351cdf72ec47b6199fea12f9
+- filename: api/esquema.sql
+  checksum: 5265f46b2534c0b258d933f4f4aae78c0f02189586917e08d7770bd5b0751079
+- filename: compose.yaml
+  checksum: d8beb95724951abc74abefc3c56d1191f64e0dbf1b85183b1277763cbeafe1e4
+- filename: investigacion/propuestas-fase-9.json
+  checksum: 26682bc1f70c81945da42ee5762162dc4a06f0b07bdc9d9839d791b6995b97fb
+- filename: investigacion/revision-owasp.json
+  checksum: a059e5ce2c13fa9ad1fdbc723a0dba409662514012cfa24821842def50e2537f
+- filename: investigacion/web/2025/a04.json
+  checksum: f1997d4473afcca6aa3a1b570e1f2e8a2cb45ad85cdbd147d9fb965bcb66a142
+- filename: investigacion/web/2025/a08.json
+  checksum: dd034d784e5dbafea8957b4fd36bc80015887de0b5e19bac19870ab1ec6566ac
+- filename: pnpm-lock.yaml
+  checksum: 3704d6e6a4cad72e4d2beadc5a167281e90b617a2a34ab5c01b5ae6d7b509d00
+- filename: scripts/configurar-postgres.ts
+  checksum: e3777cfbde8ef51936b86f2dc8865fe2bcb828d2c9f4234e58b103eb8c6bc2e2
+- filename: scripts/evaluar.ts
+  checksum: bbe85a901855dfcbd0c0c459cf5887d6289ed674adbbc6885ab209af41a35a55
+- filename: src/navegacion.ts
+  checksum: dae2d15dd7b75bc2b63052a552e21feeb9feca2a0fb0659a2ef41713ce10139f
 version: "1.0"

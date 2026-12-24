@@ -1,0 +1,25 @@
+<main id="contenido-principal" tabindex="-1">
+  <header class="encabezado-pagina">
+    <p class="edicion">OWASP · Edición {{lista.anio}}</p>
+    <h1>{{lista.nombre}}</h1>
+    <p>{{lista.descripcion}}</p>
+    <a class="enlace-fuente" href="{{lista.fuente}}">
+      Consultar la edición oficial<span aria-hidden="true"> ↗</span>
+    </a>
+  </header>
+
+  <ol class="clasificacion-riesgos" role="list" aria-label="Categorías de riesgo">
+    {{#each lista.categorias}}
+      <li>
+        <article class="riesgo" id="{{ancla}}" aria-labelledby="titulo-{{ancla}}" tabindex="-1">
+          <a class="identificador-riesgo" href="#{{ancla}}" aria-label="Enlace directo a {{codigo}}">{{codigo}}</a>
+          <div class="contenido-riesgo">
+            <h2 id="titulo-{{ancla}}">{{nombre}}</h2>
+            <p>{{descripcion}}</p>
+            <a class="enlace-fuente" href="{{enlace}}" aria-label="Ver hallazgos de {{codigo}}">Ver hallazgos →</a>
+          </div>
+        </article>
+      </li>
+    {{/each}}
+  </ol>
+</main>

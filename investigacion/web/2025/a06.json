@@ -1,0 +1,270 @@
+{
+  "categoria": {
+    "lista": "web",
+    "anio": 2025,
+    "codigo": "A06:2025",
+    "nombre": "Diseño inseguro"
+  },
+  "revision": {
+    "estado": "Revisión técnica completada",
+    "fechaInvestigacion": "2026-12-23",
+    "alcance": "Reglas del proceso, concurrencia y límites de confianza que deben definirse al diseñar el sitio.",
+    "criterio": "Cada ficha pertenece a esta categoría. Las referencias generales documentan la debilidad y las de cada lenguaje respaldan el ejemplo. En el pseudocódigo, las operaciones de dominio representan servicios de la aplicación.",
+    "variantesAgrupadas": []
+  },
+  "hallazgos": [
+    {
+      "nombre": "Confirmación de operaciones fuera de la secuencia prevista",
+      "descripcion": "El proceso acepta una confirmación aunque falte una etapa obligatoria o los datos hayan cambiado después de su aprobación.",
+      "impactoTecnico": "Pueden consolidarse solicitudes incompletas o ejecutarse condiciones distintas de las que se autorizaron.",
+      "recomendaciones": [
+        "Modelar las transiciones permitidas y sus requisitos.",
+        "Vincular la aprobación a una versión concreta de los datos.",
+        "Confirmar de forma indivisible el estado y la versión para impedir cambios concurrentes."
+      ],
+      "referencias": [
+        "https://top10.owasp.org/2025/es/A06_2025-Insecure_Design/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Transaction_Authorization_Cheat_Sheet.html",
+        "https://cwe.mitre.org/data/definitions/841.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "codigo",
+          "contexto": "El servidor lee el estado y las versiones en la misma transacción que confirma la operación. Una modificación invalida la aprobación. La escritura vuelve a exigir el mismo estado y la misma versión como condición de actualización. Si no se modifica exactamente un registro, se cancela la operación.",
+          "contenido": "static boolean puedeConfirmar(String estado, long versionAprobada, long versionActual) {\n    return java.util.Objects.equals(estado, \"aprobada\")\n        && versionAprobada > 0\n        && versionAprobada == versionActual;\n}",
+          "referencias": [
+            "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/op2.html",
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Objects.html"
+          ]
+        },
+        "C#": {
+          "tipo": "codigo",
+          "contexto": "El servidor lee el estado y las versiones en la misma transacción que confirma la operación. Una modificación invalida la aprobación. La escritura vuelve a exigir el mismo estado y la misma versión como condición de actualización. Si no se modifica exactamente un registro, se cancela la operación.",
+          "contenido": "static bool PuedeConfirmar(string estado, long versionAprobada, long versionActual) {\n    return estado == \"aprobada\"\n        && versionAprobada > 0\n        && versionAprobada == versionActual;\n}",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/boolean-logical-operators",
+            "https://learn.microsoft.com/en-us/dotnet/api/system.string.equals"
+          ]
+        },
+        "PHP": {
+          "tipo": "codigo",
+          "contexto": "El servidor lee el estado y las versiones en la misma transacción que confirma la operación. Una modificación invalida la aprobación. La escritura vuelve a exigir el mismo estado y la misma versión como condición de actualización. Si no se modifica exactamente un registro, se cancela la operación.",
+          "contenido": "function puedeConfirmar(string $estado, int $versionAprobada, int $versionActual): bool {\n    return $estado === \"aprobada\"\n        && $versionAprobada > 0\n        && $versionAprobada === $versionActual;\n}",
+          "referencias": [
+            "https://www.php.net/manual/es/language.operators.comparison.php",
+            "https://www.php.net/manual/es/language.operators.logical.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "codigo",
+          "contexto": "El servidor lee el estado y las versiones en la misma transacción que confirma la operación. Una modificación invalida la aprobación. La escritura vuelve a exigir el mismo estado y la misma versión como condición de actualización. Si no se modifica exactamente un registro, se cancela la operación.",
+          "contenido": "function puedeConfirmar(estado: string, versionAprobada: number, versionActual: number): boolean {\n    return Number.isSafeInteger(versionAprobada)\n        && Number.isSafeInteger(versionActual)\n        && estado === \"aprobada\"\n        && versionAprobada > 0\n        && versionAprobada === versionActual;\n}",
+          "referencias": [
+            "https://www.typescriptlang.org/docs/handbook/2/narrowing",
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isSafeInteger"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Asignación simultánea de un recurso limitado",
+      "descripcion": "La comprobación de disponibilidad y la asignación de un recurso se realizan por separado. Varias operaciones simultáneas pueden tomar decisiones a partir del mismo estado inicial.",
+      "impactoTecnico": "Un recurso exclusivo podría asignarse más de una vez o la capacidad disponible podría quedar por debajo del límite permitido.",
+      "recomendaciones": [
+        "Definir la condición de disponibilidad que debe cumplirse al asignar el recurso.",
+        "Comprobar esa condición y registrar la asignación en una operación indivisible.",
+        "Detectar los conflictos entre operaciones y descartar los cambios incompletos antes de volver a evaluar la disponibilidad."
+      ],
+      "referencias": [
+        "https://top10.owasp.org/2025/es/A06_2025-Insecure_Design/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Business_Logic_Security_Cheat_Sheet.html",
+        "https://cwe.mitre.org/data/definitions/362.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "La operación de descuento modifica una fila solo si quedan suficientes unidades. La reserva comparte la misma transacción y cualquier rechazo la revierte. Todas las escrituras usan una transacción ya iniciada. Si una comprobación o escritura falla, el gestor revierte la operación completa.",
+          "contenido": "if (!(cantidad > 0)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nvar filas = inventario.descontarSiAlcanza(id, cantidad);\nif (!(filas == 1)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nreservas.registrar(id, cantidad, persona);\ntransaccion.confirmar();",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/Connection.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "La operación de descuento modifica una fila solo si quedan suficientes unidades. La reserva comparte la misma transacción y cualquier rechazo la revierte. Todas las escrituras usan una transacción ya iniciada. Si una comprobación o escritura falla, el gestor revierte la operación completa.",
+          "contenido": "if (!(cantidad > 0)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nvar filas = inventario.DescontarSiAlcanza(id, cantidad);\nif (!(filas == 1)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nreservas.Registrar(id, cantidad, persona);\ntransaccion.Confirmar();",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/ef/core/saving/transactions"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "La operación de descuento modifica una fila solo si quedan suficientes unidades. La reserva comparte la misma transacción y cualquier rechazo la revierte. Todas las escrituras usan una transacción ya iniciada. Si una comprobación o escritura falla, el gestor revierte la operación completa.",
+          "contenido": "if (!($cantidad > 0)) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\n$filas = $inventario->descontarSiAlcanza($id, $cantidad);\nif (!($filas === 1)) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\n$reservas->registrar($id, $cantidad, $persona);\n$transaccion->confirmar();",
+          "referencias": [
+            "https://www.php.net/manual/es/pdo.transactions.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "La operación de descuento modifica una fila solo si quedan suficientes unidades. La reserva comparte la misma transacción y cualquier rechazo la revierte. Todas las escrituras usan una transacción ya iniciada. Si una comprobación o escritura falla, el gestor revierte la operación completa. Las operaciones de almacenamiento representan pasos ya completados. Con un controlador asíncrono, se espera cada resultado antes de continuar.",
+          "contenido": "if (!(cantidad > 0)) {\n    throw new Error(\"Operación rechazada\");\n}\nconst filas = inventario.descontarSiAlcanza(id, cantidad);\nif (!(filas === 1)) {\n    throw new Error(\"Operación rechazada\");\n}\nreservas.registrar(id, cantidad, persona);\ntransaccion.confirmar();",
+          "referencias": [
+            "https://node-postgres.com/features/transactions"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Confianza en importes calculados por el cliente",
+      "descripcion": "El sistema acepta un importe calculado por un componente externo sin comprobar que corresponda a los datos y las reglas vigentes de la operación.",
+      "impactoTecnico": "Los valores registrados podrían diferir de los autorizados y producir inconsistencias en los cálculos y procesos que los utilizan.",
+      "recomendaciones": [
+        "Calcular el importe en un componente de confianza a partir de datos verificados.",
+        "Validar los valores de entrada y las condiciones que modifican el cálculo.",
+        "Vincular la confirmación al resultado calculado y solicitar una nueva aceptación si cambia."
+      ],
+      "referencias": [
+        "https://top10.owasp.org/2025/es/A06_2025-Insecure_Design/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Business_Logic_Security_Cheat_Sheet.html",
+        "https://cwe.mitre.org/data/definitions/602.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "La cotización se calcula en el servidor con cantidades válidas, importes decimales exactos y una política de redondeo definida. El cobro se crea solo si la persona aceptó esa misma oferta y la versión sigue vigente.",
+          "contenido": "if (!pedido.cantidadesValidas()) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nvar oferta = precios.cotizar(pedido, persona);\nif (!aceptacion.correspondeA(oferta, persona)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nreturn cobros.crearDesdeOferta(oferta);",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/math/BigDecimal.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "La cotización se calcula en el servidor con cantidades válidas, importes decimales exactos y una política de redondeo definida. El cobro se crea solo si la persona aceptó esa misma oferta y la versión sigue vigente.",
+          "contenido": "if (!pedido.CantidadesValidas()) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nvar oferta = precios.Cotizar(pedido, persona);\nif (!aceptacion.CorrespondeA(oferta, persona)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nreturn cobros.CrearDesdeOferta(oferta);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/system.decimal"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "La cotización se calcula en el servidor con cantidades válidas, importes decimales exactos y una política de redondeo definida. El cobro se crea solo si la persona aceptó esa misma oferta y la versión sigue vigente.",
+          "contenido": "if (!($pedido->cantidadesValidas())) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\n$oferta = $precios->cotizar($pedido, $persona);\nif (!($aceptacion->correspondeA($oferta, $persona))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nreturn $cobros->crearDesdeOferta($oferta);",
+          "referencias": [
+            "https://www.php.net/manual/es/book.bc.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "La cotización se calcula en el servidor con cantidades válidas, importes decimales exactos y una política de redondeo definida. El cobro se crea solo si la persona aceptó esa misma oferta y la versión sigue vigente.",
+          "contenido": "if (!pedido.cantidadesValidas()) {\n    throw new Error(\"Operación rechazada\");\n}\nconst oferta = precios.cotizar(pedido, persona);\nif (!aceptacion.correspondeA(oferta, persona)) {\n    throw new Error(\"Operación rechazada\");\n}\nreturn cobros.crearDesdeOferta(oferta);",
+          "referencias": [
+            "https://mikemcl.github.io/decimal.js/"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Almacenamiento en caché de páginas privadas compartidas",
+      "descripcion": "La política de almacenamiento permite reutilizar páginas personalizadas en una caché compartida cuya clave no distingue entre sesiones.",
+      "impactoTecnico": "Una respuesta con datos de una sesión podría entregarse a otra. La información también podría seguir accesible después de cerrar la sesión.",
+      "recomendaciones": [
+        "Clasificar las respuestas según su sensibilidad.",
+        "Impedir el almacenamiento de páginas confidenciales en el navegador y en intermediarios.",
+        "Excluir esas rutas de las reglas de caché compartida y retirar copias anteriores."
+      ],
+      "referencias": [
+        "https://top10.owasp.org/2025/es/A06_2025-Insecure_Design/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html",
+        "https://cwe.mitre.org/data/definitions/525.html",
+        "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Type",
+        "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "La respuesta privada se configura antes de enviar el cuerpo. El intermediario debe respetar la directiva de almacenamiento.",
+          "contenido": "respuesta.cabecera(\"Cache-Control\", \"no-store\");\nrespuesta.cabecera(\"Content-Type\", \"text/html; charset=utf-8\");\nrespuesta.enviar(paginaPrivada);",
+          "referencias": [
+            "https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/http/HttpHeaders.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "La respuesta privada se configura antes de enviar el cuerpo. El intermediario debe respetar la directiva de almacenamiento.",
+          "contenido": "respuesta.Cabecera(\"Cache-Control\", \"no-store\");\nrespuesta.Cabecera(\"Content-Type\", \"text/html; charset=utf-8\");\nrespuesta.Enviar(paginaPrivada);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.http.httpresponse.headers"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "La respuesta privada se configura antes de enviar el cuerpo. El intermediario debe respetar la directiva de almacenamiento.",
+          "contenido": "$respuesta->cabecera(\"Cache-Control\", \"no-store\");\n$respuesta->cabecera(\"Content-Type\", \"text/html; charset=utf-8\");\n$respuesta->enviar($paginaPrivada);",
+          "referencias": [
+            "https://www.php.net/manual/es/function.header.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "La respuesta privada se configura antes de enviar el cuerpo. El intermediario debe respetar la directiva de almacenamiento.",
+          "contenido": "respuesta.cabecera(\"Cache-Control\", \"no-store\");\nrespuesta.cabecera(\"Content-Type\", \"text/html; charset=utf-8\");\nrespuesta.enviar(paginaPrivada);",
+          "referencias": [
+            "https://nodejs.org/api/http.html"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Incrustación no autorizada de páginas con acciones sensibles",
+      "descripcion": "Una página interactiva permite que sitios externos la presenten dentro de sus propios marcos. La persona puede perder de vista qué aplicación recibe su interacción.",
+      "impactoTecnico": "Una acción de la sesión activa podría ejecutarse bajo una presentación engañosa. El riesgo aumenta para cambios que se confirman con un solo gesto.",
+      "recomendaciones": [
+        "Restringir qué sitios pueden incluir la página en un marco.",
+        "Definir la política en la respuesta de todas las páginas sensibles.",
+        "Exigir una confirmación clara para operaciones irreversibles."
+      ],
+      "referencias": [
+        "https://top10.owasp.org/2025/es/A06_2025-Insecure_Design/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html",
+        "https://cwe.mitre.org/data/definitions/1021.html",
+        "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/frame-ancestors"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "La página no necesita mostrarse en marcos. El servidor incorpora la directiva a su política de contenido sin eliminar las restricciones existentes.",
+          "contenido": "politica.fijarDirectiva(\"frame-ancestors\", \"'none'\");\nrespuesta.cabecera(\"Content-Security-Policy\", politica.serializar());\nrespuesta.enviar(pagina);",
+          "referencias": [
+            "https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/http/HttpHeaders.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "La página no necesita mostrarse en marcos. El servidor incorpora la directiva a su política de contenido sin eliminar las restricciones existentes.",
+          "contenido": "politica.FijarDirectiva(\"frame-ancestors\", \"'none'\");\nrespuesta.Cabecera(\"Content-Security-Policy\", politica.Serializar());\nrespuesta.Enviar(pagina);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.http.httpresponse.headers"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "La página no necesita mostrarse en marcos. El servidor incorpora la directiva a su política de contenido sin eliminar las restricciones existentes.",
+          "contenido": "$politica->fijarDirectiva(\"frame-ancestors\", \"'none'\");\n$respuesta->cabecera(\"Content-Security-Policy\", $politica->serializar());\n$respuesta->enviar($pagina);",
+          "referencias": [
+            "https://www.php.net/manual/es/function.header.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "La página no necesita mostrarse en marcos. El servidor incorpora la directiva a su política de contenido sin eliminar las restricciones existentes.",
+          "contenido": "politica.fijarDirectiva(\"frame-ancestors\", \"'none'\");\nrespuesta.cabecera(\"Content-Security-Policy\", politica.serializar());\nrespuesta.enviar(pagina);",
+          "referencias": [
+            "https://nodejs.org/api/http.html"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,167 @@
+{
+  "categoria": {
+    "lista": "llm",
+    "anio": 2026,
+    "codigo": "LLM03:2026",
+    "nombre": "Autonomía excesiva"
+  },
+  "revision": {
+    "estado": "Revisión técnica completada",
+    "fechaInvestigacion": "2026-12-23",
+    "alcance": "Alcance de herramientas, decisiones irreversibles y permisos delegados entre agentes.",
+    "criterio": "Cada ficha pertenece a esta categoría. Las referencias generales documentan la debilidad y las de cada lenguaje respaldan el ejemplo. En el pseudocódigo, las operaciones de dominio representan servicios de la aplicación.",
+    "variantesAgrupadas": []
+  },
+  "hallazgos": [
+    {
+      "nombre": "Herramientas con capacidades superiores a las necesarias",
+      "descripcion": "Una tarea de consulta recibe herramientas capaces de modificar o borrar información porque comparte la configuración de tareas administrativas.",
+      "impactoTecnico": "Una decisión equivocada del asistente podría producir cambios persistentes aunque el objetivo original solo exigiera lectura.",
+      "recomendaciones": [
+        "Definir capacidades mínimas por tipo de tarea.",
+        "Entregar herramientas específicas con credenciales restringidas.",
+        "Validar cada invocación en el servicio que ejecuta la acción."
+      ],
+      "referencias": [
+        "https://genai.owasp.org/llm2026/llm032026-excessive-agency/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El asistente de consulta recibe una interfaz de búsqueda sin funciones de modificación. El servicio vuelve a aplicar el ámbito de la persona en cada lectura.",
+          "contenido": "var permiso = emisor.soloLectura(persona, coleccion);\nvar buscador = herramientas.busquedaLimitada(permiso);\nreturn agente.iniciarConUnicaHerramienta(buscador);",
+          "referencias": [
+            "https://docs.spring.io/spring-ai/reference/api/tools.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El asistente de consulta recibe una interfaz de búsqueda sin funciones de modificación. El servicio vuelve a aplicar el ámbito de la persona en cada lectura.",
+          "contenido": "var permiso = emisor.SoloLectura(persona, coleccion);\nvar buscador = herramientas.BusquedaLimitada(permiso);\nreturn agente.IniciarConUnicaHerramienta(buscador);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/ai/quickstarts/use-function-calling"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El asistente de consulta recibe una interfaz de búsqueda sin funciones de modificación. El servicio vuelve a aplicar el ámbito de la persona en cada lectura.",
+          "contenido": "$permiso = $emisor->soloLectura($persona, $coleccion);\n$buscador = $herramientas->busquedaLimitada($permiso);\nreturn $agente->iniciarConUnicaHerramienta($buscador);",
+          "referencias": [
+            "https://symfony.com/doc/current/ai/components/agent.html"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El asistente de consulta recibe una interfaz de búsqueda sin funciones de modificación. El servicio vuelve a aplicar el ámbito de la persona en cada lectura.",
+          "contenido": "const permiso = emisor.soloLectura(persona, coleccion);\nconst buscador = herramientas.busquedaLimitada(permiso);\nreturn agente.iniciarConUnicaHerramienta(buscador);",
+          "referencias": [
+            "https://ai-sdk.dev/docs/ai-sdk-core/tools-and-tool-calling"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Acciones irreversibles sin confirmación vinculada al contenido",
+      "descripcion": "La aplicación permite que el modelo complete una operación externa basándose en una autorización general o en una confirmación que no especifica el resultado exacto.",
+      "impactoTecnico": "Podrían enviarse mensajes a destinatarios equivocados o aprobarse cambios que la persona no revisó.",
+      "recomendaciones": [
+        "Separar propuesta y ejecución.",
+        "Mostrar el destinatario, el contenido y las consecuencias en una interfaz controlada.",
+        "Exigir una confirmación de un uso vinculada al contenido exacto y repetirla si cambia."
+      ],
+      "referencias": [
+        "https://genai.owasp.org/llm2026/llm032026-excessive-agency/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Transaction_Authorization_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El ejecutor recibe un plan inmutable. La aprobación se obtiene fuera del modelo y se consume de forma indivisible antes del envío.",
+          "contenido": "var plan = planes.cargarInmutable(id);\nif (!politica.admiteEnvio(persona, plan)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nif (!aprobaciones.consumirSiCoincide(persona, plan.huella())) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nreturn mensajes.enviarUnaVez(plan);",
+          "referencias": [
+            "https://docs.spring.io/spring-ai/reference/api/tools.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El ejecutor recibe un plan inmutable. La aprobación se obtiene fuera del modelo y se consume de forma indivisible antes del envío.",
+          "contenido": "var plan = planes.CargarInmutable(id);\nif (!politica.AdmiteEnvio(persona, plan)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nif (!aprobaciones.ConsumirSiCoincide(persona, plan.Huella())) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nreturn mensajes.EnviarUnaVez(plan);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/ai/quickstarts/use-function-calling"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El ejecutor recibe un plan inmutable. La aprobación se obtiene fuera del modelo y se consume de forma indivisible antes del envío.",
+          "contenido": "$plan = $planes->cargarInmutable($id);\nif (!($politica->admiteEnvio($persona, $plan))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nif (!($aprobaciones->consumirSiCoincide($persona, $plan->huella()))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nreturn $mensajes->enviarUnaVez($plan);",
+          "referencias": [
+            "https://symfony.com/doc/current/ai/components/agent.html"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El ejecutor recibe un plan inmutable. La aprobación se obtiene fuera del modelo y se consume de forma indivisible antes del envío.",
+          "contenido": "const plan = planes.cargarInmutable(id);\nif (!politica.admiteEnvio(persona, plan)) {\n    throw new Error(\"Operación rechazada\");\n}\nif (!aprobaciones.consumirSiCoincide(persona, plan.huella())) {\n    throw new Error(\"Operación rechazada\");\n}\nreturn mensajes.enviarUnaVez(plan);",
+          "referencias": [
+            "https://ai-sdk.dev/docs/ai-sdk-core/tools-and-tool-calling"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Ampliación de privilegios al delegar tareas entre agentes",
+      "descripcion": "En una cadena de agentes, cada agente recibe una subtarea con sus permisos habituales sin heredar las restricciones acumuladas en los pasos anteriores.",
+      "impactoTecnico": "Una delegación sucesiva podría ampliar el conjunto de recursos y acciones disponibles más allá de lo autorizado para la tarea inicial.",
+      "recomendaciones": [
+        "Conservar la identidad y las restricciones de la solicitud inicial en cada delegación.",
+        "Limitar cada subtarea a los permisos comunes al ámbito recibido, al agente y a las herramientas necesarias.",
+        "Reducir la vigencia y la profundidad de delegación disponibles en cada paso y rechazar subtareas que excedan esos límites."
+      ],
+      "referencias": [
+        "https://genai.owasp.org/llm2026/llm032026-excessive-agency/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "La delegación conserva la identidad inicial, limita la duración al plazo restante y descuenta un nivel por cada salto. El receptor aplica los permisos derivados y rechaza las delegaciones vencidas.",
+          "contenido": "var alcance = permisos.interseccion(original, secundario, subtarea);\nif (!alcance.permite(subtarea.accion())) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nif (!(original.delegacionesRestantes() > 0)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nreturn delegaciones.emitirRestringida(original, alcance, subtarea, original.delegacionesRestantes() - 1);",
+          "referencias": [
+            "https://docs.spring.io/spring-ai/reference/api/tools.html",
+            "https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "La delegación conserva la identidad inicial, limita la duración al plazo restante y descuenta un nivel por cada salto. El receptor aplica los permisos derivados y rechaza las delegaciones vencidas.",
+          "contenido": "var alcance = permisos.Interseccion(original, secundario, subtarea);\nif (!alcance.Permite(subtarea.Accion())) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nif (!(original.DelegacionesRestantes() > 0)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nreturn delegaciones.EmitirRestringida(original, alcance, subtarea, original.DelegacionesRestantes() - 1);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/ai/quickstarts/use-function-calling",
+            "https://learn.microsoft.com/en-us/aspnet/core/security/authorization/resourcebased"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "La delegación conserva la identidad inicial, limita la duración al plazo restante y descuenta un nivel por cada salto. El receptor aplica los permisos derivados y rechaza las delegaciones vencidas.",
+          "contenido": "$alcance = $permisos->interseccion($original, $secundario, $subtarea);\nif (!($alcance->permite($subtarea->accion()))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nif (!($original->delegacionesRestantes() > 0)) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nreturn $delegaciones->emitirRestringida($original, $alcance, $subtarea, $original->delegacionesRestantes() - 1);",
+          "referencias": [
+            "https://symfony.com/doc/current/ai/components/agent.html",
+            "https://symfony.com/doc/current/security/voters.html"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "La delegación conserva la identidad inicial, limita la duración al plazo restante y descuenta un nivel por cada salto. El receptor aplica los permisos derivados y rechaza las delegaciones vencidas.",
+          "contenido": "const alcance = permisos.interseccion(original, secundario, subtarea);\nif (!alcance.permite(subtarea.accion())) {\n    throw new Error(\"Operación rechazada\");\n}\nif (!(original.delegacionesRestantes() > 0)) {\n    throw new Error(\"Operación rechazada\");\n}\nreturn delegaciones.emitirRestringida(original, alcance, subtarea, original.delegacionesRestantes() - 1);",
+          "referencias": [
+            "https://ai-sdk.dev/docs/ai-sdk-core/tools-and-tool-calling",
+            "https://github.com/stalniy/casl"
+          ]
+        }
+      }
+    }
+  ]
+}

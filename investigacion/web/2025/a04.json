@@ -1,0 +1,166 @@
+{
+  "categoria": {
+    "lista": "web",
+    "anio": 2025,
+    "codigo": "A04:2025",
+    "nombre": "Fallas criptográficas"
+  },
+  "revision": {
+    "estado": "Revisión técnica completada",
+    "fechaInvestigacion": "2026-12-23",
+    "alcance": "Protección de contraseñas, claves y datos en tránsito durante el uso de una aplicación web.",
+    "criterio": "Cada ficha pertenece a esta categoría. Las referencias generales documentan la debilidad y las de cada lenguaje respaldan el ejemplo. En el pseudocódigo, las operaciones de dominio representan servicios de la aplicación.",
+    "variantesAgrupadas": []
+  },
+  "hallazgos": [
+    {
+      "nombre": "Almacenamiento de contraseñas sin una función adaptativa",
+      "descripcion": "La aplicación conserva la contraseña de forma recuperable o emplea una transformación de bajo costo para verificarla. Una copia del almacenamiento deja la credencial expuesta o permite comprobar conjeturas rápidamente.",
+      "impactoTecnico": "La exposición de los verificadores podría facilitar la recuperación de contraseñas débiles y el acceso indebido a cuentas que las reutilicen.",
+      "recomendaciones": [
+        "Usar una función adaptativa de almacenamiento de contraseñas con una sal independiente por registro.",
+        "Delegar la generación y verificación del formato en una biblioteca mantenida.",
+        "Actualizar los parámetros de costo cuando se verifique una contraseña antigua."
+      ],
+      "referencias": [
+        "https://top10.owasp.org/2025/es/A04_2025-Cryptographic_Failures/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html",
+        "https://cwe.mitre.org/data/definitions/916.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El servicio obtiene un PasswordEncoder de Spring Security configurado previamente con una función adaptativa y un costo revisado. La política rechaza configuraciones sin protección. Se guarda el verificador con los parámetros y la sal que genera el codificador.",
+          "contenido": "PasswordEncoder codificador = politica.codificadorAdaptativoAprobado();\nString verificador = codificador.encode(claveNueva);\ncuentas.guardarVerificador(id, verificador);",
+          "referencias": [
+            "https://docs.spring.io/spring-security/reference/features/authentication/password-storage.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El servicio recibe una contraseña nueva y guarda únicamente el verificador. Los parámetros se fijan según la capacidad y la política del entorno. El servicio PasswordHasher de ASP.NET Core Identity recibe la configuración de la aplicación.",
+          "contenido": "var verificador = passwordHasher.HashPassword(cuenta, claveNueva);\nawait cuentas.GuardarVerificadorAsync(cuenta.Id, verificador);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.identity.passwordhasher-1.hashpassword"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El servicio recibe una contraseña nueva y guarda únicamente el verificador. Los parámetros se fijan según la capacidad y la política del entorno. El entorno admite Argon2id.",
+          "contenido": "$verificador = password_hash($claveNueva, PASSWORD_ARGON2ID, $parametrosAprobados);\n$cuentas->guardarVerificador($id, $verificador);",
+          "referencias": [
+            "https://www.php.net/manual/es/function.password-hash.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El servicio recibe una contraseña nueva y guarda únicamente el verificador. Los parámetros se fijan según la capacidad y la política del entorno. El adaptador asíncrono envuelve scrypt de node:crypto. La sal y los parámetros son necesarios para verificar el resultado.",
+          "contenido": "const sal = randomBytes(16);\nconst resultado = await derivarConScrypt(claveNueva, sal, 64, parametrosAprobados);\nawait cuentas.guardarVerificador(id, {\n    algoritmo: \"scrypt\", sal, parametros: parametrosAprobados, resultado\n});",
+          "referencias": [
+            "https://nodejs.org/docs/latest-v24.x/api/crypto.html#cryptoscryptpassword-salt-keylen-options-callback",
+            "https://nodejs.org/docs/latest-v24.x/api/crypto.html#cryptorandombytessize-callback"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Claves de cifrado almacenadas junto con los datos protegidos",
+      "descripcion": "La misma ubicación y los mismos permisos permiten obtener tanto los datos cifrados como el material que permite descifrarlos.",
+      "impactoTecnico": "Una copia de respaldo o un acceso indebido al almacenamiento podría revelar simultáneamente los datos y los medios para leerlos.",
+      "recomendaciones": [
+        "Administrar las claves en un servicio independiente con permisos específicos.",
+        "Conservar con los datos cifrados solo los metadatos necesarios para identificar la clave y comprobar la integridad del contenido.",
+        "Mantener un procedimiento de rotación y recuperación controlada."
+      ],
+      "referencias": [
+        "https://top10.owasp.org/2025/es/A04_2025-Cryptographic_Failures/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Key_Management_Cheat_Sheet.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El gestor de claves cifra sin exportar la clave. El identificador del registro se vincula como dato autenticado para evitar intercambios de contenido. El servicio de claves se integra mediante un adaptador independiente. La biblioteca criptográfica por sí sola no aísla las claves.",
+          "contenido": "var version = gestor.versionActiva(\"registros\");\nvar sobre = gestor.cifrarAutenticado(version, contenido, idRegistro);\nalmacen.guardar(idRegistro, version, sobre);",
+          "referencias": [
+            "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/security/KeyStore.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El gestor de claves cifra sin exportar la clave. El identificador del registro se vincula como dato autenticado para evitar intercambios de contenido. El servicio de claves se integra mediante un adaptador independiente. La biblioteca criptográfica por sí sola no aísla las claves.",
+          "contenido": "var version = gestor.VersionActiva(\"registros\");\nvar sobre = gestor.CifrarAutenticado(version, contenido, idRegistro);\nalmacen.Guardar(idRegistro, version, sobre);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/standard/security/cryptographic-services"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El gestor de claves cifra sin exportar la clave. El identificador del registro se vincula como dato autenticado para evitar intercambios de contenido. El servicio de claves se integra mediante un adaptador independiente. La biblioteca criptográfica por sí sola no aísla las claves.",
+          "contenido": "$version = $gestor->versionActiva(\"registros\");\n$sobre = $gestor->cifrarAutenticado($version, $contenido, $idRegistro);\n$almacen->guardar($idRegistro, $version, $sobre);",
+          "referencias": [
+            "https://www.php.net/manual/es/book.sodium.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El gestor de claves cifra sin exportar la clave. El identificador del registro se vincula como dato autenticado para evitar intercambios de contenido. El servicio de claves se integra mediante un adaptador independiente. La biblioteca criptográfica por sí sola no aísla las claves.",
+          "contenido": "const version = gestor.versionActiva(\"registros\");\nconst sobre = gestor.cifrarAutenticado(version, contenido, idRegistro);\nalmacen.guardar(idRegistro, version, sobre);",
+          "referencias": [
+            "https://nodejs.org/api/crypto.html"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Transmisión de información confidencial por canales web sin cifrar",
+      "descripcion": "El sitio permite enviar información privada a través de conexiones sin protección de transporte. Una redirección posterior puede llegar cuando los datos ya salieron del dispositivo.",
+      "impactoTecnico": "Los datos en tránsito podrían quedar expuestos a intermediarios o ser alterados antes de llegar al destino.",
+      "recomendaciones": [
+        "Aceptar información sensible exclusivamente por conexiones protegidas.",
+        "Aplicar una política persistente de transporte seguro tras confirmar la compatibilidad del dominio.",
+        "Marcar las cookies sensibles para que solo se envíen por canales protegidos."
+      ],
+      "referencias": [
+        "https://top10.owasp.org/2025/es/A04_2025-Cryptographic_Failures/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html",
+        "https://cwe.mitre.org/data/definitions/319.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El servidor obtiene el estado del transporte de la conexión o de un intermediario de confianza. Este control complementa la configuración del punto de entrada.",
+          "contenido": "if (!conexion.esSegura()) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nrespuesta.cabecera(\"Strict-Transport-Security\", \"max-age=31536000\");\nsesion.exigirCookieSegura();\nrespuesta.enviar(contenido);",
+          "referencias": [
+            "https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/http/HttpHeaders.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El servidor obtiene el estado del transporte de la conexión o de un intermediario de confianza. Este control complementa la configuración del punto de entrada.",
+          "contenido": "if (!conexion.EsSegura()) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nrespuesta.Cabecera(\"Strict-Transport-Security\", \"max-age=31536000\");\nsesion.ExigirCookieSegura();\nrespuesta.Enviar(contenido);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.http.httpresponse.headers"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El servidor obtiene el estado del transporte de la conexión o de un intermediario de confianza. Este control complementa la configuración del punto de entrada.",
+          "contenido": "if (!($conexion->esSegura())) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\n$respuesta->cabecera(\"Strict-Transport-Security\", \"max-age=31536000\");\n$sesion->exigirCookieSegura();\n$respuesta->enviar($contenido);",
+          "referencias": [
+            "https://www.php.net/manual/es/function.header.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El servidor obtiene el estado del transporte de la conexión o de un intermediario de confianza. Este control complementa la configuración del punto de entrada.",
+          "contenido": "if (!conexion.esSegura()) {\n    throw new Error(\"Operación rechazada\");\n}\nrespuesta.cabecera(\"Strict-Transport-Security\", \"max-age=31536000\");\nsesion.exigirCookieSegura();\nrespuesta.enviar(contenido);",
+          "referencias": [
+            "https://nodejs.org/api/http.html"
+          ]
+        }
+      }
+    }
+  ]
+}

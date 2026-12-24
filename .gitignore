@@ -10,6 +10,13 @@
 /appsec-fundamentals/
 
 # Archivos generados durante las verificaciones
+/node_modules/
+/compilado/
+/dist/
+/test-results/
+/respaldos/
+/exportaciones/
+/playwright-report/
 __pycache__/
 /gitleaks.json
 /semgrep.json

@@ -1,0 +1,171 @@
+{
+  "categoria": {
+    "lista": "moviles",
+    "anio": 2024,
+    "codigo": "M3",
+    "nombre": "Autenticación y autorización inseguras"
+  },
+  "revision": {
+    "estado": "Revisión técnica completada",
+    "fechaInvestigacion": "2026-12-23",
+    "alcance": "Autenticación local, restauración de vistas y autorización durante la sincronización.",
+    "criterio": "Cada ficha pertenece a esta categoría. Las referencias generales documentan la debilidad y las de cada lenguaje respaldan el ejemplo. En el pseudocódigo, las operaciones de dominio representan servicios de la aplicación.",
+    "variantesAgrupadas": []
+  },
+  "hallazgos": [
+    {
+      "nombre": "Autenticación local desvinculada del uso de la clave protegida",
+      "descripcion": "El desbloqueo local se representa con una marca de estado que la aplicación consulta antes de acceder a datos privados. La operación protegida puede ejecutarse sin que el sistema valide la presencia de la persona.",
+      "impactoTecnico": "Una alteración del estado local podría permitir abrir información privada sin completar la autenticación solicitada.",
+      "recomendaciones": [
+        "Usar el mecanismo de autenticación de la plataforma para autorizar el uso de la clave.",
+        "Vincular la autorización a la operación concreta.",
+        "Cancelar el acceso si cambia la inscripción o se interrumpe la comprobación."
+      ],
+      "referencias": [
+        "https://owasp.github.io/www-project-mobile-top-10/2023-risks/m3-insecure-authentication-authorization.html",
+        "https://mas.owasp.org/MASVS/controls/MASVS-AUTH-2/",
+        "https://mas.owasp.org/MASVS/controls/MASVS-CRYPTO-2/"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El almacén del dispositivo exige presencia de la persona para cada uso de la clave. El resultado incluye una operación autorizada y no una marca persistente de desbloqueo.",
+          "contenido": "var operacion = boveda.prepararApertura(clavePrivada);\nvar autorizada = sistema.autenticarParaOperacion(operacion);\nif (!autorizada.vigente()) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nreturn autorizada.abrir(datosProtegidos);",
+          "referencias": [
+            "https://developer.android.com/identity/sign-in/biometric-auth",
+            "https://developer.android.com/privacy-and-security/keystore"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El almacén del dispositivo exige presencia de la persona para cada uso de la clave. El resultado incluye una operación autorizada y no una marca persistente de desbloqueo. Las operaciones del dispositivo representan un adaptador nativo.",
+          "contenido": "var operacion = boveda.PrepararApertura(clavePrivada);\nvar autorizada = sistema.AutenticarParaOperacion(operacion);\nif (!autorizada.Vigente()) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nreturn autorizada.Abrir(datosProtegidos);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/interface",
+            "https://learn.microsoft.com/en-us/dotnet/api/android.hardware.biometrics.biometricprompt.cryptoobject"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "Este pseudocódigo representa el contrato con un adaptador de plataforma. PHP por sí solo no tiene acceso a las funciones nativas del dispositivo. El almacén del dispositivo exige presencia de la persona para cada uso de la clave. El resultado incluye una operación autorizada y no una marca persistente de desbloqueo.",
+          "contenido": "$operacion = $boveda->prepararApertura($clavePrivada);\n$autorizada = $sistema->autenticarParaOperacion($operacion);\nif (!($autorizada->vigente())) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nreturn $autorizada->abrir($datosProtegidos);",
+          "referencias": [
+            "https://www.php.net/manual/en/language.oop5.interfaces.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El almacén del dispositivo exige presencia de la persona para cada uso de la clave. El resultado incluye una operación autorizada y no una marca persistente de desbloqueo. Las operaciones del dispositivo representan un adaptador nativo.",
+          "contenido": "const operacion = boveda.prepararApertura(clavePrivada);\nconst autorizada = sistema.autenticarParaOperacion(operacion);\nif (!autorizada.vigente()) {\n    throw new Error(\"Operación rechazada\");\n}\nreturn autorizada.abrir(datosProtegidos);",
+          "referencias": [
+            "https://www.typescriptlang.org/docs/handbook/2/objects.html"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Acceso a vistas privadas al reanudar una sesión inactiva",
+      "descripcion": "La aplicación restaura la última pantalla al volver del segundo plano sin comprobar el tiempo transcurrido ni la vigencia de la sesión.",
+      "impactoTecnico": "Una persona con acceso temporal al dispositivo podría consultar información o continuar una operación iniciada por el titular.",
+      "recomendaciones": [
+        "Ocultar las vistas privadas al pasar a segundo plano.",
+        "Medir la inactividad mediante una fuente de tiempo fiable.",
+        "Solicitar una comprobación nueva antes de restaurar contenido sensible si venció el plazo."
+      ],
+      "referencias": [
+        "https://owasp.github.io/www-project-mobile-top-10/2023-risks/m3-insecure-authentication-authorization.html",
+        "https://mas.owasp.org/MASVS/controls/MASVS-AUTH-2/",
+        "https://mas.owasp.org/MASVS/controls/MASVS-AUTH-3/"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "codigo",
+          "contexto": "El plazo ilustrativo es de dos minutos. El sistema entrega el tiempo de inactividad en segundos. Una duración desconocida o negativa exige volver a autenticar.",
+          "contenido": "static boolean restaurarVista(long inactividad, boolean sesionVigente, boolean dispositivoAbierto) {\n    return sesionVigente\n        && dispositivoAbierto\n        && inactividad >= 0\n        && inactividad < 120;\n}",
+          "referencias": [
+            "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/op2.html"
+          ]
+        },
+        "C#": {
+          "tipo": "codigo",
+          "contexto": "El plazo ilustrativo es de dos minutos. El sistema entrega el tiempo de inactividad en segundos. Una duración desconocida o negativa exige volver a autenticar.",
+          "contenido": "static bool RestaurarVista(long inactividad, bool sesionVigente, bool dispositivoAbierto) {\n    return sesionVigente\n        && dispositivoAbierto\n        && inactividad >= 0\n        && inactividad < 120;\n}",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/boolean-logical-operators",
+            "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/comparison-operators"
+          ]
+        },
+        "PHP": {
+          "tipo": "codigo",
+          "contexto": "El plazo ilustrativo es de dos minutos. El sistema entrega el tiempo de inactividad en segundos. Una duración desconocida o negativa exige volver a autenticar. El archivo que llama a la función usa declare(strict_types=1) y valida que los indicadores sean booleanos.",
+          "contenido": "function restaurarVista(int $inactividad, bool $sesionVigente, bool $dispositivoAbierto): bool {\n    return $sesionVigente\n        && $dispositivoAbierto\n        && $inactividad >= 0\n        && $inactividad < 120;\n}",
+          "referencias": [
+            "https://www.php.net/manual/es/language.operators.comparison.php",
+            "https://www.php.net/manual/es/language.operators.logical.php",
+            "https://www.php.net/manual/es/language.types.declarations.php"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "codigo",
+          "contexto": "El plazo ilustrativo es de dos minutos. El sistema entrega el tiempo de inactividad en segundos. Una duración desconocida o negativa exige volver a autenticar.",
+          "contenido": "function restaurarVista(inactividad: number, sesionVigente: boolean, dispositivoAbierto: boolean): boolean {\n    return Number.isSafeInteger(inactividad)\n        && sesionVigente === true\n        && dispositivoAbierto === true\n        && inactividad >= 0\n        && inactividad < 120;\n}",
+          "referencias": [
+            "https://www.typescriptlang.org/docs/handbook/2/narrowing",
+            "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isSafeInteger"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "Ejecución de acciones diferidas con permisos locales obsoletos",
+      "descripcion": "Al sincronizar operaciones guardadas sin conexión, el servicio confía en los permisos que el dispositivo registró al crear cada solicitud.",
+      "impactoTecnico": "Cambios pendientes podrían aplicarse después de revocar una cuenta o de reasignar el recurso a otra persona.",
+      "recomendaciones": [
+        "Tratar la cola local como solicitudes pendientes de evaluación.",
+        "Vincular cada cambio a la identidad que lo creó.",
+        "Reevaluar en el servidor el permiso y la versión del recurso antes de aplicar la operación."
+      ],
+      "referencias": [
+        "https://owasp.github.io/www-project-mobile-top-10/2023-risks/m3-insecure-authentication-authorization.html",
+        "https://mas.owasp.org/MASVS/controls/MASVS-AUTH-1/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+      ],
+      "ejemplos": {
+        "Java": {
+          "tipo": "pseudocodigo",
+          "contexto": "El receptor de sincronización valida la identidad actual, resuelve los permisos vigentes y descarta cambios de otra cuenta antes de tocar el registro.",
+          "contenido": "var persona = sesion.identidadActual();\nif (!pendiente.correspondeA(persona)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nvar recurso = datos.cargarActual(pendiente.recurso());\nif (!politica.admiteCambio(persona, recurso, pendiente)) {\n    throw new IllegalStateException(\"Operación rechazada\");\n}\nreturn datos.aplicarSiVersionCoincide(recurso, pendiente);",
+          "referencias": [
+            "https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html"
+          ]
+        },
+        "C#": {
+          "tipo": "pseudocodigo",
+          "contexto": "El receptor de sincronización valida la identidad actual, resuelve los permisos vigentes y descarta cambios de otra cuenta antes de tocar el registro.",
+          "contenido": "var persona = sesion.IdentidadActual();\nif (!pendiente.CorrespondeA(persona)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nvar recurso = datos.CargarActual(pendiente.Recurso());\nif (!politica.AdmiteCambio(persona, recurso, pendiente)) {\n    throw new InvalidOperationException(\"Operación rechazada\");\n}\nreturn datos.AplicarSiVersionCoincide(recurso, pendiente);",
+          "referencias": [
+            "https://learn.microsoft.com/en-us/aspnet/core/security/authorization/resourcebased",
+            "https://learn.microsoft.com/en-us/ef/core/saving/concurrency"
+          ]
+        },
+        "PHP": {
+          "tipo": "pseudocodigo",
+          "contexto": "El receptor de sincronización valida la identidad actual, resuelve los permisos vigentes y descarta cambios de otra cuenta antes de tocar el registro.",
+          "contenido": "$persona = $sesion->identidadActual();\nif (!($pendiente->correspondeA($persona))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\n$recurso = $datos->cargarActual($pendiente->recurso());\nif (!($politica->admiteCambio($persona, $recurso, $pendiente))) {\n    throw new RuntimeException(\"Operación rechazada\");\n}\nreturn $datos->aplicarSiVersionCoincide($recurso, $pendiente);",
+          "referencias": [
+            "https://symfony.com/doc/current/security/voters.html"
+          ]
+        },
+        "TypeScript": {
+          "tipo": "pseudocodigo",
+          "contexto": "El receptor de sincronización valida la identidad actual, resuelve los permisos vigentes y descarta cambios de otra cuenta antes de tocar el registro.",
+          "contenido": "const persona = sesion.identidadActual();\nif (!pendiente.correspondeA(persona)) {\n    throw new Error(\"Operación rechazada\");\n}\nconst recurso = datos.cargarActual(pendiente.recurso());\nif (!politica.admiteCambio(persona, recurso, pendiente)) {\n    throw new Error(\"Operación rechazada\");\n}\nreturn datos.aplicarSiVersionCoincide(recurso, pendiente);",
+          "referencias": [
+            "https://github.com/stalniy/casl"
+          ]
+        }
+      }
+    }
+  ]
+}

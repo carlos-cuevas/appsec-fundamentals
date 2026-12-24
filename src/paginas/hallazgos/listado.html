@@ -1,0 +1,38 @@
+<section id="listado" hidden>
+  <header class="cabecera-catalogo">
+    <div>
+      <p class="antetitulo">Catálogo de seguridad</p>
+      <h1>Hallazgos</h1>
+    </div>
+    <a href="/api/catalogo.json" download>Exportar catálogo completo (JSON)</a>
+    <a id="agregar" class="accion" href="?nuevo">
+      <span aria-hidden="true">＋</span> Agregar hallazgo
+    </a>
+  </header>
+
+  <div class="filtros">
+    <label>
+      Buscar
+      <span class="buscador">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="10" cy="10" r="7"/>
+          <path d="m15 15 6 6"/>
+        </svg>
+        <input type="search" id="buscar" placeholder="Nombre o descripción">
+      </span>
+    </label>
+    <label>
+      Categoría
+      <select id="filtro">
+        <option value="">Todas las categorías</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="resumen-lista">
+    <span id="total" role="status"></span>
+    <a href="hallazgos.html" id="limpiar" hidden>Limpiar filtros</a>
+  </div>
+  <ul id="resultados" role="list"></ul>
+  <p id="vacio" class="panel" hidden></p>
+</section>
