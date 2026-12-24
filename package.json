@@ -15,7 +15,7 @@
     "db:respaldar": "node --env-file-if-exists=.env scripts/respaldo.ts crear",
     "db:restaurar": "node --env-file-if-exists=.env scripts/respaldo.ts restaurar",
     "db:exportar": "node --env-file-if-exists=.env scripts/exportar.ts",
-    "db:iniciar": "pnpm db:configurar && docker compose up -d --wait postgres && pnpm db:preparar",
+    "db:iniciar": "pnpm db:configurar && docker build --target basedatos -t seguridad-aplicaciones-postgres:local . && docker compose up -d --wait postgres && pnpm db:preparar",
     "api": "node --env-file-if-exists=.env api/servidor.ts",
     "test:api": "node --env-file-if-exists=.env --test pruebas/api.postgres.ts pruebas/importacion.postgres.ts",
     "test:catalogo": "node --env-file-if-exists=.env --test pruebas/catalogo.postgres.ts",

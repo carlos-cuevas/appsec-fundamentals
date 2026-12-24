@@ -2,6 +2,15 @@
 FROM node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS base
 WORKDIR /app
 
+# Base de datos sin vulnerabilidades altas o críticas conocidas. gosu viene
+# compilado con una versión de Go vulnerable, así que se sustituye por su-exec,
+# que se usa igual.
+FROM postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325 AS basedatos
+RUN apk upgrade --no-cache && apk add --no-cache su-exec
+# Se borra en una capa propia para que el análisis registre que el binario ya no existe.
+RUN rm /usr/local/bin/gosu
+RUN printf '#!/bin/sh\nexec su-exec "$@"\n' > /usr/local/bin/gosu && chmod 755 /usr/local/bin/gosu
+
 FROM base AS dependencias
 COPY package.json pnpm-lock.yaml ./
 RUN npm install --global --ignore-scripts --no-audit --no-fund "$(node -p 'require("./package.json").packageManager')"

@@ -82,7 +82,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        etapa: [aplicacion, inicializar]
+        etapa: [aplicacion, inicializar, basedatos]
     env:
       ETAPA: ${{ matrix.etapa }}
       TRIVY: ghcr.io/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
@@ -105,31 +105,3 @@ jobs:
             --mount "type=bind,source=$RUNNER_TEMP/imagen.tar,target=/imagen.tar,readonly" \
             "$TRIVY" image --cache-dir /tmp/trivy --input /imagen.tar \
             --scanners vuln --pkg-types os,library --severity HIGH,CRITICAL --exit-code 1
-
-  imagen-base-de-datos:
-    name: Trivy · postgres (informativo)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    env:
-      TRIVY: ghcr.io/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
-    steps:
-      - name: Descargar el proyecto
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      # Se lee de compose.yaml para analizar exactamente la imagen que se ejecuta.
-      - name: Descargar la imagen de PostgreSQL
-        run: |
-          imagen=$(awk '$1 == "image:" && $2 ~ /^postgres:/ { print $2 }' compose.yaml)
-          docker pull "$imagen"
-          docker image save --output "$RUNNER_TEMP/imagen.tar" "$imagen"
-
-      # La imagen es externa y puede tener avisos sin corrección, así que no bloquea.
-      - name: Informar vulnerabilidades altas o críticas
-        run: |
-          docker run --rm --user "$(id -u):$(id -g)" \
-            --cap-drop ALL --security-opt no-new-privileges \
-            --mount "type=bind,source=$RUNNER_TEMP/imagen.tar,target=/imagen.tar,readonly" \
-            "$TRIVY" image --cache-dir /tmp/trivy --input /imagen.tar \
-            --scanners vuln --pkg-types os,library --severity HIGH,CRITICAL --exit-code 0

@@ -96,6 +96,22 @@ docker compose --profile sitio up -d --no-build --wait app
 
 Verifica de nuevo el estado y los datos antes de reanudar las ediciones. GitHub Actions valida los cambios. El despliegue y el cambio de base se ejecutan de forma local y explícita.
 
+## Cambiar desde la imagen anterior de PostgreSQL
+
+La base pasó de Debian a Alpine y usa un volumen nuevo, `capacitacion-owasp_catalogo`, porque ambas ordenan el texto de forma distinta y no deben compartir archivos. Una instalación anterior conserva sus datos en `capacitacion-owasp_datos`. Haz un respaldo antes de actualizar el código, con la aplicación anterior detenida. Después restáuralo en el volumen nuevo, todavía vacío, y ejecuta el instalador.
+
+```bash
+docker compose --profile sitio stop app
+pnpm db:respaldar
+git pull
+docker build --target basedatos -t seguridad-aplicaciones-postgres:local .
+docker compose up -d --wait postgres
+docker compose exec -T postgres pg_restore -U catalogo -d catalogo_owasp --no-owner --no-acl --single-transaction < respaldos/archivo.dump
+sh scripts/instalar.sh
+```
+
+El archivo `.env` debe incluir `PGPASSWORD_APP` antes de usar Compose. `pnpm db:configurar` lo agrega. Comprueba las fichas antes de borrar el volumen anterior.
+
 ## Diagnóstico
 
 | Síntoma | Qué revisar |

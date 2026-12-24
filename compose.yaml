@@ -50,18 +50,22 @@ services:
         condition: service_completed_successfully
 
   postgres:
-    # Fijada por digest. Dependabot propone las actualizaciones.
-    image: postgres:17-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
+    build:
+      context: .
+      target: basedatos
+    image: seguridad-aplicaciones-postgres:local
     mem_limit: 512m
     pids_limit: 200
     environment:
       POSTGRES_USER: catalogo
       POSTGRES_DB: catalogo_owasp
+      # Alpine ordena por código de carácter. ICU conserva el orden del español.
+      POSTGRES_INITDB_ARGS: --locale-provider=icu --icu-locale=es
       POSTGRES_PASSWORD: ${PGPASSWORD:?Primero ejecuta pnpm db:configurar}
     ports:
       - "127.0.0.1:${PGPORT:-55432}:5432"
     volumes:
-      - datos:/var/lib/postgresql/data
+      - catalogo:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U catalogo -d catalogo_owasp"]
       interval: 2s
@@ -69,4 +73,4 @@ services:
       retries: 30
 
 volumes:
-  datos:
+  catalogo:

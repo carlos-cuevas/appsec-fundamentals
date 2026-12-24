@@ -36,6 +36,7 @@ fi
 
 docker compose --profile sitio config --quiet
 # Las compilaciones directas admiten rutas del proyecto con tildes.
+docker build --target basedatos -t seguridad-aplicaciones-postgres:local .
 docker build --target inicializar -t seguridad-aplicaciones-inicializar:local .
 docker build --target aplicacion -t seguridad-aplicaciones:local .
 docker compose --profile sitio up -d --no-build --wait --wait-timeout 120 app

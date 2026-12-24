@@ -3,7 +3,7 @@ fileignoreconfig:
 - filename: .github/workflows/seguridad.yml
   checksum: 38bc1aff2a057b944397b181955ca428bfb637e25e90a6b6771dc2836935db7c
 - filename: Dockerfile
-  checksum: 99a289a622066a4f135f1fbf5f9f2bdc5115d3e1cd338e8f741ce54fe2295dab
+  checksum: d4f918c350a9eb0f8d97efa9fa53ef69e1275bab853d52821a41e10f97310514
 - filename: README.md
   checksum: 5e6858850458377dbd72cb0584d4a2402e6b883bda7752b61ac4010666e01816
 - filename: api/base.ts
@@ -31,7 +31,7 @@ fileignoreconfig:
 - filename: api/permisos.ts
   checksum: bbe7de3afaf4c75046d6ef573c66c63cd5465149b98c150c5929b4985f9ce40c
 - filename: docs/operacion.md
-  checksum: a0928b86388b8a62b724b341e7e9cc3f139405b23e20972d71fd4a39751879ae
+  checksum: 8d8faa382f26665a08c85dc412d8196f91669b237ad3a8a7b982e6ef6add4729
 - filename: pruebas/api.postgres.ts
   checksum: 7005d1144421248d5db1a7c539e106b7a2c686569fe28703978921e0cdee7ffb
 version: "1.0"
