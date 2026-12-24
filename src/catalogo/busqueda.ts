@@ -5,16 +5,6 @@ export function normalizar(texto: string) {
   return texto.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 }
 
-// Las referencias a MITRE aportan el identificador CWE. El resto de las URL se
-// omite porque sus direcciones producen coincidencias que confunden.
-function identificadoresCwe(ficha: Ficha) {
-  const urls = [...ficha.referencias, ...Object.values(ficha.ejemplos).flatMap(ejemplo => ejemplo.referencias)];
-  return urls.flatMap(url => {
-    const numero = url.match(/cwe\.mitre\.org\/data\/definitions\/(\d+)/i)?.[1];
-    return numero ? ["CWE-" + numero] : [];
-  });
-}
-
 export function textoDeBusqueda(ficha: Ficha, categoria: Categoria) {
   return normalizar([
     ficha.nombre,
@@ -24,7 +14,9 @@ export function textoDeBusqueda(ficha: Ficha, categoria: Categoria) {
     categoria.codigo,
     categoria.nombre,
     ...Object.values(ficha.ejemplos).flatMap(ejemplo => [ejemplo.contexto, ejemplo.contenido]),
-    ...identificadoresCwe(ficha),
+    ...ficha.cwe.map(numero => "CWE-" + numero),
+    ...ficha.etiquetas,
+    ...ficha.estandares,
   ].join("\n"));
 }
 

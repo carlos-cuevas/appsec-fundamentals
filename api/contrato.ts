@@ -10,6 +10,7 @@ export const limites = {
   texto: 5_000,
   codigo: 20_000,
   url: 2_048,
+  etiqueta: 80,
   elementosPorLista: 50,
 };
 
@@ -48,6 +49,13 @@ const ejemplo = z.strictObject({
   referencias,
 });
 
+export const severidades = ["baja", "media", "alta", "critica"] as const;
+export const estados = ["borrador", "publicada", "archivada"] as const;
+
+function listaOpcional<T extends z.ZodType>(elemento: T) {
+  return z.array(elemento).max(limites.elementosPorLista, excedeLista).default([]);
+}
+
 export const nuevaFicha = z.strictObject({
   categoriaId: identificador,
   nombre: textoObligatorio(limites.nombre),
@@ -62,6 +70,12 @@ export const nuevaFicha = z.strictObject({
     PHP: ejemplo,
     TypeScript: ejemplo,
   }),
+  // Datos para clasificar. Todos son opcionales.
+  cwe: listaOpcional(identificador),
+  etiquetas: listaOpcional(textoObligatorio(limites.etiqueta)),
+  estandares: listaOpcional(textoObligatorio(limites.nombre)),
+  severidad: z.enum(["", ...severidades]).default(""),
+  estado: z.enum(estados).default("publicada"),
 });
 
 export const edicionFicha = nuevaFicha.extend({ version: identificador });
@@ -71,7 +85,7 @@ export const filtroHallazgos = z.strictObject({ categoriaId: parametroId.optiona
 export type NuevaFicha = z.infer<typeof nuevaFicha>;
 export type EdicionFicha = z.infer<typeof edicionFicha>;
 export type Ficha = EdicionFicha & { id: number };
-export type ResumenHallazgo = Pick<Ficha, "id" | "categoriaId" | "nombre" | "descripcion" | "version">;
+export type ResumenHallazgo = Pick<Ficha, "id" | "categoriaId" | "nombre" | "descripcion" | "version" | "estado">;
 
 export interface Categoria {
   id: number;

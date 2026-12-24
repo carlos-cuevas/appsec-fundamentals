@@ -64,7 +64,9 @@ test("las cinco fichas de la fase 9 se publicaron una sola vez en sus categoría
     assert.deepEqual(incorporadas.map(h => h.nombre), revision.propuesta ? [revision.propuesta] : []);
     assert.equal(revision.publicados + incorporadas.length, grupo.hallazgos.length + Number(piloto));
     for (const ficha of incorporadas) {
-      assert.deepEqual(grupo.hallazgos.filter(h => h.nombre === ficha.nombre), [ficha]);
+      // La investigación leída incluye los valores iniciales de los campos opcionales.
+      const esperada = nuevaFicha.omit({ categoriaId: true }).parse(ficha);
+      assert.deepEqual(grupo.hallazgos.filter(h => h.nombre === ficha.nombre), [esperada]);
     }
   }
   for (const { categoria } of categorias) {

@@ -16,6 +16,18 @@ function lineas(texto: string) {
   return texto.split("\n").map(linea => linea.trim()).filter(Boolean);
 }
 
+function porComas(texto: string) {
+  return texto.split(",").map(parte => parte.trim()).filter(Boolean);
+}
+
+function mensajeGeneral(ruta: string) {
+  if (ruta.endsWith("referencias")) {
+    return "Escribe al menos una URL HTTP o HTTPS válida por línea, sin repetirla ni incluir credenciales.";
+  }
+  if (ruta === "cwe") return "Escribe solo números de CWE separados por comas.";
+  return "Completa este campo.";
+}
+
 function leerFormulario(formulario: HTMLFormElement) {
   const valor = (nombre: string) => campo(formulario, nombre).value;
   const ejemplos = lenguajes.map(lenguaje => {
@@ -35,6 +47,12 @@ function leerFormulario(formulario: HTMLFormElement) {
     recomendaciones: lineas(valor("recomendaciones")),
     referencias: lineas(valor("referencias")),
     ejemplos: Object.fromEntries(ejemplos),
+    // Admite "79" y "CWE-79". Un texto que no sea número falla en la validación.
+    cwe: porComas(valor("cwe")).map(numero => Number(numero.replace(/^cwe-?/i, ""))),
+    etiquetas: porComas(valor("etiquetas")),
+    estandares: lineas(valor("estandares")),
+    severidad: valor("severidad"),
+    estado: valor("estado"),
   };
 }
 
@@ -74,10 +92,15 @@ export function mostrarFormulario(categorias: Categoria[], categoria?: Categoria
   elemento<HTMLAnchorElement>("#cancelar").href = destino;
   llenarCategorias(elemento<HTMLSelectElement>('[name="categoriaId"]'), categorias, categoria?.id);
   if (ficha) {
-    for (const nombre of ["nombre", "descripcion", "impactoTecnico", "recomendaciones", "referencias"] as const) {
+    for (const nombre of [
+      "nombre", "descripcion", "impactoTecnico", "recomendaciones", "referencias",
+      "estandares", "severidad", "estado",
+    ] as const) {
       const valor = ficha[nombre];
       campo(formulario, nombre).value = Array.isArray(valor) ? valor.join("\n") : valor;
     }
+    campo(formulario, "cwe").value = ficha.cwe.join(", ");
+    campo(formulario, "etiquetas").value = ficha.etiquetas.join(", ");
   }
   const editor = crearEditores(ficha);
 
@@ -120,9 +143,7 @@ export function mostrarFormulario(categorias: Categoria[], categoria?: Categoria
       const error = document.createElement("span");
       error.id = "error-" + ruta;
       error.className = "error-campo";
-      error.textContent = mensajes.get(nombre) ?? (ruta.endsWith("referencias")
-        ? "Escribe al menos una URL HTTP o HTTPS válida por línea, sin repetirla ni incluir credenciales."
-        : "Completa este campo.");
+      error.textContent = mensajes.get(nombre) ?? mensajeGeneral(ruta);
       campoActual.after(error);
       campoActual.setAttribute("aria-invalid", "true");
       campoActual.setAttribute("aria-describedby", error.id);

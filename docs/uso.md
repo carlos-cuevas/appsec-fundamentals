@@ -8,6 +8,8 @@ Desde cualquiera de los cuatro Top 10, abre **Hallazgos relacionados** en la cat
 
 El buscador revisa el nombre, la descripción, el impacto, las recomendaciones, la categoría, los ejemplos y el número de CWE. Escribe una o varias palabras en cualquier orden. Cada una debe coincidir con el inicio de una palabra de la ficha.
 
+El listado filtra por categoría, estado y severidad orientativa. Las fichas archivadas quedan ocultas hasta que las pides. Las fichas no se borran. En los Top 10 solo aparecen las publicadas.
+
 En una ficha, las referencias se abren en otra pestaña. Usa **Copiar como Markdown** o **Descargar .md** para llevar la ficha a un reporte o un ticket. Si sales del formulario con cambios sin guardar, el navegador pide confirmación.
 
 Copia la dirección del navegador para compartir una consulta o una ficha con alguien que use el mismo entorno.

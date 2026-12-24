@@ -11,7 +11,7 @@ async function mostrarRelacionados() {
     const categoria = categorias.find(c => "top10-" + c.lista === document.body.dataset.pagina
       && c.codigo === panel.dataset.codigo);
     if (!categoria) continue;
-    const fichas = hallazgos.filter(h => h.categoriaId === categoria.id);
+    const fichas = hallazgos.filter(h => h.categoriaId === categoria.id && h.estado === "publicada");
     elemento("summary span", panel).textContent = String(fichas.length);
     const lista = elemento("ul", panel);
     for (const ficha of fichas) {

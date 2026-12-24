@@ -71,6 +71,29 @@ CREATE TABLE IF NOT EXISTS referencia (
   UNIQUE NULLS NOT DISTINCT (hallazgo_id, lenguaje, url)
 );
 
+-- Datos para clasificar. Los CWE de las fichas anteriores se toman de sus
+-- referencias una única vez, al crear la columna.
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM information_schema.columns
+                 WHERE table_schema = current_schema() AND table_name = 'hallazgo' AND column_name = 'cwe') THEN
+    ALTER TABLE hallazgo ADD COLUMN cwe integer[] NOT NULL DEFAULT '{}';
+    UPDATE hallazgo h SET cwe = ARRAY(
+      SELECT DISTINCT (regexp_match(url, 'cwe\.mitre\.org/data/definitions/([0-9]{1,9})', 'i'))[1]::integer AS numero
+      FROM referencia
+      WHERE hallazgo_id = h.id AND url ~* 'cwe\.mitre\.org/data/definitions/[0-9]'
+      ORDER BY numero
+    );
+  END IF;
+END $$;
+
+ALTER TABLE hallazgo ADD COLUMN IF NOT EXISTS etiquetas text[] NOT NULL DEFAULT '{}';
+ALTER TABLE hallazgo ADD COLUMN IF NOT EXISTS estandares text[] NOT NULL DEFAULT '{}';
+ALTER TABLE hallazgo ADD COLUMN IF NOT EXISTS severidad text NOT NULL DEFAULT ''
+  CHECK (severidad IN ('', 'baja', 'media', 'alta', 'critica'));
+ALTER TABLE hallazgo ADD COLUMN IF NOT EXISTS estado text NOT NULL DEFAULT 'publicada'
+  CHECK (estado IN ('borrador', 'publicada', 'archivada'));
+
 -- Una sola consulta devuelve la ficha y sus referencias en el orden de captura.
 CREATE OR REPLACE VIEW ficha AS
 SELECT h.id, h.categoria_id AS "categoriaId", h.nombre, h.descripcion,
@@ -88,5 +111,7 @@ SELECT h.id, h.categoria_id AS "categoriaId", h.nombre, h.descripcion,
            )
          ))
          FROM ejemplo e WHERE e.hallazgo_id = h.id
-       ) AS ejemplos
+       ) AS ejemplos,
+       -- PostgreSQL solo permite agregar columnas al final de una vista existente.
+       h.cwe, h.etiquetas, h.estandares, h.severidad, h.estado
 FROM hallazgo h;

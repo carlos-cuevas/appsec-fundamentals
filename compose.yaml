@@ -23,6 +23,11 @@ services:
       context: .
       target: inicializar
     image: seguridad-aplicaciones-inicializar:local
+    # Prepara el esquema y el usuario de la aplicación con la cuenta administradora.
+    environment:
+      PGPASSWORD: ${PGPASSWORD:?Primero ejecuta pnpm db:configurar}
+      PGPASSWORD_APP: ${PGPASSWORD_APP:?Ejecuta pnpm db:configurar o sh scripts/instalar.sh}
+      PGDATABASE: ${PGDATABASE:-catalogo_owasp}
 
   app:
     <<: *node
@@ -31,6 +36,11 @@ services:
       target: aplicacion
     image: seguridad-aplicaciones:local
     restart: on-failure
+    # El servidor usa una cuenta que no puede cambiar el esquema.
+    environment:
+      PGUSER: catalogo_app
+      PGPASSWORD: ${PGPASSWORD_APP:?Ejecuta pnpm db:configurar o sh scripts/instalar.sh}
+      PGDATABASE: ${PGDATABASE:-catalogo_owasp}
     ports:
       - "127.0.0.1:${PUERTO_APP:-3101}:3100"
     depends_on:

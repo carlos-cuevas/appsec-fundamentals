@@ -7,11 +7,11 @@ fileignoreconfig:
 - filename: README.md
   checksum: 5e6858850458377dbd72cb0584d4a2402e6b883bda7752b61ac4010666e01816
 - filename: api/base.ts
-  checksum: 6db04f61fdfbe48ad07dac59aeaadcb342fc5039351cdf72ec47b6199fea12f9
+  checksum: 04e10f1c2a441bb8f0c63cb95733cf37a1430a2c1c5e27440ef1097d83d7a6c1
 - filename: api/esquema.sql
-  checksum: 5265f46b2534c0b258d933f4f4aae78c0f02189586917e08d7770bd5b0751079
+  checksum: 9139a3f5ea6d6fefdf20b40b2d20f371b74b788a0d7f437a1dfa1096dddc8527
 - filename: compose.yaml
-  checksum: 3583aaf1a174451725616b0cbc765015b326d244ebe042017cb31d1872992acd
+  checksum: ee6d5c6dd5da7e280ae2ce56e9d89801b7cb6c1f775fd9f9dee6f9ddd7d29cc7
 - filename: investigacion/propuestas-fase-9.json
   checksum: 26682bc1f70c81945da42ee5762162dc4a06f0b07bdc9d9839d791b6995b97fb
 - filename: investigacion/revision-owasp.json
@@ -23,9 +23,15 @@ fileignoreconfig:
 - filename: pnpm-lock.yaml
   checksum: 3704d6e6a4cad72e4d2beadc5a167281e90b617a2a34ab5c01b5ae6d7b509d00
 - filename: scripts/configurar-postgres.ts
-  checksum: 2e5987262b80633b9c8a4c33a126d118ca79e36e2ba9fce6ebcfc6814ee1df7b
+  checksum: 823314f9a495df919a678cc9168944ad7f7ae48cc0e6623362ced4c6df7fad07
 - filename: scripts/evaluar.ts
   checksum: bbe85a901855dfcbd0c0c459cf5887d6289ed674adbbc6885ab209af41a35a55
 - filename: src/navegacion.ts
   checksum: dae2d15dd7b75bc2b63052a552e21feeb9feca2a0fb0659a2ef41713ce10139f
+- filename: api/permisos.ts
+  checksum: bbe7de3afaf4c75046d6ef573c66c63cd5465149b98c150c5929b4985f9ce40c
+- filename: docs/operacion.md
+  checksum: a0928b86388b8a62b724b341e7e9cc3f139405b23e20972d71fd4a39751879ae
+- filename: pruebas/api.postgres.ts
+  checksum: e564fb865b3aca23705fbb334fd006bd95ec75ea71ce9f060fe53704bd021ea9
 version: "1.0"

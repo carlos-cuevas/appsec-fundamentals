@@ -1,6 +1,7 @@
 import type { Pool, PoolClient } from "pg";
 import { enTransaccion } from "./base.ts";
 import type { EdicionFicha, Ficha, NuevaFicha, ResumenHallazgo } from "./contrato.ts";
+import { cweDeLaFicha } from "./cwe.ts";
 
 export class CategoriaInvalida extends Error {}
 export class HallazgoInexistente extends Error {}
@@ -8,7 +9,7 @@ export class VersionDesactualizada extends Error {}
 
 export async function listarHallazgos(base: Pool, categoriaId?: number) {
   const resultado = await base.query<ResumenHallazgo>(
-    `SELECT id, categoria_id AS "categoriaId", nombre, descripcion, version
+    `SELECT id, categoria_id AS "categoriaId", nombre, descripcion, version, estado
      FROM hallazgo
      WHERE ($1::integer IS NULL OR categoria_id = $1)
      ORDER BY nombre, id`,
@@ -24,7 +25,8 @@ export async function obtenerFicha(base: Pool | PoolClient, id: number): Promise
 }
 
 async function validarCategoria(cliente: PoolClient, id: number) {
-  const categoria = await cliente.query("SELECT id FROM categoria WHERE id = $1 FOR KEY SHARE", [id]);
+  // La clave foránea impide que la categoría desaparezca durante la escritura.
+  const categoria = await cliente.query("SELECT id FROM categoria WHERE id = $1", [id]);
   if (!categoria.rows.length) throw new CategoriaInvalida();
 }
 
@@ -57,9 +59,11 @@ async function guardarEjemplosYReferencias(cliente: PoolClient, id: number, fich
 export async function insertarFicha(cliente: PoolClient, ficha: NuevaFicha) {
   await validarCategoria(cliente, ficha.categoriaId);
   const resultado = await cliente.query<{ id: number }>(
-    `INSERT INTO hallazgo (categoria_id, nombre, descripcion, impacto_tecnico, recomendaciones)
-     VALUES ($1, $2, $3, $4, $5) RETURNING id`,
-    [ficha.categoriaId, ficha.nombre, ficha.descripcion, ficha.impactoTecnico, ficha.recomendaciones],
+    `INSERT INTO hallazgo (categoria_id, nombre, descripcion, impacto_tecnico, recomendaciones,
+                           cwe, etiquetas, estandares, severidad, estado)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id`,
+    [ficha.categoriaId, ficha.nombre, ficha.descripcion, ficha.impactoTecnico, ficha.recomendaciones,
+     cweDeLaFicha(ficha), ficha.etiquetas, ficha.estandares, ficha.severidad, ficha.estado],
   );
   const id = resultado.rows[0].id;
   await guardarEjemplosYReferencias(cliente, id, ficha);
@@ -79,10 +83,12 @@ export async function actualizarFicha(cliente: PoolClient, id: number, ficha: Ed
   const resultado = await cliente.query(
     `UPDATE hallazgo
      SET categoria_id = $1, nombre = $2, descripcion = $3, impacto_tecnico = $4,
-         recomendaciones = $5, version = version + 1
-     WHERE id = $6 AND version = $7`,
-    [ficha.categoriaId, ficha.nombre, ficha.descripcion, ficha.impactoTecnico,
-     ficha.recomendaciones, id, ficha.version],
+         recomendaciones = $5, cwe = $6, etiquetas = $7, estandares = $8,
+         severidad = $9, estado = $10, version = version + 1
+     WHERE id = $11 AND version = $12`,
+    [ficha.categoriaId, ficha.nombre, ficha.descripcion, ficha.impactoTecnico, ficha.recomendaciones,
+     cweDeLaFicha(ficha), ficha.etiquetas, ficha.estandares, ficha.severidad, ficha.estado,
+     id, ficha.version],
   );
   if (!resultado.rowCount) {
     // Si el registro ya no existe, obtenerFicha lanza HallazgoInexistente.

@@ -9,7 +9,7 @@ export function rutaCategoria(categoria: Categoria) {
 // Solo se transmiten datos de la consulta. Todos los destinos se construyen localmente.
 export function conConsulta(ruta: string, consulta: URLSearchParams, desde?: string) {
   const url = new URL(ruta, location.href);
-  for (const campo of ["categoriaId", "q", "origen", "desde"]) {
+  for (const campo of ["categoriaId", "q", "estado", "severidad", "origen", "desde"]) {
     const valor = consulta.get(campo);
     if (valor) url.searchParams.set(campo, valor);
   }

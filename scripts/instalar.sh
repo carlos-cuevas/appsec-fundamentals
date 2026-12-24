@@ -3,25 +3,33 @@ set -eu
 
 cd "$(dirname "$0")/.."
 
-if [ ! -e .env ]; then
-  imagen_node=$(awk '$1 == "FROM" && $3 == "AS" && $4 == "base" { print $2; exit }' Dockerfile)
-  if [ -z "$imagen_node" ]; then
-    echo "No se encontró la etapa base en el Dockerfile." >&2
-    exit 1
-  fi
+imagen_node=$(awk '$1 == "FROM" && $3 == "AS" && $4 == "base" { print $2; exit }' Dockerfile)
+if [ -z "$imagen_node" ]; then
+  echo "No se encontró la etapa base en el Dockerfile." >&2
+  exit 1
+fi
 
+# Ejecuta el generador de configuración sin necesidad de instalar Node.
+generar() {
+  docker run --rm -i --network none --entrypoint node "$imagen_node" \
+    --input-type=module - "$1" < scripts/configurar-postgres.ts
+}
+
+if [ ! -e .env ]; then
   umask 077
   temporal=$(mktemp .env.XXXXXX)
   trap 'rm -f "$temporal"' EXIT
   trap 'exit 1' HUP INT TERM
 
-  docker run --rm -i --network none --entrypoint node "$imagen_node" \
-    --input-type=module - --emitir < scripts/configurar-postgres.ts > "$temporal"
+  generar --emitir > "$temporal"
 
   # Publica el archivo completo sin reemplazar otra configuración creada en paralelo.
   ln "$temporal" .env
   rm -f "$temporal"
   trap - EXIT HUP INT TERM
+elif ! grep -q '^PGPASSWORD_APP=' .env; then
+  # Instalaciones anteriores no tienen la clave del usuario de la aplicación.
+  { echo; generar --emitir-clave-aplicacion; } >> .env
 fi
 
 docker compose --profile sitio config --quiet

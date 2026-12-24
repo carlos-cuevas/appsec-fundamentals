@@ -8,14 +8,16 @@ function registrarCorte(error: Error) {
   console.error("Se perdió una conexión con PostgreSQL:", error.message);
 }
 
-export function abrirBase(esquema = "public"): Pool {
+// Sin credenciales explícitas se usan las del entorno.
+export function abrirBase(esquema = "public", credenciales?: { user: string; password: string }): Pool {
   const archivoClave = process.env.PGPASSWORD_FILE;
   const base = new Pool({
     host: process.env.PGHOST ?? "127.0.0.1",
     port: Number(process.env.PGPORT ?? 55432),
     database: process.env.PGDATABASE || "catalogo_owasp",
-    user: "catalogo",
+    user: process.env.PGUSER || "catalogo",
     password: archivoClave ? readFileSync(archivoClave, "utf8").trimEnd() : process.env.PGPASSWORD,
+    ...credenciales,
     options: `-c search_path=${esquema}`,
     connectionTimeoutMillis: 5000,
     statement_timeout: MILISEGUNDOS_POR_CONSULTA,

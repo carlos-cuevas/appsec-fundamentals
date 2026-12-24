@@ -23,11 +23,12 @@ const ficha: Ficha = {
     Java: ejemplo, "C#": ejemplo, TypeScript: ejemplo,
     PHP: { ...ejemplo, tipo: "pseudocodigo", contenido: "```\nanidado\n```" },
   },
+  cwe: [89], etiquetas: ["SQLi"], estandares: ["WSTG-INPV-05"], severidad: "alta", estado: "publicada",
 };
 const texto = textoDeBusqueda(ficha, categoria);
 
 test("encuentra todas las palabras en cualquier orden, sin distinguir acentos", () => {
-  for (const consulta of ["inyeccion consultas", "CONSULTAS Inyección", "parametros", "a05", "sqlcommand", "cwe-89", "cwe 89", ""]) {
+  for (const consulta of ["inyeccion consultas", "CONSULTAS Inyección", "parametros", "a05", "sqlcommand", "cwe-89", "cwe 89", "sqli", "wstg", ""]) {
     assert.equal(coincide(texto, consulta), true, consulta);
   }
 });
@@ -42,6 +43,7 @@ test("el Markdown conserva el contenido, incluso con marcas dentro del texto y d
   const markdown = fichaAMarkdown(ficha, categoria);
   assert.match(markdown, /^# Inyección en consultas\n/);
   assert.ok(markdown.includes("\\<script>"));
+  assert.ok(markdown.includes("- Severidad orientativa: Alta\n- CWE: CWE-89"));
   assert.ok(markdown.includes("```java\nnew SqlCommand(consulta);\n```"));
   assert.ok(markdown.includes("````text\n```\nanidado\n```\n````"));
   assert.ok(markdown.includes("- <https://cwe.mitre.org/data/definitions/89.html>"));

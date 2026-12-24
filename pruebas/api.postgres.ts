@@ -6,7 +6,9 @@ import { setTimeout } from "node:timers/promises";
 import { crearAplicacion } from "../api/aplicacion.ts";
 import { abrirBase } from "../api/base.ts";
 import { prepararCatalogo } from "../api/categorias.ts";
+import { cweDeLaFicha } from "../api/cwe.ts";
 import { nuevaFicha, type Categoria, type Ficha, type NuevaFicha, type ResumenHallazgo } from "../api/contrato.ts";
+import { crearUsuarioAplicacion } from "../api/permisos.ts";
 import { cargarPilotos } from "../api/pilotos.ts";
 
 // El esquema temporal no incluye public en su ruta de búsqueda.
@@ -27,6 +29,8 @@ before(async () => {
   const categoria = categorias.find(c => c.codigo === "A09:2025");
   assert.ok(categoria);
   datos = nuevaFicha.parse({ ...piloto, categoriaId: categoria.id });
+  // Al guardar, los CWE vacíos se completan con los de las referencias.
+  datos.cwe = cweDeLaFicha(datos);
   otraCategoria = categorias[0].id;
 });
 
@@ -177,4 +181,39 @@ test("un corte de conexión no detiene el proceso, con la conexión libre u ocup
   ocupada.release();
 
   assert.equal((await api.inject("/api/categorias")).statusCode, 200);
+});
+
+test("la clasificación se guarda y los CWE vacíos se toman de las referencias", async () => {
+  const referencias = ["https://cwe.mitre.org/data/definitions/778.html"];
+  const clasificacion = { etiquetas: ["registro"], estandares: ["ASVS 16"], severidad: "media", estado: "borrador" };
+  const payload = { ...datos, ...clasificacion, nombre: "Ficha clasificada", referencias, cwe: [] };
+  const respuesta = await api.inject({ method: "POST", url: ruta, payload });
+  assert.equal(respuesta.statusCode, 201);
+  assert.deepEqual(respuesta.json(), { ...payload, cwe: [778], id: respuesta.json().id, version: 1 });
+  const invalida = await api.inject({ method: "POST", url: ruta, payload: { ...payload, severidad: "enorme" } });
+  assert.equal(invalida.statusCode, 400);
+});
+
+test("el usuario de la aplicación guarda fichas y no puede cambiar el esquema ni borrarlas", async () => {
+  const usuario = "prueba_app_" + randomUUID().replaceAll("-", "");
+  await crearUsuarioAplicacion(administrador, { usuario, clave: "solo-para-la-prueba", esquema });
+  const limitada = abrirBase(esquema, { user: usuario, password: "solo-para-la-prueba" });
+  const limitadaApi = crearAplicacion(limitada);
+  try {
+    const alta = await limitadaApi.inject({ method: "POST", url: ruta, payload: { ...datos, nombre: "Alta limitada" } });
+    assert.equal(alta.statusCode, 201);
+    const ficha = alta.json<Ficha>();
+    const edicion = await limitadaApi.inject({
+      method: "PUT", url: `${ruta}/${ficha.id}`, payload: { ...datos, nombre: "Edición limitada", version: 1 },
+    });
+    assert.equal(edicion.statusCode, 200);
+    assert.equal((await limitadaApi.inject("/api/catalogo.json")).statusCode, 200);
+    await assert.rejects(limitada.query("DELETE FROM hallazgo"), /permission denied/);
+    await assert.rejects(limitada.query("ALTER TABLE hallazgo ADD COLUMN otra text"), /must be owner/);
+  } finally {
+    await limitadaApi.close();
+    await limitada.end();
+    await administrador.query(`DROP OWNED BY ${usuario}`);
+    await administrador.query(`DROP ROLE ${usuario}`);
+  }
 });

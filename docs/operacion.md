@@ -42,6 +42,7 @@ El inicializador agrega los hallazgos nuevos y conserva las fichas existentes. E
 | Variable | Valor inicial | Uso |
 |---|---|---|
 | `PGPASSWORD` | Generado localmente | Contraseña del usuario `catalogo`. Cambiar el archivo no modifica las credenciales de un volumen existente. |
+| `PGPASSWORD_APP` | Generado localmente | Contraseña de `catalogo_app`, el usuario del servidor. No puede cambiar el esquema ni borrar fichas. El instalador la agrega a un `.env` anterior. |
 | `PGDATABASE` | `catalogo_owasp` | Base existente para la API, el inicializador y las herramientas de mantenimiento. |
 | `PGPORT` | `55432` | Puerto de PostgreSQL en el equipo. Los contenedores usan el puerto interno 5432. |
 | `PUERTO_APP` | `3101` | Puerto de la aplicación publicado por Compose. |

@@ -64,6 +64,13 @@ async function recorrerGrupos(cliente: PoolClient, grupos: Grupo[], procesar: (f
   }
 }
 
+// Las revisiones solo gobiernan estos campos. La clasificación y el estado se
+// editan en la aplicación y una actualización nunca los cambia.
+export function contenidoDeInvestigacion(ficha: NuevaFicha) {
+  const { categoriaId, nombre, descripcion, impactoTecnico, recomendaciones, referencias, ejemplos } = ficha;
+  return { categoriaId, nombre, descripcion, impactoTecnico, recomendaciones, referencias, ejemplos };
+}
+
 async function buscarOrigen(cliente: PoolClient, ficha: NuevaFicha) {
   const resultado = await cliente.query<{ id: number; contenido: NuevaFicha | null }>(
     `SELECT hallazgo_id AS id, contenido_importado AS contenido
@@ -85,8 +92,10 @@ async function importarFicha(cliente: PoolClient, ficha: NuevaFicha) {
   if (origen) {
     // Solo podemos reconstruir la referencia histórica si coincide la ficha completa.
     if (!origen.contenido) {
-      const { id, version, ...actual } = await obtenerFicha(cliente, origen.id);
-      if (isDeepStrictEqual(actual, ficha)) await guardarOrigen(cliente, id, ficha);
+      const actual = await obtenerFicha(cliente, origen.id);
+      if (isDeepStrictEqual(contenidoDeInvestigacion(actual), contenidoDeInvestigacion(ficha))) {
+        await guardarOrigen(cliente, actual.id, ficha);
+      }
     }
     return false;
   }
@@ -100,7 +109,7 @@ async function importarFicha(cliente: PoolClient, ficha: NuevaFicha) {
   if (existentes.rows.length) {
     id = existentes.rows[0].id;
     const actual = await obtenerFicha(cliente, id);
-    if (!isDeepStrictEqual(actual, { ...ficha, id, version: actual.version })) {
+    if (!isDeepStrictEqual(contenidoDeInvestigacion(actual), contenidoDeInvestigacion(ficha))) {
       throw new Error(`Ya existe otra ficha con el nombre «${ficha.nombre}». Revisa el conflicto.`);
     }
   } else {
@@ -144,22 +153,26 @@ export async function actualizarInvestigacion(base: Pool, grupos: Grupo[], aplic
         sinImportar.push(ficha.nombre);
         return;
       }
-      const { id, version, ...actual } = await obtenerFicha(cliente, origen.id);
-      const etiqueta = `#${id} · ${ficha.nombre}`;
-      if (isDeepStrictEqual(actual, ficha)) {
+      const completa = await obtenerFicha(cliente, origen.id);
+      const actual = contenidoDeInvestigacion(completa);
+      const nueva = contenidoDeInvestigacion(ficha);
+      // Las copias anteriores pueden tener otros campos, así que se comparan solo los de investigación.
+      const anterior = origen.contenido && contenidoDeInvestigacion(origen.contenido);
+      const etiqueta = `#${completa.id} · ${ficha.nombre}`;
+      if (isDeepStrictEqual(actual, nueva)) {
         // También permite retomar las actualizaciones tras resolver un conflicto en el editor.
-        if (aplicar && !isDeepStrictEqual(origen.contenido, ficha)) await guardarOrigen(cliente, id, ficha);
+        if (aplicar && !isDeepStrictEqual(anterior, nueva)) await guardarOrigen(cliente, completa.id, ficha);
         sinCambios++;
-      } else if (isDeepStrictEqual(origen.contenido, ficha)) {
+      } else if (isDeepStrictEqual(anterior, nueva)) {
         // Solo cambió la copia local.
         sinCambios++;
-      } else if (!isDeepStrictEqual(origen.contenido, actual)) {
+      } else if (!isDeepStrictEqual(anterior, actual)) {
         conflictos.push(etiqueta);
       } else {
         cambios.push(etiqueta);
         if (aplicar) {
-          await actualizarFicha(cliente, id, { ...ficha, version });
-          await guardarOrigen(cliente, id, ficha);
+          await actualizarFicha(cliente, completa.id, { ...completa, ...nueva });
+          await guardarOrigen(cliente, completa.id, ficha);
         }
       }
     });

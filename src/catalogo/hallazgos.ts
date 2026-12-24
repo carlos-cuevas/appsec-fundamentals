@@ -3,6 +3,7 @@ import { coincide, normalizar, textoDeBusqueda } from "./busqueda.ts";
 import {
   elemento, ErrorCatalogo, llenarCategorias, rutaFicha, rutaLista, selectorLenguajes, solicitar,
 } from "./comun.ts";
+import { nombresDeEstado, nombresDeSeveridad } from "./etiquetas.ts";
 import { mostrarFormulario } from "./formulario.ts";
 import { fichaAMarkdown, nombreDeArchivo } from "./markdown.ts";
 import { conConsulta, guardarPosicion, mostrarRuta, regresoLista, restaurarPosicion, rutaCategoria } from "./recorrido.ts";
@@ -43,16 +44,36 @@ function fila(hallazgo: Ficha, categoria: Categoria, consulta: URLSearchParams) 
   const descripcion = document.createElement("p");
   descripcion.textContent = hallazgo.descripcion;
   resumen.append(nombre, descripcion);
+  const marcas = [
+    hallazgo.severidad && "Severidad " + nombresDeSeveridad[hallazgo.severidad].toLowerCase(),
+    hallazgo.estado !== "publicada" && nombresDeEstado[hallazgo.estado],
+  ].filter(Boolean);
+  if (marcas.length) {
+    const linea = document.createElement("p");
+    linea.className = "marcas";
+    linea.textContent = marcas.join(" · ");
+    resumen.append(linea);
+  }
   enlace.append(etiqueta, resumen);
   item.append(enlace);
   return item;
+}
+
+// Sin elegir un estado, las fichas archivadas quedan ocultas.
+function tieneEstado(hallazgo: Ficha, filtro: string) {
+  if (filtro === "todas") return true;
+  return filtro ? hallazgo.estado === filtro : hallazgo.estado !== "archivada";
 }
 
 async function mostrarLista(categorias: Categoria[], seleccion?: Categoria) {
   const entradas = await cargarCatalogo();
   const filtro = elemento<HTMLSelectElement>("#filtro");
   const buscar = elemento<HTMLInputElement>("#buscar");
+  const estado = elemento<HTMLSelectElement>("#estado-ficha");
+  const severidad = elemento<HTMLSelectElement>("#severidad-ficha");
   llenarCategorias(filtro, categorias, seleccion?.id);
+  estado.value = parametros.get("estado") ?? "";
+  severidad.value = parametros.get("severidad") ?? "";
   buscar.value = parametros.get("q") ?? "";
 
   const origen = parametros.has("codigo") ? seleccion : categorias.find(c => c.id === Number(parametros.get("origen")));
@@ -68,8 +89,12 @@ async function mostrarLista(categorias: Categoria[], seleccion?: Categoria) {
     const url = new URL(rutaLista(categoriaId), location.href);
     if (consulta) url.searchParams.set("q", buscar.value);
     if (origen) url.searchParams.set("origen", String(origen.id));
+    if (estado.value) url.searchParams.set("estado", estado.value);
+    if (severidad.value) url.searchParams.set("severidad", severidad.value);
     mostrarRuta(categorias.find(c => c.id === categoriaId), [{ texto: "Hallazgos" }]);
     const visibles = entradas.filter(entrada => (!categoriaId || entrada.hallazgo.categoriaId === categoriaId)
+      && tieneEstado(entrada.hallazgo, estado.value)
+      && (!severidad.value || entrada.hallazgo.severidad === severidad.value)
       && coincide(entrada.texto, consulta));
     const resultados = elemento("#resultados");
     resultados.replaceChildren();
@@ -77,17 +102,18 @@ async function mostrarLista(categorias: Categoria[], seleccion?: Categoria) {
       resultados.append(fila(hallazgo, categoria, url.searchParams));
     }
     elemento("#total").textContent = visibles.length === 1 ? "1 hallazgo" : visibles.length + " hallazgos";
-    elemento("#limpiar").hidden = !consulta && !categoriaId;
+    const hayFiltros = Boolean(consulta || categoriaId || estado.value || severidad.value);
+    elemento("#limpiar").hidden = !hayFiltros;
     const vacio = elemento("#vacio");
     vacio.hidden = visibles.length > 0;
-    vacio.textContent = consulta ? "No hay coincidencias. Prueba con otro término."
+    vacio.textContent = consulta || estado.value || severidad.value ? "No hay coincidencias. Cambia la búsqueda o los filtros."
       : categoriaId ? "Esta categoría todavía no tiene hallazgos." : "Todavía no hay hallazgos en el catálogo.";
     elemento<HTMLAnchorElement>("#agregar").href = conConsulta("hallazgos.html?nuevo", url.searchParams, "lista");
     history.replaceState(history.state, "", url);
   }
 
   buscar.addEventListener("input", actualizar);
-  filtro.addEventListener("change", actualizar);
+  for (const selector of [filtro, estado, severidad]) selector.addEventListener("change", actualizar);
   const alRegresar = location.hash === "#resultados" || history.state?.restaurarLista;
   actualizar();
   elemento("#estado").hidden = true;
@@ -128,6 +154,24 @@ function mostrarEnlaces(selector: string, urls: string[]) {
   elemento(selector).replaceChildren(...items);
 }
 
+function mostrarClasificacion(ficha: Ficha) {
+  const datos: [string, string[]][] = [
+    ["Estado", [nombresDeEstado[ficha.estado]]],
+    ["Severidad orientativa", [nombresDeSeveridad[ficha.severidad]]],
+    ["CWE", ficha.cwe.map(numero => "CWE-" + numero)],
+    ["Etiquetas", ficha.etiquetas],
+    ["ASVS / WSTG", ficha.estandares],
+  ];
+  const elementos = datos.filter(([, valores]) => valores.length).flatMap(([nombre, valores]) => {
+    const termino = document.createElement("dt");
+    termino.textContent = nombre;
+    const definicion = document.createElement("dd");
+    definicion.textContent = valores.join(", ");
+    return [termino, definicion];
+  });
+  elemento("#clasificacion").replaceChildren(...elementos);
+}
+
 function prepararMarkdown(ficha: Ficha, categoria: Categoria) {
   const texto = fichaAMarkdown(ficha, categoria);
   const copiar = elemento<HTMLButtonElement>("#copiar-markdown");
@@ -166,6 +210,7 @@ function mostrarFicha(ficha: Ficha, categoria: Categoria, origen?: Categoria) {
   mostrarTextos("#recomendaciones", ficha.recomendaciones);
   mostrarEnlaces("#fuentes", ficha.referencias);
   prepararMarkdown(ficha, categoria);
+  mostrarClasificacion(ficha);
 
   const codigo = elemento("#codigo");
   const copiar = elemento<HTMLButtonElement>("#copiar");

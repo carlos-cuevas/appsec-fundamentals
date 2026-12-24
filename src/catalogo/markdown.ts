@@ -1,5 +1,6 @@
 import type { Categoria, Ficha } from "../../api/contrato.ts";
 import { normalizar } from "./busqueda.ts";
+import { nombresDeEstado, nombresDeSeveridad } from "./etiquetas.ts";
 import { lenguajes, type Lenguaje } from "./lenguajes.ts";
 
 const lenguajesDeBloque: Record<Lenguaje, string> = {
@@ -38,9 +39,18 @@ export function fichaAMarkdown(ficha: Ficha, categoria: Categoria) {
     ];
   });
 
+  const clasificacion = [
+    "Estado: " + nombresDeEstado[ficha.estado],
+    ficha.severidad && "Severidad orientativa: " + nombresDeSeveridad[ficha.severidad],
+    ficha.cwe.length > 0 && "CWE: " + ficha.cwe.map(numero => "CWE-" + numero).join(", "),
+    ficha.etiquetas.length > 0 && "Etiquetas: " + prosa(ficha.etiquetas.join(", ")),
+    ficha.estandares.length > 0 && "ASVS / WSTG: " + prosa(ficha.estandares.join(", ")),
+  ].filter(dato => typeof dato === "string" && dato !== "") as string[];
+
   return [
     "# " + prosa(ficha.nombre),
     `**Categoría:** ${categoria.codigo} · ${categoria.nombre} (${categoria.nombreLista} ${categoria.anio})`,
+    lista(clasificacion),
     "## Descripción",
     prosa(ficha.descripcion),
     "## Impacto técnico",

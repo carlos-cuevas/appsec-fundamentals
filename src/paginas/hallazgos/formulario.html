@@ -34,6 +34,40 @@
     </label>
   </section>
 
+  <section class="panel campos">
+    <h2>Clasificación</h2>
+    <label>
+      Estado
+      <select name="estado">
+        <option value="publicada">Publicada</option>
+        <option value="borrador">Borrador</option>
+        <option value="archivada">Archivada</option>
+      </select>
+    </label>
+    <label>
+      Severidad orientativa <small>Opcional</small>
+      <select name="severidad">
+        <option value="">Sin definir</option>
+        <option value="baja">Baja</option>
+        <option value="media">Media</option>
+        <option value="alta">Alta</option>
+        <option value="critica">Crítica</option>
+      </select>
+    </label>
+    <label>
+      CWE <small>Números separados por comas. Vacío: se toman de las referencias</small>
+      <input name="cwe" placeholder="79, 89">
+    </label>
+    <label>
+      Etiquetas <small>Separadas por comas</small>
+      <input name="etiquetas" placeholder="XSS, cross-site scripting">
+    </label>
+    <label>
+      Referencias ASVS o WSTG <small>Una por línea</small>
+      <textarea name="estandares" rows="2"></textarea>
+    </label>
+  </section>
+
   <section id="editor-ejemplos" class="panel">
     <h2>Ejemplos seguros</h2>
     <p>Completa un ejemplo y sus referencias para cada lenguaje.</p>

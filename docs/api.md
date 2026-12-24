@@ -23,6 +23,8 @@ El objeto `ejemplos` exige las claves `Java`, `C#`, `PHP` y `TypeScript`. Cada e
 
 El nombre admite 200 caracteres. La descripción, el impacto técnico, el contexto y cada recomendación admiten 5000. El código de cada ejemplo admite 20 000 y cada URL 2048. Cada lista admite 50 elementos.
 
+Cada ficha admite además `cwe` (números), `etiquetas`, `estandares` (referencias ASVS o WSTG), `severidad` (`""`, `baja`, `media`, `alta` o `critica`) y `estado` (`borrador`, `publicada` o `archivada`). Son opcionales. Como `PUT` reemplaza la ficha, omitirlos en una edición restablece sus valores iniciales. Si `cwe` queda vacío, se toma de las referencias a `cwe.mitre.org`.
+
 La API solo responde a solicitudes dirigidas a `127.0.0.1` o `localhost`. Las escrituras que declaren una cabecera `Origin` distinta de la propia dirección reciben 403. Los comandos de terminal, que no envían `Origin`, siguen funcionando.
 
 La validación devuelve 400 para campos incorrectos, 422 para una categoría inexistente y 404 para un hallazgo inexistente. Una versión desactualizada devuelve 409 y requiere consultar la ficha actual. Un nombre duplicado devuelve 409 con `campos: ["nombre"]`. La comparación es global e ignora mayúsculas, acentos en vocales, diéresis de la u y espacios repetidos. Conserva la ñ y la puntuación. El formulario mantiene el borrador y marca el nombre en conflicto. La ficha, los ejemplos y las referencias se guardan en una única transacción.

@@ -4,7 +4,9 @@ import { test } from "node:test";
 import { abrirBase } from "../api/base.ts";
 import { prepararCatalogo } from "../api/categorias.ts";
 import { editarFicha, listarHallazgos, obtenerFicha } from "../api/hallazgos.ts";
-import { actualizarInvestigacion, importarInvestigacion, leerInvestigacion } from "../api/investigacion.ts";
+import {
+  actualizarInvestigacion, contenidoDeInvestigacion, importarInvestigacion, leerInvestigacion,
+} from "../api/investigacion.ts";
 import { cargarPilotos } from "../api/pilotos.ts";
 
 test("el lote es atómico, no duplica los pilotos y respeta los cambios del editor", async () => {
@@ -52,7 +54,9 @@ test("la actualización compara el origen, mantiene las ediciones y revierte lot
     await administrador.query(`CREATE SCHEMA ${esquema}`);
     await prepararCatalogo(base);
     await importarInvestigacion(base, [grupo]);
-    const primera = await obtenerFicha(base, 1);
+    // La clasificación y el estado son locales: una revisión no debe perderlos ni verlos como conflicto.
+    const sinClasificar = await obtenerFicha(base, 1);
+    const primera = await editarFicha(base, 1, { ...sinClasificar, etiquetas: ["local"], estado: "archivada" });
     const segunda = await obtenerFicha(base, 2);
     const tercera = await obtenerFicha(base, 3);
     const revision = structuredClone(grupo);
@@ -73,11 +77,12 @@ test("la actualización compara el origen, mantiene las ediciones y revierte lot
     const resultado = await actualizarInvestigacion(base, [revision], true);
     assert.equal(resultado.cambios.length, 1);
     assert.equal(resultado.conflictos.length, 2);
-    assert.deepEqual(await obtenerFicha(base, 1), { ...primera, ...revision.hallazgos[0], version: 2 });
+    const esperado = contenidoDeInvestigacion({ ...revision.hallazgos[0], categoriaId: primera.categoriaId });
+    assert.deepEqual(await obtenerFicha(base, 1), { ...primera, ...esperado, version: 3 });
     assert.deepEqual(await obtenerFicha(base, 2), manual);
     assert.deepEqual(await obtenerFicha(base, 3), tercera);
     assert.equal((await actualizarInvestigacion(base, [revision], true)).cambios.length, 0);
-    assert.equal((await obtenerFicha(base, 1)).version, 2);
+    assert.equal((await obtenerFicha(base, 1)).version, 3);
     assert.equal((await listarHallazgos(base)).length, 3);
   } finally {
     await base.end();

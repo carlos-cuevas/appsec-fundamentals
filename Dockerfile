@@ -31,7 +31,7 @@ RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack 
 ENV NODE_ENV=production PGHOST=postgres PGPORT=5432
 COPY --from=produccion /app/node_modules ./node_modules
 COPY package.json ./
-COPY api/base.ts api/contrato.ts api/categorias.ts api/hallazgos.ts ./api/
+COPY api/base.ts api/contrato.ts api/categorias.ts api/cwe.ts api/hallazgos.ts ./api/
 COPY datos/listas.ts ./datos/
 USER node
 
