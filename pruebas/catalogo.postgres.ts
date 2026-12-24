@@ -46,7 +46,7 @@ test("las 40 categorías enlazan a su listado y el buscador conserva los filtros
   const categorias = await listarCategorias(base);
   for (const lista of ["web", "api", "llm", "moviles"]) {
     await pagina.goto("/top10-" + lista + ".html");
-    const enlaces = pagina.locator(".contenido-riesgo a");
+    const enlaces = pagina.locator(".contenido-riesgo a.enlace-fuente");
     await expect(enlaces).toHaveCount(10);
     for (const categoria of categorias.filter(c => c.lista === lista)) {
       const parametros = new URLSearchParams({ lista, anio: String(categoria.anio), codigo: categoria.codigo });
@@ -54,6 +54,7 @@ test("las 40 categorías enlazan a su listado y el buscador conserva los filtros
     }
   }
   await pagina.goto("/top10-web.html#a09");
+  await pagina.locator("#rel-a09 summary").click();
   await pagina.locator("#a09 .enlace-fuente").click();
   await expect(pagina.locator("#resultados li")).toHaveCount(1);
   await pagina.locator("#buscar").fill("regístro");
@@ -69,6 +70,7 @@ test("las 40 categorías enlazan a su listado y el buscador conserva los filtros
 
 test("alta desde una categoría, validación, edición, enlace directo y ejemplos de texto en móvil", async () => {
   const pagina = await abrir("/top10-web.html#a01", 375);
+  await pagina.locator("#rel-a01 summary").click();
   await pagina.locator("#a01 .enlace-fuente").click();
   await expect(pagina.locator("#vacio")).toBeVisible();
   await pagina.locator("#agregar").click();
@@ -163,3 +165,38 @@ test("un error de red y un conflicto de versión conservan lo escrito", async ()
   await primera.close();
   await segunda.close();
 });
+
+for (const ancho of [375, 1280]) {
+  test(`regreso a la categoría y a la búsqueda en ${ancho} px`, async () => {
+    const pagina = await abrir("/top10-web.html#a09", ancho);
+    const panel = pagina.locator("#rel-a09");
+    await panel.locator("summary").press("Enter");
+    const ficha = panel.locator("li a").first();
+    await expect(ficha).toBeVisible();
+    const nombre = await ficha.innerText();
+    await ficha.focus();
+    const posicion = await pagina.evaluate(() => scrollY);
+    await ficha.press("Enter");
+    await expect(pagina.locator("#ruta-catalogo [aria-current]")).toHaveText(nombre);
+    await pagina.locator("#editar").click();
+    await pagina.locator("#cancelar").click();
+    await expect(pagina.locator("#volver")).toHaveText("← Volver a A09:2025");
+    await pagina.locator("#volver").click();
+    await expect(ficha).toBeFocused();
+    expect(Math.abs(await pagina.evaluate(() => scrollY) - posicion)).toBeLessThan(3);
+    await panel.locator(".enlace-fuente").click();
+    const termino = nombre.slice(0, 8);
+    await pagina.locator("#buscar").fill(termino);
+    await expect(pagina).toHaveURL(url => url.searchParams.get("q") === termino);
+    const consulta = pagina.url();
+    await pagina.locator("#resultados a").first().click();
+    await pagina.locator("#volver").click();
+    await expect(pagina).toHaveURL(consulta);
+    await expect(pagina.locator("#resultados a").first()).toBeFocused();
+    await expect(pagina.locator("#buscar")).toHaveValue(termino);
+    await pagina.locator("#volver-listado").click();
+    await expect(panel.locator(".enlace-fuente")).toBeFocused();
+    expect(await pagina.evaluate(() => document.documentElement.scrollWidth)).toBe(ancho);
+    await pagina.close();
+  });
+}

@@ -16,7 +16,12 @@
           <div class="contenido-riesgo">
             <h2 id="titulo-{{ancla}}">{{nombre}}</h2>
             <p>{{descripcion}}</p>
-            <a class="enlace-fuente" href="{{enlace}}" aria-label="Ver hallazgos de {{codigo}}">Ver hallazgos →</a>
+            <details class="relacionados" id="rel-{{ancla}}" data-codigo="{{codigo}}" hidden>
+              <summary>Hallazgos relacionados <span></span></summary>
+              <ul></ul>
+              <p hidden>Esta categoría todavía no tiene hallazgos.</p>
+            </details>
+            <a class="enlace-fuente" href="{{enlace}}" aria-label="Ver hallazgos de {{codigo}}">Abrir catálogo de la categoría →</a>
           </div>
         </article>
       </li>

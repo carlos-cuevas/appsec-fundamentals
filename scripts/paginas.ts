@@ -68,6 +68,7 @@ export async function generarPaginas() {
       nombre: "top10-" + lista.clave,
       titulo: `${lista.nombre} ${lista.anio}`,
       descripcion: lista.descripcion,
+      script: "relacionados",
       lista,
     });
   }

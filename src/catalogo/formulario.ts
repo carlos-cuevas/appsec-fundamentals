@@ -1,8 +1,10 @@
 import { nuevaFicha, type Categoria, type Ficha } from "../../api/contrato.ts";
 import {
-  elemento, ErrorCatalogo, lenguajes, llenarCategorias, rutaFicha, rutaLista,
+  elemento, ErrorCatalogo, lenguajes, llenarCategorias, rutaFicha,
   selectorLenguajes, solicitar, type Lenguaje,
 } from "./comun.ts";
+
+import { conConsulta, regresoLista } from "./recorrido.ts";
 
 type Campo = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
 
@@ -64,7 +66,8 @@ export function mostrarFormulario(categorias: Categoria[], categoria?: Categoria
   const titulo = ficha ? "Editar hallazgo" : "Agregar hallazgo";
   document.title = titulo + " · Seguridad de aplicaciones";
   elemento("#titulo-formulario").textContent = titulo;
-  const destino = ficha ? rutaFicha(ficha.id) : rutaLista(categoria?.id);
+  const consulta = new URLSearchParams(location.search);
+  const destino = ficha ? conConsulta(rutaFicha(ficha.id), consulta) : regresoLista(consulta, categoria);
   const volver = elemento<HTMLAnchorElement>("#regresar");
   volver.href = destino;
   if (ficha) volver.textContent = "← Volver a la ficha";
@@ -139,7 +142,7 @@ export function mostrarFormulario(categorias: Categoria[], categoria?: Categoria
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(datos),
       });
-      location.replace(rutaFicha(guardada.id));
+      location.replace(conConsulta(rutaFicha(guardada.id), consulta));
     } catch (error) {
       guardar.disabled = false;
       aviso.hidden = false;
@@ -150,7 +153,7 @@ export function mostrarFormulario(categorias: Categoria[], categoria?: Categoria
       }
       if (error instanceof ErrorCatalogo && error.estado === 409 && ficha) {
         const actual = document.createElement("a");
-        actual.href = rutaFicha(ficha.id) + "&editar";
+        actual.href = conConsulta(rutaFicha(ficha.id) + "&editar", consulta);
         actual.target = "_blank";
         actual.rel = "noopener";
         actual.textContent = "Abrir la versión actual en otra pestaña";

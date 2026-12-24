@@ -209,3 +209,16 @@
 .error-campo, #aviso, .lenguajes .con-error { color: var(--error); }
 .error-campo { font-size: 0.86rem; }
 .lenguajes .con-error::after { content: " !"; }
+
+#ruta-catalogo ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.55rem;
+  padding: 0;
+  margin: 0 0 1rem;
+  list-style: none;
+  color: var(--texto-secundario);
+  font-size: 0.9rem;
+}
+#ruta-catalogo li + li::before { content: "/" / ""; margin-inline-end: 0.55rem; }

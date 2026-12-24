@@ -859,3 +859,24 @@ select {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+.relacionados {
+  margin-block-start: 0.9rem;
+  border-block-start: 1px solid var(--separador);
+}
+.relacionados summary {
+  color: var(--azul-fuerte);
+  padding-block: 0.65rem;
+  cursor: pointer;
+  font-weight: 650;
+}
+.relacionados summary span {
+  margin-inline-start: 0.3rem;
+  padding: 0.12rem 0.5rem;
+  border-radius: 1rem;
+  background: var(--azul-claro);
+  font-size: 0.85em;
+}
+.relacionados ul { padding-inline-start: 1.45rem; margin-block: 0; }
+.relacionados li a { display: inline-block; padding-block: 0.3rem; }
+.relacionados > .enlace-fuente { margin-block: 0.7rem 0.15rem; }

@@ -8,44 +8,34 @@ El despliegue previsto es local. La API permite agregar y editar fichas sin sesi
 
 | Necesidad | Requisitos | Dirección predeterminada |
 |---|---|---|
-| Usar el catálogo completo | Docker con BuildKit y Compose, más un archivo `.env` privado | [Aplicación en Docker](http://127.0.0.1:3101/) |
+| Usar el catálogo completo | Git y Docker con BuildKit y Compose | [Aplicación en Docker](http://127.0.0.1:3101/) |
 | Modificar el sitio y la API | Node.js 24, pnpm 11.25.0 y PostgreSQL con Compose | [Servidor de desarrollo](http://127.0.0.1:3100/) |
 | Consultar el material estático | Navegador y carpeta `dist/` compilada | Abrir `dist/index.html` |
 
-Para preparar el [entorno de TypeScript](../README.md#preparar-el-entorno-de-typescript) y ejecutar [la API en desarrollo](../README.md#iniciar-el-catálogo-de-hallazgos), sigue los pasos del README. El desarrollo y Docker comparten los datos por defecto. Para trabajar sobre una copia, restaura un respaldo en otra base y selecciona esa base con `PGDATABASE`.
+Para preparar el [entorno de TypeScript](desarrollo.md#preparar-el-entorno-de-typescript) y ejecutar [la API en desarrollo](desarrollo.md#iniciar-el-catálogo-de-hallazgos), sigue la guía de desarrollo. El desarrollo y Docker comparten los datos por defecto. Para trabajar sobre una copia, restaura un respaldo en otra base y selecciona esa base con `PGDATABASE`.
 
 ## Primera instalación en Docker
 
-Comprueba que `docker version`, `docker buildx version` y `docker compose version` funcionen. La primera construcción necesita acceso a los registros de imágenes y paquetes.
-
-1. Con Node.js 24, ejecuta `node scripts/configurar-postgres.ts`. El comando genera una contraseña y conserva cualquier `.env` existente. Si solo tienes Docker, crea un archivo `.env` privado con `PGPASSWORD` y una contraseña aleatoria. No lo compartas ni lo agregues a Git.
-2. Valida la configuración sin imprimir las credenciales y construye las dos imágenes.
+Con Docker activo, ejecuta estos comandos. En Windows, usa Git Bash con Docker en modo de contenedores Linux. La primera construcción descarga las imágenes base y las dependencias.
 
 ```bash
-docker compose --profile sitio config --quiet
-docker build --target inicializar -t seguridad-aplicaciones-inicializar:local .
-docker build --target aplicacion -t seguridad-aplicaciones:local .
-docker compose --profile sitio up -d --no-build --wait app
+git clone --branch develop https://github.com/carlos-cuevas/appsec-fundamentals.git
+cd appsec-fundamentals
+sh scripts/instalar.sh
 ```
 
-3. Revisa el arranque y abre [Hallazgos](http://127.0.0.1:3101/hallazgos.html).
+El instalador utiliza Node.js dentro de Docker para generar una contraseña aleatoria y crear `.env` con permisos privados. Si el archivo ya existe, reutiliza su configuración. Después construye las dos imágenes, inicia Compose y muestra la dirección del sitio.
+
+Abre el [catálogo](http://127.0.0.1:3101/hallazgos.html) o comprueba el arranque con Docker.
 
 ```bash
 docker compose --profile sitio ps -a
 docker compose --profile sitio logs --tail=20 inicializar
 ```
 
-La aplicación y PostgreSQL deben aparecer como `healthy`. El inicializador finaliza con código 0. En una base vacía se crean 40 categorías y 142 fichas, de las cuales dos son pilotos. En instalaciones con ediciones o altas propias el total puede variar. Para comprobar los datos del servicio activo con Node.js 24, ejecuta lo siguiente.
+La aplicación y PostgreSQL deben aparecer como `healthy`. El inicializador finaliza con código 0. Una base vacía recibe 40 categorías y 142 fichas, incluidas las dos piloto. En instalaciones con ediciones o altas propias el total puede variar.
 
-```bash
-node --env-file=.env --input-type=module <<'NODE'
-const puerto = process.env.PUERTO_APP || 3101;
-const respuesta = await fetch(`http://127.0.0.1:${puerto}/api/catalogo.json`);
-if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
-const { resumen } = await respuesta.json();
-console.log(resumen.totalCategorias, "categorías y", resumen.totalHallazgos, "hallazgos");
-NODE
-```
+El inicializador agrega los hallazgos nuevos y conserva las fichas existentes. El servidor requiere que el inicializador termine correctamente. Ejecuta los servicios Node sin privilegios y con el sistema de archivos de solo lectura. La comprobación de salud de la aplicación consulta las categorías en PostgreSQL. La imagen del servidor contiene el sitio compilado y la API. Las semillas del catálogo se incluyen en la imagen de inicialización.
 
 ## Configuración
 
@@ -72,7 +62,7 @@ Conserva el archivo `.env` junto con su volumen. Quien tenga acceso al motor Doc
 | Guardar una copia de consulta | `pnpm db:exportar` |
 | Revisar cambios de investigación sin escribir | `pnpm db:actualizar` |
 
-Los comandos `pnpm` requieren el [entorno de desarrollo](../README.md#preparar-el-entorno-de-typescript). Guarda los respaldos fuera del equipo en un lugar protegido y prueba la [restauración en una base independiente](../README.md#respaldar-y-restaurar-postgresql). La exportación JSON conserva el contenido visible. El respaldo incluye también el esquema, las secuencias y las relaciones de importación. Evita `docker compose down -v` si necesitas conservar los datos.
+Los comandos `pnpm` requieren el [entorno de desarrollo](desarrollo.md#preparar-el-entorno-de-typescript). Guarda los respaldos fuera del equipo en un lugar protegido y prueba la [restauración en una base independiente](mantenimiento.md#respaldar-y-restaurar-postgresql). La exportación JSON conserva el contenido visible. El respaldo incluye también el esquema, las secuencias y las relaciones de importación. Evita `docker compose down -v` si necesitas conservar los datos.
 
 ## Desplegar una actualización y volver a la versión anterior
 
@@ -84,8 +74,15 @@ docker image tag seguridad-aplicaciones:local seguridad-aplicaciones:anterior
 docker image tag seguridad-aplicaciones-inicializar:local seguridad-aplicaciones-inicializar:anterior
 ```
 
-2. Construye las imágenes nuevas con los comandos de instalación. Antes de arrancarlas, [analízalas con Trivy](../README.md#revisar-las-imágenes-docker). Si cambia el esquema, prueba la actualización sobre una copia restaurada. Para renovar los paquetes del sistema, reconstruye ambas etapas con `--no-cache`.
-3. Ejecuta el arranque de Compose y repite las comprobaciones de salud y conteo. Abre una ficha, cambia de lenguaje y descarga el JSON. Para revisar cambios de contenido en fichas existentes, usa el [procedimiento de actualización de la investigación](../README.md#actualizar-la-investigación).
+2. Construye las imágenes nuevas de forma independiente para analizarlas antes del arranque.
+
+   ```bash
+   docker build --target inicializar -t seguridad-aplicaciones-inicializar:local .
+   docker build --target aplicacion -t seguridad-aplicaciones:local .
+   ```
+
+   Antes de arrancarlas, [analízalas con Trivy](seguridad.md#revisar-las-imágenes-docker). Si cambia el esquema, prueba la actualización sobre una copia restaurada. Para renovar los paquetes del sistema, reconstruye ambas etapas con `--no-cache`.
+3. Ejecuta el arranque de Compose y repite las comprobaciones de salud y conteo. Abre una ficha, cambia de lenguaje y descarga el JSON. Para revisar cambios de contenido en fichas existentes, usa el [procedimiento de actualización de la investigación](mantenimiento.md#actualizar-la-investigación).
 4. Si debes retroceder, recupera la configuración anterior. Si el esquema cambió de forma incompatible, restaura el respaldo en una base nueva y selecciona esa base en `.env`. Conserva la base actual para reconciliar cualquier edición posterior al respaldo. Con un esquema compatible puedes mantener la base activa.
 
 ```bash

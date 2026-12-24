@@ -12,6 +12,7 @@ await build({
     "src/entrada.ts",
     "src/navegacion.ts",
     "src/catalogo/hallazgos.ts",
+    "src/catalogo/relacionados.ts",
     "src/calculadora/calculadora.ts",
     "pruebas/calculadora.integracion.ts",
   ],

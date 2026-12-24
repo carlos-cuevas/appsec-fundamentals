@@ -161,4 +161,4 @@ sequenceDiagram
 | Ambas cambiaron de forma distinta, o falta el contenido de origen y hay diferencias | Se informa el conflicto sin reemplazar la ficha. |
 | La investigación contiene una clave nueva | Se señala para revisar y cargar con el importador. |
 
-Los pilotos y las altas manuales sin vínculo quedan fuera del actualizador. Consulta la [guía de mantenimiento](../README.md#actualizar-la-investigación) para ejecutar la revisión.
+Los pilotos y las altas manuales sin vínculo quedan fuera del actualizador. Consulta la [guía de mantenimiento](mantenimiento.md#actualizar-la-investigación) para ejecutar la revisión.

@@ -3,6 +3,7 @@ import {
   elemento, ErrorCatalogo, llenarCategorias, rutaFicha, rutaLista, selectorLenguajes, solicitar,
 } from "./comun.ts";
 import { mostrarFormulario } from "./formulario.ts";
+import { conConsulta, guardarPosicion, mostrarRuta, regresoLista, restaurarPosicion, rutaCategoria } from "./recorrido.ts";
 
 const parametros = new URLSearchParams(location.search);
 
@@ -19,10 +20,11 @@ function normalizar(texto: string) {
   return texto.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 }
 
-function fila(hallazgo: ResumenHallazgo, categoria: Categoria) {
+function fila(hallazgo: ResumenHallazgo, categoria: Categoria, consulta: URLSearchParams) {
   const item = document.createElement("li");
   const enlace = document.createElement("a");
-  enlace.href = rutaFicha(hallazgo.id);
+  enlace.id = "resultado-" + hallazgo.id;
+  enlace.href = conConsulta(rutaFicha(hallazgo.id), consulta, "lista");
   const etiqueta = document.createElement("span");
   etiqueta.className = "etiqueta";
   etiqueta.textContent = categoria.codigo;
@@ -44,16 +46,27 @@ async function mostrarLista(categorias: Categoria[], seleccion?: Categoria) {
   llenarCategorias(filtro, categorias, seleccion?.id);
   buscar.value = parametros.get("q") ?? "";
 
+  const origen = parametros.has("codigo") ? seleccion : categorias.find(c => c.id === Number(parametros.get("origen")));
+  const volver = elemento<HTMLAnchorElement>("#volver-listado");
+  if (origen) {
+    volver.href = rutaCategoria(origen);
+    volver.textContent = "← Volver a " + origen.codigo;
+    elemento<HTMLAnchorElement>("#limpiar").href = "hallazgos.html?origen=" + origen.id;
+  }
   function actualizar() {
     const consulta = normalizar(buscar.value.trim());
     const categoriaId = Number(filtro.value);
+    const url = new URL(rutaLista(categoriaId), location.href);
+    if (consulta) url.searchParams.set("q", buscar.value);
+    if (origen) url.searchParams.set("origen", String(origen.id));
+    mostrarRuta(categorias.find(c => c.id === categoriaId), [{ texto: "Hallazgos" }]);
     const visibles = hallazgos.filter(h => (!categoriaId || h.categoriaId === categoriaId)
       && normalizar(h.nombre + " " + h.descripcion).includes(consulta));
     const resultados = elemento("#resultados");
     resultados.replaceChildren();
     for (const hallazgo of visibles) {
       const categoria = categorias.find(c => c.id === hallazgo.categoriaId);
-      if (categoria) resultados.append(fila(hallazgo, categoria));
+      if (categoria) resultados.append(fila(hallazgo, categoria, url.searchParams));
     }
     elemento("#total").textContent = visibles.length === 1 ? "1 hallazgo" : visibles.length + " hallazgos";
     elemento("#limpiar").hidden = !consulta && !categoriaId;
@@ -61,16 +74,25 @@ async function mostrarLista(categorias: Categoria[], seleccion?: Categoria) {
     vacio.hidden = visibles.length > 0;
     vacio.textContent = consulta ? "No hay coincidencias. Prueba con otro término."
       : categoriaId ? "Esta categoría todavía no tiene hallazgos." : "Todavía no hay hallazgos en el catálogo.";
-    elemento<HTMLAnchorElement>("#agregar").href = "?nuevo" + (categoriaId ? "&categoriaId=" + categoriaId : "");
-    const url = new URL(rutaLista(categoriaId), location.href);
-    if (consulta) url.searchParams.set("q", buscar.value);
-    history.replaceState(null, "", url);
+    elemento<HTMLAnchorElement>("#agregar").href = conConsulta("hallazgos.html?nuevo", url.searchParams, "lista");
+    history.replaceState(history.state, "", url);
   }
 
   buscar.addEventListener("input", actualizar);
   filtro.addEventListener("change", actualizar);
+  const alRegresar = location.hash === "#resultados" || history.state?.restaurarLista;
   actualizar();
+  elemento("#estado").hidden = true;
   elemento("#listado").hidden = false;
+  const clave = () => location.pathname + location.search;
+  if (alRegresar) restaurarPosicion(clave(), buscar);
+  elemento("#listado").addEventListener("click", evento => {
+    const enlace = evento.target instanceof Element && evento.target.closest<HTMLAnchorElement>("#resultados a, #agregar");
+    if (enlace) {
+      guardarPosicion(clave(), enlace.id);
+      history.replaceState({ restaurarLista: true }, "");
+    }
+  });
 }
 
 function mostrarTextos(selector: string, valores: string[]) {
@@ -82,14 +104,19 @@ function mostrarTextos(selector: string, valores: string[]) {
   elemento(selector).replaceChildren(...items);
 }
 
-function mostrarFicha(ficha: Ficha, categoria: Categoria) {
+function mostrarFicha(ficha: Ficha, categoria: Categoria, origen?: Categoria) {
   document.title = ficha.nombre + " · Hallazgos";
-  elemento<HTMLAnchorElement>("#volver").href = rutaLista(categoria.id);
+  const volver = elemento<HTMLAnchorElement>("#volver");
+  volver.href = regresoLista(parametros, categoria);
+  if (parametros.get("desde") === "categoria" && origen) {
+    volver.href = rutaCategoria(origen);
+    volver.textContent = "← Volver a " + origen.codigo;
+  }
   const enlace = elemento<HTMLAnchorElement>("#categoria-ficha");
   enlace.textContent = categoria.codigo + " · " + categoria.nombre;
-  enlace.href = "top10-" + categoria.lista + ".html#" + categoria.codigo.split(":")[0].toLowerCase();
+  enlace.href = rutaCategoria(categoria);
   elemento("#titulo-ficha").textContent = ficha.nombre;
-  elemento<HTMLAnchorElement>("#editar").href = rutaFicha(ficha.id) + "&editar";
+  elemento<HTMLAnchorElement>("#editar").href = conConsulta(rutaFicha(ficha.id) + "&editar", parametros);
   elemento("#descripcion").textContent = ficha.descripcion;
   elemento("#impacto").textContent = ficha.impactoTecnico;
   mostrarTextos("#recomendaciones", ficha.recomendaciones);
@@ -125,14 +152,29 @@ async function iniciar() {
     const ficha = await solicitar<Ficha>("hallazgos/" + id);
     const categoria = categorias.find(c => c.id === ficha.categoriaId);
     if (!categoria) throw new ErrorCatalogo("La categoría no existe.", 404);
-    if (parametros.has("editar")) mostrarFormulario(categorias, categoria, ficha);
-    else mostrarFicha(ficha, categoria);
+    const origen = categorias.find(c => c.id === Number(parametros.get("origen")));
+    const lista = parametros.get("desde") === "categoria"
+      ? rutaLista(categoria.id) + "&origen=" + (origen?.id ?? categoria.id)
+      : regresoLista(parametros, categoria);
+    const editar = parametros.has("editar");
+    mostrarRuta(categoria, [
+      { texto: "Hallazgos", ruta: lista },
+      { texto: ficha.nombre, ruta: editar ? conConsulta(rutaFicha(ficha.id), parametros) : undefined },
+      ...(editar ? [{ texto: "Editar" }] : []),
+    ]);
+    if (editar) mostrarFormulario(categorias, categoria, ficha);
+    else mostrarFicha(ficha, categoria, origen);
   } else {
     const categoria = categoriaInicial(categorias);
     if (!categoria && (parametros.has("codigo") || parametros.has("categoriaId"))) {
       throw new ErrorCatalogo("La categoría no existe.", 404);
     }
-    if (parametros.has("nuevo")) mostrarFormulario(categorias, categoria);
+    if (parametros.has("nuevo")) {
+      mostrarRuta(categoria, [
+        { texto: "Hallazgos", ruta: regresoLista(parametros, categoria) }, { texto: "Agregar hallazgo" },
+      ]);
+      mostrarFormulario(categorias, categoria);
+    }
     else await mostrarLista(categorias, categoria);
   }
   elemento("#estado").hidden = true;
