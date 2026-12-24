@@ -9,7 +9,7 @@ fileignoreconfig:
 - filename: api/base.ts
   checksum: 04e10f1c2a441bb8f0c63cb95733cf37a1430a2c1c5e27440ef1097d83d7a6c1
 - filename: api/esquema.sql
-  checksum: 9139a3f5ea6d6fefdf20b40b2d20f371b74b788a0d7f437a1dfa1096dddc8527
+  checksum: e33ff996939c77f73b323633064abb7b570061bcc68f703f800faba953a75a5e
 - filename: compose.yaml
   checksum: ee6d5c6dd5da7e280ae2ce56e9d89801b7cb6c1f775fd9f9dee6f9ddd7d29cc7
 - filename: investigacion/propuestas-fase-9.json
@@ -33,5 +33,5 @@ fileignoreconfig:
 - filename: docs/operacion.md
   checksum: a0928b86388b8a62b724b341e7e9cc3f139405b23e20972d71fd4a39751879ae
 - filename: pruebas/api.postgres.ts
-  checksum: e564fb865b3aca23705fbb334fd006bd95ec75ea71ce9f060fe53704bd021ea9
+  checksum: 7005d1144421248d5db1a7c539e106b7a2c686569fe28703978921e0cdee7ffb
 version: "1.0"

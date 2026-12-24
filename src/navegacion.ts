@@ -45,6 +45,9 @@ function enlazarHallazgos() {
   for (const enlace of document.querySelectorAll<HTMLAnchorElement>('a[href^="hallazgos.html"]')) {
     enlace.href = "http://127.0.0.1:3100/hallazgos.html" + enlace.search;
   }
+  for (const formulario of document.querySelectorAll<HTMLFormElement>('form[action="hallazgos.html"]')) {
+    formulario.action = "http://127.0.0.1:3100/hallazgos.html";
+  }
 }
 
 iniciarMenu();

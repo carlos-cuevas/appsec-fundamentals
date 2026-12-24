@@ -19,11 +19,13 @@ Envía JSON con `Content-Type: application/json`. Los archivos [A09](../api/pilo
 
 Cada ficha pertenece a una categoría. El nombre, la descripción, el impacto técnico y la lista de recomendaciones deben ser genéricos. Cuando dos hallazgos se relacionen, diferencia su causa y la medida recomendada. Esta distinción requiere revisión editorial.
 
-El objeto `ejemplos` exige las claves `Java`, `C#`, `PHP` y `TypeScript`. Cada ejemplo tiene `tipo` (`codigo` o `pseudocodigo`), `contenido`, `contexto` opcional y sus propias `referencias`. Las referencias generales van en la raíz. Cada lista de referencias debe contener al menos una URL HTTP o HTTPS en texto plano, sin formato Markdown.
+El objeto `ejemplos` admite las claves `Java`, `C#`, `PHP` y `TypeScript`, con al menos una. Cada ejemplo tiene `tipo` (`codigo` o `pseudocodigo`), `contenido`, `contexto` opcional y sus propias `referencias`. Las referencias generales van en la raíz. Cada lista de referencias debe contener al menos una URL HTTP o HTTPS en texto plano, sin formato Markdown.
 
 El nombre admite 200 caracteres. La descripción, el impacto técnico, el contexto y cada recomendación admiten 5000. El código de cada ejemplo admite 20 000 y cada URL 2048. Cada lista admite 50 elementos.
 
 Cada ficha admite además `cwe` (números), `etiquetas`, `estandares` (referencias ASVS o WSTG), `severidad` (`""`, `baja`, `media`, `alta` o `critica`) y `estado` (`borrador`, `publicada` o `archivada`). Son opcionales. Como `PUT` reemplaza la ficha, omitirlos en una edición restablece sus valores iniciales. Si `cwe` queda vacío, se toma de las referencias a `cwe.mitre.org`.
+
+También admite `deteccion`, `ejemploVulnerable`, `verificacion` y `categoriasSecundarias` (identificadores de categoría). `ejemplos` exige al menos un lenguaje.
 
 La API solo responde a solicitudes dirigidas a `127.0.0.1` o `localhost`. Las escrituras que declaren una cabecera `Origin` distinta de la propia dirección reciben 403. Los comandos de terminal, que no envían `Origin`, siguen funcionando.
 

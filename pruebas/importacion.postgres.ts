@@ -60,7 +60,7 @@ test("la actualización compara el origen, mantiene las ediciones y revierte lot
     const segunda = await obtenerFicha(base, 2);
     const tercera = await obtenerFicha(base, 3);
     const revision = structuredClone(grupo);
-    revision.hallazgos[0].ejemplos.Java.contenido = "ejemplo actualizado";
+    revision.hallazgos[0].ejemplos.Java!.contenido = "ejemplo actualizado";
     revision.hallazgos[1].descripcion = "Nueva descripción";
     revision.hallazgos[2].impactoTecnico = "Impacto revisado";
     const previa = await actualizarInvestigacion(base, [revision]);

@@ -48,6 +48,14 @@
         <option value="baja">Baja</option>
       </select>
     </label>
+    <label>
+      Ordenar por
+      <select id="orden">
+        <option value="">Nombre</option>
+        <option value="categoria">Categoría</option>
+        <option value="severidad">Severidad</option>
+      </select>
+    </label>
   </div>
 
   <div class="resumen-lista">
@@ -56,4 +64,9 @@
   </div>
   <ul id="resultados" role="list"></ul>
   <p id="vacio" class="panel" hidden></p>
+  <nav id="paginas" class="paginas" aria-label="Páginas de resultados" hidden>
+    <button type="button" id="anterior">Anterior</button>
+    <span id="posicion" role="status"></span>
+    <button type="button" id="siguiente">Siguiente</button>
+  </nav>
 </section>

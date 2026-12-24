@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { after, before, test } from "node:test";
@@ -191,6 +192,55 @@ test("salir del formulario pide confirmación solo si hay cambios", async () => 
   await pagina.locator("#cancelar").click();
   await expect.poll(() => avisos).toBe(1);
   await expect(campo(pagina, "nombre")).toHaveValue("Borrador");
+  await pagina.close();
+});
+
+test("un borrador se puede recuperar y un solo lenguaje basta para guardar", async () => {
+  const pagina = await abrir("/top10-web.html");
+  await pagina.goto("/hallazgos.html?nuevo");
+  pagina.on("dialog", dialogo => void dialogo.accept());
+  await campo(pagina, "nombre").fill("Ficha recuperada");
+  await pagina.reload();
+  await expect(campo(pagina, "nombre")).toHaveValue("");
+  await pagina.getByRole("button", { name: "Recuperar borrador" }).click();
+  await expect(campo(pagina, "nombre")).toHaveValue("Ficha recuperada");
+  await campo(pagina, "categoriaId").selectOption({ index: 1 });
+  for (const nombre of ["descripcion", "impactoTecnico", "recomendaciones"]) {
+    await campo(pagina, nombre).fill("Texto de " + nombre);
+  }
+  await campo(pagina, "referencias").fill("https://example.org/general");
+  await pagina.getByRole("button", { name: "PHP", exact: true }).click();
+  await campo(pagina, "ejemplos.PHP.contenido").fill("validar();");
+  await campo(pagina, "ejemplos.PHP.referencias").fill("https://example.org/php");
+  await pagina.getByText("Guardar hallazgo", { exact: true }).click();
+  await expect(pagina.locator("#titulo-ficha")).toHaveText("Ficha recuperada");
+  await expect(pagina.locator("#ejemplos .lenguajes button")).toHaveText(["PHP"]);
+  await expect(pagina.locator("#seccion-deteccion")).toBeHidden();
+
+  await pagina.locator("#evaluar").click();
+  await expect(pagina.locator("#escenario")).toHaveText("Escenario: Ficha recuperada");
+  await pagina.goto("/hallazgos.html?nuevo");
+  await expect(pagina.locator("#aviso-borrador")).toBeHidden();
+  await pagina.close();
+});
+
+test("la portada busca y el listado reparte los resultados en páginas", async () => {
+  const piloto = (await base.query("SELECT * FROM ficha ORDER BY id LIMIT 1")).rows[0];
+  const { id, version, ...datos } = piloto;
+  for (let numero = 1; numero <= 30; numero++) {
+    const payload = { ...datos, nombre: `Paginada ${String(numero).padStart(2, "0")}` };
+    assert.equal((await api.inject({ method: "POST", url: "/api/hallazgos", payload })).statusCode, 201);
+  }
+  const pagina = await abrir("/");
+  await pagina.locator("#buscar-portada").fill("paginada");
+  await pagina.locator("#buscar-portada").press("Enter");
+  await expect(pagina.locator("#total")).toHaveText("30 hallazgos");
+  await expect(pagina.locator("#resultados li")).toHaveCount(25);
+  await pagina.locator("#siguiente").click();
+  await expect(pagina.locator("#resultados li")).toHaveCount(5);
+  await pagina.locator("#resultados a").first().click();
+  await pagina.locator("#volver").click();
+  await expect(pagina.locator("#posicion")).toHaveText("Página 2 de 2");
   await pagina.close();
 });
 

@@ -4,6 +4,7 @@ import {
   selectorLenguajes, solicitar, type Lenguaje,
 } from "./comun.ts";
 
+import { manejarBorrador } from "./borrador.ts";
 import { conConsulta, regresoLista } from "./recorrido.ts";
 
 type Campo = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
@@ -30,15 +31,19 @@ function mensajeGeneral(ruta: string) {
 
 function leerFormulario(formulario: HTMLFormElement) {
   const valor = (nombre: string) => campo(formulario, nombre).value;
-  const ejemplos = lenguajes.map(lenguaje => {
+  // Un lenguaje sin nada escrito no forma parte de la ficha.
+  const ejemplos = lenguajes.flatMap(lenguaje => {
     const prefijo = `ejemplos.${lenguaje}.`;
-    return [lenguaje, {
+    const ejemplo = {
       tipo: valor(prefijo + "tipo"),
       contexto: valor(prefijo + "contexto"),
       contenido: valor(prefijo + "contenido"),
       referencias: lineas(valor(prefijo + "referencias")),
-    }];
+    };
+    const vacio = !ejemplo.contexto.trim() && !ejemplo.contenido.trim() && !ejemplo.referencias.length;
+    return vacio ? [] : [[lenguaje, ejemplo]];
   });
+  const secundarias = elemento<HTMLSelectElement>('[name="categoriasSecundarias"]', formulario);
   return {
     categoriaId: Number(valor("categoriaId")),
     nombre: valor("nombre"),
@@ -53,6 +58,10 @@ function leerFormulario(formulario: HTMLFormElement) {
     estandares: lineas(valor("estandares")),
     severidad: valor("severidad"),
     estado: valor("estado"),
+    deteccion: valor("deteccion"),
+    ejemploVulnerable: valor("ejemploVulnerable"),
+    verificacion: valor("verificacion"),
+    categoriasSecundarias: [...secundarias.selectedOptions].map(opcion => Number(opcion.value)),
   };
 }
 
@@ -91,10 +100,15 @@ export function mostrarFormulario(categorias: Categoria[], categoria?: Categoria
   if (ficha) volver.textContent = "← Volver a la ficha";
   elemento<HTMLAnchorElement>("#cancelar").href = destino;
   llenarCategorias(elemento<HTMLSelectElement>('[name="categoriaId"]'), categorias, categoria?.id);
+  const secundarias = elemento<HTMLSelectElement>('[name="categoriasSecundarias"]');
+  llenarCategorias(secundarias, categorias);
+  for (const opcion of secundarias.options) {
+    opcion.selected = ficha?.categoriasSecundarias.includes(Number(opcion.value)) ?? false;
+  }
   if (ficha) {
     for (const nombre of [
       "nombre", "descripcion", "impactoTecnico", "recomendaciones", "referencias",
-      "estandares", "severidad", "estado",
+      "estandares", "severidad", "estado", "deteccion", "ejemploVulnerable", "verificacion",
     ] as const) {
       const valor = ficha[nombre];
       campo(formulario, nombre).value = Array.isArray(valor) ? valor.join("\n") : valor;
@@ -103,6 +117,13 @@ export function mostrarFormulario(categorias: Categoria[], categoria?: Categoria
     campo(formulario, "etiquetas").value = ficha.etiquetas.join(", ");
   }
   const editor = crearEditores(ficha);
+
+  const borrador = manejarBorrador(formulario, {
+    contenedor: elemento("#aviso-borrador"),
+    mensaje: elemento("#aviso-borrador p"),
+    recuperar: elemento("#recuperar-borrador"),
+    descartar: elemento("#descartar-borrador"),
+  }, ficha);
 
   // Se compara con el contenido inicial para avisar solo si hay algo que perder.
   const contenidoActual = () => JSON.stringify(leerFormulario(formulario));
@@ -159,7 +180,11 @@ export function mostrarFormulario(categorias: Categoria[], categoria?: Categoria
     const resultado = nuevaFicha.safeParse(leerFormulario(formulario));
     if (!resultado.success) {
       aviso.hidden = false;
-      aviso.textContent = "Revisa los campos marcados en la ficha y en los ejemplos.";
+      // Este error no pertenece a un campo concreto, así que se explica en el aviso.
+      const sinEjemplos = resultado.error.issues.some(problema => problema.path.join(".") === "ejemplos");
+      aviso.textContent = sinEjemplos
+        ? "Completa al menos un ejemplo y revisa los campos marcados."
+        : "Revisa los campos marcados en la ficha y en los ejemplos.";
       const problemas = resultado.error.issues.map(problema => ({ ...problema, campo: problema.path.join(".") }));
       // Los excesos de longitud ya traen un mensaje que explica el límite.
       const excesos = problemas.filter(problema => problema.code === "too_big");
@@ -179,6 +204,7 @@ export function mostrarFormulario(categorias: Categoria[], categoria?: Categoria
         body: JSON.stringify(datos),
       });
       guardado = true;
+      borrador.borrar();
       location.replace(conConsulta(rutaFicha(guardada.id), consulta));
     } catch (error) {
       guardar.disabled = false;

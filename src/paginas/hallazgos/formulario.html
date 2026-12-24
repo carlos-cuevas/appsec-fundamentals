@@ -4,6 +4,12 @@
     <h1 id="titulo-formulario"></h1>
   </header>
 
+  <div id="aviso-borrador" class="panel" hidden>
+    <p></p>
+    <button type="button" id="recuperar-borrador">Recuperar borrador</button>
+    <button type="button" id="descartar-borrador">Descartar</button>
+  </div>
+
   <section class="panel campos">
     <h2>Datos del hallazgo</h2>
     <label>
@@ -68,9 +74,29 @@
     </label>
   </section>
 
+  <section class="panel campos">
+    <h2>Identificación y verificación <small>Opcional</small></h2>
+    <label>
+      Cómo identificarlo
+      <textarea name="deteccion" rows="4"></textarea>
+    </label>
+    <label>
+      Ejemplo vulnerable
+      <textarea name="ejemploVulnerable" rows="8" spellcheck="false"></textarea>
+    </label>
+    <label>
+      Cómo verificar la corrección
+      <textarea name="verificacion" rows="4"></textarea>
+    </label>
+    <label>
+      Categorías secundarias <small>Mantén Ctrl para elegir varias</small>
+      <select name="categoriasSecundarias" multiple size="8"></select>
+    </label>
+  </section>
+
   <section id="editor-ejemplos" class="panel">
     <h2>Ejemplos seguros</h2>
-    <p>Completa un ejemplo y sus referencias para cada lenguaje.</p>
+    <p>Completa al menos un lenguaje, con su código y sus referencias. Los vacíos no se guardan.</p>
     <div class="lenguajes" role="group" aria-label="Lenguaje para editar"></div>
     <template id="plantilla-ejemplo">
       <div class="campos">
@@ -87,11 +113,11 @@
         </label>
         <label>
           Código o pseudocódigo
-          <textarea name="contenido" rows="12" spellcheck="false" required></textarea>
+          <textarea name="contenido" rows="12" spellcheck="false"></textarea>
         </label>
         <label>
           Referencias del lenguaje <small>Una URL por línea</small>
-          <textarea name="referencias" rows="3" required></textarea>
+          <textarea name="referencias" rows="3"></textarea>
         </label>
       </div>
     </template>

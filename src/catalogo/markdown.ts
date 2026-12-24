@@ -27,9 +27,15 @@ function bloqueDeCodigo(contenido: string, lenguaje: string) {
   return `${cerca}${lenguaje}\n${contenido}\n${cerca}`;
 }
 
+// Las secciones vacías se omiten por completo.
+function seccion(titulo: string, contenido: string) {
+  return contenido ? ["## " + titulo, contenido] : [];
+}
+
 export function fichaAMarkdown(ficha: Ficha, categoria: Categoria) {
   const ejemplos = lenguajes.flatMap(lenguaje => {
     const ejemplo = ficha.ejemplos[lenguaje];
+    if (!ejemplo) return [];
     const esCodigo = ejemplo.tipo === "codigo";
     return [
       "### " + (esCodigo ? lenguaje : "Pseudocódigo · " + lenguaje),
@@ -57,6 +63,9 @@ export function fichaAMarkdown(ficha: Ficha, categoria: Categoria) {
     prosa(ficha.impactoTecnico),
     "## Recomendaciones",
     lista(ficha.recomendaciones.map(prosa)),
+    ...seccion("Cómo identificarlo", prosa(ficha.deteccion)),
+    ...seccion("Ejemplo vulnerable", ficha.ejemploVulnerable && bloqueDeCodigo(ficha.ejemploVulnerable, "text")),
+    ...seccion("Cómo verificar la corrección", prosa(ficha.verificacion)),
     "## Ejemplos seguros",
     ...ejemplos,
     "## Referencias generales",

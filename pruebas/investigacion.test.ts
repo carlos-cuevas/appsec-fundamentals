@@ -91,7 +91,7 @@ test("las fichas publicadas tienen textos diferenciados", async () => {
 test("las referencias de los ejemplos están separadas por lenguaje y por ficha", async () => {
   for (const ficha of await leerFichasParaRevision()) {
     const usos = new Map(ficha.referencias.map(url => [url, "general"]));
-    for (const [lenguaje, ejemplo] of Object.entries(ficha.ejemplos)) {
+    for (const [lenguaje, ejemplo] of Object.entries(ficha.ejemplos).map(([clave, valor]) => [clave, valor!] as const)) {
       for (const url of ejemplo.referencias) {
         assert.ok(!usos.has(url), `${ficha.nombre}: ${url} se repite en ${usos.get(url)} y ${lenguaje}`);
         usos.set(url, lenguaje);
@@ -102,7 +102,7 @@ test("las referencias de los ejemplos están separadas por lenguaje y por ficha"
 
 test("los fragmentos TypeScript tienen sintaxis válida sin ejecutar el contenido del catálogo", async () => {
   for (const ficha of await leerFichasParaRevision()) {
-    const ejemplo = ficha.ejemplos.TypeScript;
+    const ejemplo = ficha.ejemplos.TypeScript!;
     // Los pasos de pseudocódigo pueden devolver un valor al proceso que los invoca.
     const texto = ejemplo.tipo === "codigo"
       ? ejemplo.contenido

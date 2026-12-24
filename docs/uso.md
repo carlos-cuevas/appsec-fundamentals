@@ -12,10 +12,14 @@ El listado filtra por categoría, estado y severidad orientativa. Las fichas arc
 
 En una ficha, las referencias se abren en otra pestaña. Usa **Copiar como Markdown** o **Descargar .md** para llevar la ficha a un reporte o un ticket. Si sales del formulario con cambios sin guardar, el navegador pide confirmación.
 
+La portada también tiene un buscador. El listado muestra 25 fichas por página y permite ordenar por nombre, categoría o severidad.
+
+Cada ficha puede describir cómo identificar la vulnerabilidad, un ejemplo vulnerable y cómo verificar la corrección, además de categorías secundarias. **Evaluar riesgo** abre la calculadora con el nombre de la ficha como escenario; el resultado se puede copiar y no se guarda en el catálogo. La ficha recuerda el lenguaje que elegiste.
+
 Copia la dirección del navegador para compartir una consulta o una ficha con alguien que use el mismo entorno.
 
 1. Selecciona **Agregar hallazgo** o abre una ficha y elige **Editar hallazgo**. Al agregar desde una categoría, el formulario la selecciona automáticamente.
-2. Escribe las recomendaciones y las URL generales, una por línea. Completa las cuatro pestañas de ejemplos, cada una con su código o pseudocódigo y sus propias URL.
+2. Escribe las recomendaciones y las URL generales, una por línea. Completa al menos una pestaña de ejemplo, con su código o pseudocódigo y sus propias URL. Lo que escribas se guarda como borrador en el navegador y puedes recuperarlo al volver.
 3. Guarda la ficha. Si algún campo requiere corrección, el formulario muestra el primer error y marca los lenguajes pendientes. Si otra persona guardó antes, abre la versión actual en otra pestaña para comparar y trasladar tus cambios. El borrador permanece en la pestaña original mientras no la cierres ni la recargues.
 
 ## Contenido

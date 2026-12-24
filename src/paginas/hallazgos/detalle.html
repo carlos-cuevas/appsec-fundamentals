@@ -10,6 +10,7 @@
   <div class="acciones-ficha">
     <button type="button" id="copiar-markdown">Copiar como Markdown</button>
     <button type="button" id="descargar-markdown">Descargar .md</button>
+    <a id="evaluar">Evaluar riesgo</a>
   </div>
   <dl id="clasificacion" class="panel clasificacion"></dl>
   <section class="panel lectura">
@@ -19,6 +20,18 @@
     <p id="impacto"></p>
     <h2>Recomendaciones</h2>
     <ul id="recomendaciones"></ul>
+  </section>
+  <section id="seccion-deteccion" class="panel" hidden>
+    <h2>Cómo identificarlo</h2>
+    <p id="deteccion"></p>
+  </section>
+  <section id="seccion-vulnerable" class="panel" hidden>
+    <h2>Ejemplo vulnerable</h2>
+    <pre tabindex="0"><code id="vulnerable"></code></pre>
+  </section>
+  <section id="seccion-verificacion" class="panel" hidden>
+    <h2>Cómo verificar la corrección</h2>
+    <p id="verificacion"></p>
   </section>
   <section id="ejemplos" class="panel">
     <h2>Ejemplos seguros</h2>

@@ -880,3 +880,8 @@ select {
 .relacionados ul { padding-inline-start: 1.45rem; margin-block: 0; }
 .relacionados li a { display: inline-block; padding-block: 0.3rem; }
 .relacionados > .enlace-fuente { margin-block: 0.7rem 0.15rem; }
+
+.buscador-portada { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-block: 0 1.25rem; }
+.buscador-portada label { flex-basis: 100%; }
+.buscador-portada input { flex: 1 1 14rem; min-inline-size: 0; padding: 0.65rem 0.8rem; border: 1px solid var(--borde-control); border-radius: 0.55rem; font: inherit; }
+.buscador-portada button { padding: 0.65rem 1.1rem; border: 1px solid var(--borde-control); border-radius: 0.55rem; background: white; color: var(--azul-fuerte); font: inherit; font-weight: 700; cursor: pointer; }

@@ -94,6 +94,11 @@ ALTER TABLE hallazgo ADD COLUMN IF NOT EXISTS severidad text NOT NULL DEFAULT ''
 ALTER TABLE hallazgo ADD COLUMN IF NOT EXISTS estado text NOT NULL DEFAULT 'publicada'
   CHECK (estado IN ('borrador', 'publicada', 'archivada'));
 
+ALTER TABLE hallazgo ADD COLUMN IF NOT EXISTS deteccion text NOT NULL DEFAULT '';
+ALTER TABLE hallazgo ADD COLUMN IF NOT EXISTS ejemplo_vulnerable text NOT NULL DEFAULT '';
+ALTER TABLE hallazgo ADD COLUMN IF NOT EXISTS verificacion text NOT NULL DEFAULT '';
+ALTER TABLE hallazgo ADD COLUMN IF NOT EXISTS categorias_secundarias integer[] NOT NULL DEFAULT '{}';
+
 -- Una sola consulta devuelve la ficha y sus referencias en el orden de captura.
 CREATE OR REPLACE VIEW ficha AS
 SELECT h.id, h.categoria_id AS "categoriaId", h.nombre, h.descripcion,
@@ -113,5 +118,7 @@ SELECT h.id, h.categoria_id AS "categoriaId", h.nombre, h.descripcion,
          FROM ejemplo e WHERE e.hallazgo_id = h.id
        ) AS ejemplos,
        -- PostgreSQL solo permite agregar columnas al final de una vista existente.
-       h.cwe, h.etiquetas, h.estandares, h.severidad, h.estado
+       h.cwe, h.etiquetas, h.estandares, h.severidad, h.estado,
+       h.deteccion, h.ejemplo_vulnerable AS "ejemploVulnerable", h.verificacion,
+       h.categorias_secundarias AS "categoriasSecundarias"
 FROM hallazgo h;

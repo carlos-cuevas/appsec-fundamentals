@@ -74,12 +74,12 @@ test("los pilotos se cargan una vez y las referencias conservan su lenguaje", as
 
 test("rechaza entradas incompletas, categorías inválidas y enlaces con formato o credenciales", async () => {
   const anteriores = (await api.inject(ruta)).json();
-  const java = datos.ejemplos.Java;
+  const java = datos.ejemplos.Java!;
   for (const cambio of [
     { categoriaId: undefined }, { categoriaId: [1, 2] }, { nombre: " " }, { impactoTecnico: "" },
     { recomendaciones: [] }, { referencias: [] }, { referencias: ["[texto](https://example.org)"] },
     { referencias: ["https://usuario:clave@example.org"] }, { referencias: ["javascript:alert(1)"] },
-    { ejemplos: { ...datos.ejemplos, PHP: undefined } },
+    { ejemplos: {} },
     { ejemplos: { ...datos.ejemplos, Python: java } },
     { ejemplos: { ...datos.ejemplos, Java: { ...java, referencias: [] } } },
     { ejemplos: { ...datos.ejemplos, Java: { ...java, contenido: " " } } },
@@ -134,7 +134,7 @@ test("un fallo al guardar la última referencia revierte toda la edición", asyn
   const url = `${ruta}/${ficha.id}`;
   const cambios = structuredClone(datos);
   cambios.nombre = "Cambio que debe revertirse";
-  cambios.ejemplos.TypeScript.referencias = ["https://example.org/fallo"];
+  cambios.ejemplos.TypeScript!.referencias = ["https://example.org/fallo"];
   await base.query(`ALTER TABLE referencia ADD CONSTRAINT simular_fallo
                     CHECK (url <> 'https://example.org/fallo')`);
   try {
@@ -216,4 +216,27 @@ test("el usuario de la aplicación guarda fichas y no puede cambiar el esquema n
     await administrador.query(`DROP OWNED BY ${usuario}`);
     await administrador.query(`DROP ROLE ${usuario}`);
   }
+});
+
+test("admite un solo lenguaje y categorías secundarias sin repetir la principal", async () => {
+  const payload = {
+    ...datos,
+    nombre: "Ficha mínima",
+    ejemplos: { PHP: datos.ejemplos.PHP },
+    categoriasSecundarias: [otraCategoria, datos.categoriaId, otraCategoria],
+    deteccion: "Revisar los registros.",
+    ejemploVulnerable: "  sin_sangria_perdida()\n",
+  };
+  const respuesta = await api.inject({ method: "POST", url: ruta, payload });
+  assert.equal(respuesta.statusCode, 201);
+  const ficha = respuesta.json<Ficha>();
+  assert.deepEqual(Object.keys(ficha.ejemplos), ["PHP"]);
+  assert.deepEqual(ficha.categoriasSecundarias, [otraCategoria]);
+  assert.equal(ficha.ejemploVulnerable, payload.ejemploVulnerable);
+  const filtradas = (await api.inject(ruta + "?categoriaId=" + otraCategoria)).json<ResumenHallazgo[]>();
+  assert.ok(filtradas.some(h => h.id === ficha.id));
+  const invalida = await api.inject({
+    method: "POST", url: ruta, payload: { ...payload, nombre: "Otra", categoriasSecundarias: [99999] },
+  });
+  assert.equal(invalida.statusCode, 422);
 });

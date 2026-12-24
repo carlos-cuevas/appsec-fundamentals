@@ -164,6 +164,12 @@
 .clasificacion dd { margin: 0; color: var(--texto-secundario); }
 #resultados .marcas { font-size: 0.85rem; font-weight: 700; }
 
+.paginas { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-block: 1.35rem; }
+.paginas button, #aviso-borrador button { padding: 0.5rem 0.9rem; border: 1px solid var(--borde-control); border-radius: 0.55rem; background: white; color: var(--azul-fuerte); }
+.paginas button:disabled { opacity: 0.5; cursor: default; }
+#aviso-borrador button { margin-inline-end: 0.75rem; margin-block-start: 0.75rem; }
+.catalogo select[multiple] { padding: 0.35rem; }
+
 .panel h2 { font-size: 1.35rem; }
 .lectura h2:not(:first-child), .panel h3 { margin-block-start: 1.6rem; }
 .panel p, .panel ul { max-inline-size: 82ch; color: var(--texto-secundario); white-space: pre-line; }

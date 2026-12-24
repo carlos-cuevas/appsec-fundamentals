@@ -12,7 +12,7 @@ fi
 # Ejecuta el generador de configuración sin necesidad de instalar Node.
 generar() {
   docker run --rm -i --network none --entrypoint node "$imagen_node" \
-    --input-type=module - "$1" < scripts/configurar-postgres.ts
+    --input-type=module-typescript - "$1" < scripts/configurar-postgres.ts
 }
 
 if [ ! -e .env ]; then
@@ -29,7 +29,9 @@ if [ ! -e .env ]; then
   trap - EXIT HUP INT TERM
 elif ! grep -q '^PGPASSWORD_APP=' .env; then
   # Instalaciones anteriores no tienen la clave del usuario de la aplicación.
-  { echo; generar --emitir-clave-aplicacion; } >> .env
+  # Se genera antes de escribir para no dejar el archivo a medias si falla.
+  clave=$(generar --emitir-clave-aplicacion)
+  printf '\n%s\n' "$clave" >> .env
 fi
 
 docker compose --profile sitio config --quiet

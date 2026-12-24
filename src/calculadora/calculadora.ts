@@ -97,6 +97,32 @@ function evaluar(matriz: HTMLTableElement, promedios: Promedios) {
   return { celda, mensaje };
 }
 
+// El resultado no se guarda en la ficha: el riesgo depende de cada escenario.
+function prepararCopia(resultado: HTMLOutputElement) {
+  const escenario = new URLSearchParams(location.search).get("hallazgo")?.trim();
+  const encabezado = document.querySelector<HTMLElement>("#escenario");
+  const boton = document.querySelector<HTMLButtonElement>("#copiar-resultado");
+  if (!encabezado || !boton) throw new Error("Faltan elementos de la calculadora de riesgo.");
+  if (escenario) {
+    encabezado.textContent = "Escenario: " + escenario;
+    encabezado.hidden = false;
+  }
+  boton.addEventListener("click", async () => {
+    const texto = [escenario && "Escenario: " + escenario, resultado.innerText].filter(Boolean).join("\n");
+    try {
+      await navigator.clipboard.writeText(texto);
+      boton.textContent = "Copiado";
+    } catch {
+      boton.textContent = "Selecciona y copia el resultado";
+    }
+  });
+  // Solo se ofrece copiar cuando hay una severidad calculada.
+  return (disponible: boolean) => {
+    boton.hidden = !disponible;
+    boton.textContent = "Copiar resultado";
+  };
+}
+
 function iniciarCalculadora() {
   const formulario = document.querySelector<HTMLFormElement>("#formulario-riesgo");
   const resultado = document.querySelector<HTMLOutputElement>("#severidad");
@@ -106,6 +132,7 @@ function iniciarCalculadora() {
     throw new Error("Faltan elementos de la calculadora de riesgo.");
   }
 
+  const ofrecerCopia = prepararCopia(resultado);
   formulario.addEventListener("submit", evento => {
     evento.preventDefault();
     const promedios: Promedios = {
@@ -116,11 +143,13 @@ function iniciarCalculadora() {
     const { mensaje, celda } = evaluar(matriz, promedios);
     mostrarResultado(resultado, mensaje, promedios);
     marcarCelda(matriz, celda);
+    ofrecerCopia(celda !== null);
   });
 
   formulario.addEventListener("change", () => {
     resultado.textContent = "Selecciona «Calcular severidad» para evaluar las opciones actuales.";
     marcarCelda(matriz, null);
+    ofrecerCopia(false);
   });
   boton.disabled = false;
 }

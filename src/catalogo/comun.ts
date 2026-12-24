@@ -1,5 +1,6 @@
 import type { Categoria, Ficha } from "../../api/contrato.ts";
 import { lenguajes, type Lenguaje } from "./lenguajes.ts";
+import { lenguajePreferido, recordarLenguaje } from "./preferencias.ts";
 
 export { lenguajes, type Lenguaje };
 
@@ -47,7 +48,11 @@ export function llenarCategorias(selector: HTMLSelectElement, categorias: Catego
   }
 }
 
-export function selectorLenguajes(contenedor: HTMLElement, mostrar: (lenguaje: Lenguaje) => void) {
+export function selectorLenguajes(
+  contenedor: HTMLElement,
+  mostrar: (lenguaje: Lenguaje) => void,
+  disponibles: readonly Lenguaje[] = lenguajes,
+) {
   const botones = new Map<Lenguaje, HTMLButtonElement>();
 
   function seleccionar(lenguaje: Lenguaje) {
@@ -57,15 +62,19 @@ export function selectorLenguajes(contenedor: HTMLElement, mostrar: (lenguaje: L
     mostrar(lenguaje);
   }
 
-  for (const lenguaje of lenguajes) {
+  for (const lenguaje of disponibles) {
     const boton = document.createElement("button");
     boton.type = "button";
     boton.textContent = lenguaje;
-    boton.addEventListener("click", () => seleccionar(lenguaje));
+    boton.addEventListener("click", () => {
+      recordarLenguaje(lenguaje);
+      seleccionar(lenguaje);
+    });
     contenedor.append(boton);
     botones.set(lenguaje, boton);
   }
-  seleccionar("Java");
+  const preferido = lenguajePreferido();
+  seleccionar(preferido && disponibles.includes(preferido) ? preferido : disponibles[0]);
   return { botones, seleccionar };
 }
 

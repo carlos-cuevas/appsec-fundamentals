@@ -7,6 +7,8 @@
     </p>
   </header>
 
+  <p id="escenario" hidden></p>
+
   <details class="metodo-calculo">
     <summary>Cómo se calcula la severidad</summary>
     <div class="explicacion-calculo">
@@ -62,6 +64,9 @@
       <p class="resultado-calculo">
         <label for="severidad">Resultado del cálculo</label>
         <output id="severidad" name="severidad" aria-live="polite">Selecciona los factores y calcula la severidad.</output>
+      </p>
+      <p class="accion-calculo">
+        <button type="button" id="copiar-resultado" hidden>Copiar resultado</button>
       </p>
     </form>
 

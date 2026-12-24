@@ -9,9 +9,10 @@ export class VersionDesactualizada extends Error {}
 
 export async function listarHallazgos(base: Pool, categoriaId?: number) {
   const resultado = await base.query<ResumenHallazgo>(
-    `SELECT id, categoria_id AS "categoriaId", nombre, descripcion, version, estado
+    `SELECT id, categoria_id AS "categoriaId", nombre, descripcion, version, estado,
+            categorias_secundarias AS "categoriasSecundarias"
      FROM hallazgo
-     WHERE ($1::integer IS NULL OR categoria_id = $1)
+     WHERE ($1::integer IS NULL OR categoria_id = $1 OR $1 = ANY(categorias_secundarias))
      ORDER BY nombre, id`,
     [categoriaId ?? null],
   );
@@ -28,6 +29,13 @@ async function validarCategoria(cliente: PoolClient, id: number) {
   // La clave foránea impide que la categoría desaparezca durante la escritura.
   const categoria = await cliente.query("SELECT id FROM categoria WHERE id = $1", [id]);
   if (!categoria.rows.length) throw new CategoriaInvalida();
+}
+
+// Sin repetidos ni la categoría principal. Todas deben existir.
+async function categoriasSecundarias(cliente: PoolClient, ficha: NuevaFicha) {
+  const unicas = [...new Set(ficha.categoriasSecundarias)].filter(id => id !== ficha.categoriaId);
+  for (const id of unicas) await validarCategoria(cliente, id);
+  return unicas;
 }
 
 async function guardarReferencias(
@@ -47,6 +55,7 @@ async function guardarReferencias(
 async function guardarEjemplosYReferencias(cliente: PoolClient, id: number, ficha: NuevaFicha) {
   await guardarReferencias(cliente, id, null, ficha.referencias);
   for (const [lenguaje, ejemplo] of Object.entries(ficha.ejemplos)) {
+    if (!ejemplo) continue;
     await cliente.query(
       `INSERT INTO ejemplo (hallazgo_id, lenguaje, tipo, contexto, contenido)
        VALUES ($1, $2, $3, $4, $5)`,
@@ -60,10 +69,12 @@ export async function insertarFicha(cliente: PoolClient, ficha: NuevaFicha) {
   await validarCategoria(cliente, ficha.categoriaId);
   const resultado = await cliente.query<{ id: number }>(
     `INSERT INTO hallazgo (categoria_id, nombre, descripcion, impacto_tecnico, recomendaciones,
-                           cwe, etiquetas, estandares, severidad, estado)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id`,
+                           cwe, etiquetas, estandares, severidad, estado,
+                           deteccion, ejemplo_vulnerable, verificacion, categorias_secundarias)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14) RETURNING id`,
     [ficha.categoriaId, ficha.nombre, ficha.descripcion, ficha.impactoTecnico, ficha.recomendaciones,
-     cweDeLaFicha(ficha), ficha.etiquetas, ficha.estandares, ficha.severidad, ficha.estado],
+     cweDeLaFicha(ficha), ficha.etiquetas, ficha.estandares, ficha.severidad, ficha.estado,
+     ficha.deteccion, ficha.ejemploVulnerable, ficha.verificacion, await categoriasSecundarias(cliente, ficha)],
   );
   const id = resultado.rows[0].id;
   await guardarEjemplosYReferencias(cliente, id, ficha);
@@ -84,10 +95,12 @@ export async function actualizarFicha(cliente: PoolClient, id: number, ficha: Ed
     `UPDATE hallazgo
      SET categoria_id = $1, nombre = $2, descripcion = $3, impacto_tecnico = $4,
          recomendaciones = $5, cwe = $6, etiquetas = $7, estandares = $8,
-         severidad = $9, estado = $10, version = version + 1
-     WHERE id = $11 AND version = $12`,
+         severidad = $9, estado = $10, deteccion = $11, ejemplo_vulnerable = $12,
+         verificacion = $13, categorias_secundarias = $14, version = version + 1
+     WHERE id = $15 AND version = $16`,
     [ficha.categoriaId, ficha.nombre, ficha.descripcion, ficha.impactoTecnico, ficha.recomendaciones,
      cweDeLaFicha(ficha), ficha.etiquetas, ficha.estandares, ficha.severidad, ficha.estado,
+     ficha.deteccion, ficha.ejemploVulnerable, ficha.verificacion, await categoriasSecundarias(cliente, ficha),
      id, ficha.version],
   );
   if (!resultado.rowCount) {
