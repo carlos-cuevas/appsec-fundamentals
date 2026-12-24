@@ -108,10 +108,19 @@ test("alta desde una categoría, validación, edición, enlace directo y ejemplo
   for (const lenguaje of lenguajes) {
     await pagina.getByRole("button", { name: lenguaje, exact: true }).click();
     await expect(pagina.locator("#codigo")).toHaveText("<b>" + lenguaje + "</b>");
-    await expect(pagina.locator("#codigo b, .urls a")).toHaveCount(0);
+    await expect(pagina.locator("#codigo b")).toHaveCount(0);
     await expect(pagina.locator("#fuentes-ejemplo")).toHaveText("https://example.org/" + lenguaje);
   }
   await expect(pagina.locator("#fuentes")).toHaveText("https://example.org/general");
+  const referencia = pagina.locator("#fuentes a");
+  await expect(referencia).toHaveAttribute("href", "https://example.org/general");
+  await expect(referencia).toHaveAttribute("target", "_blank");
+  await expect(referencia).toHaveAttribute("rel", "noopener noreferrer");
+  const descarga = pagina.waitForEvent("download");
+  await pagina.locator("#descargar-markdown").click();
+  const archivo = await descarga;
+  expect(archivo.suggestedFilename()).toBe("hallazgo-de-prueba.md");
+  expect(await readFile(await archivo.path(), "utf8")).toContain("# Hallazgo de prueba");
   await expect(pagina.locator("#recomendaciones li")).toHaveCount(2);
   expect(await pagina.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
   await pagina.locator("#editar").click();
@@ -164,6 +173,25 @@ test("un error de red y un conflicto de versión conservan lo escrito", async ()
   await expect(primera.locator("#titulo-ficha")).toHaveText("Actualización guardada");
   await primera.close();
   await segunda.close();
+});
+
+test("salir del formulario pide confirmación solo si hay cambios", async () => {
+  const pagina = await abrir("/hallazgos.html?nuevo");
+  let avisos = 0;
+  pagina.on("dialog", dialogo => {
+    avisos++;
+    void dialogo.dismiss();
+  });
+  await pagina.locator("#cancelar").click();
+  await expect(pagina.locator("#listado")).toBeVisible();
+  expect(avisos).toBe(0);
+
+  await pagina.locator("#agregar").click();
+  await campo(pagina, "nombre").fill("Borrador");
+  await pagina.locator("#cancelar").click();
+  await expect.poll(() => avisos).toBe(1);
+  await expect(campo(pagina, "nombre")).toHaveValue("Borrador");
+  await pagina.close();
 });
 
 for (const ancho of [375, 1280]) {

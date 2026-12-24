@@ -1,8 +1,10 @@
-import type { Categoria, Ficha, ResumenHallazgo } from "../../api/contrato.ts";
+import type { Categoria, Ficha } from "../../api/contrato.ts";
+import { coincide, normalizar, textoDeBusqueda } from "./busqueda.ts";
 import {
   elemento, ErrorCatalogo, llenarCategorias, rutaFicha, rutaLista, selectorLenguajes, solicitar,
 } from "./comun.ts";
 import { mostrarFormulario } from "./formulario.ts";
+import { fichaAMarkdown, nombreDeArchivo } from "./markdown.ts";
 import { conConsulta, guardarPosicion, mostrarRuta, regresoLista, restaurarPosicion, rutaCategoria } from "./recorrido.ts";
 
 const parametros = new URLSearchParams(location.search);
@@ -16,11 +18,18 @@ function categoriaInicial(categorias: Categoria[]) {
   return categorias.find(c => c.id === Number(parametros.get("categoriaId")));
 }
 
-function normalizar(texto: string) {
-  return texto.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+// Buscar en toda la ficha requiere su contenido completo, así que el listado usa
+// la misma respuesta que la exportación. En un equipo local el tamaño no pesa.
+async function cargarCatalogo() {
+  const catalogo = await solicitar<{ categorias: { categoria: Categoria; hallazgos: Ficha[] }[] }>("catalogo.json");
+  return catalogo.categorias
+    .flatMap(({ categoria, hallazgos }) => hallazgos.map(hallazgo => (
+      { hallazgo, categoria, texto: textoDeBusqueda(hallazgo, categoria) }
+    )))
+    .sort((a, b) => a.hallazgo.nombre.localeCompare(b.hallazgo.nombre, "es"));
 }
 
-function fila(hallazgo: ResumenHallazgo, categoria: Categoria, consulta: URLSearchParams) {
+function fila(hallazgo: Ficha, categoria: Categoria, consulta: URLSearchParams) {
   const item = document.createElement("li");
   const enlace = document.createElement("a");
   enlace.id = "resultado-" + hallazgo.id;
@@ -40,7 +49,7 @@ function fila(hallazgo: ResumenHallazgo, categoria: Categoria, consulta: URLSear
 }
 
 async function mostrarLista(categorias: Categoria[], seleccion?: Categoria) {
-  const hallazgos = await solicitar<ResumenHallazgo[]>("hallazgos");
+  const entradas = await cargarCatalogo();
   const filtro = elemento<HTMLSelectElement>("#filtro");
   const buscar = elemento<HTMLInputElement>("#buscar");
   llenarCategorias(filtro, categorias, seleccion?.id);
@@ -60,13 +69,12 @@ async function mostrarLista(categorias: Categoria[], seleccion?: Categoria) {
     if (consulta) url.searchParams.set("q", buscar.value);
     if (origen) url.searchParams.set("origen", String(origen.id));
     mostrarRuta(categorias.find(c => c.id === categoriaId), [{ texto: "Hallazgos" }]);
-    const visibles = hallazgos.filter(h => (!categoriaId || h.categoriaId === categoriaId)
-      && normalizar(h.nombre + " " + h.descripcion).includes(consulta));
+    const visibles = entradas.filter(entrada => (!categoriaId || entrada.hallazgo.categoriaId === categoriaId)
+      && coincide(entrada.texto, consulta));
     const resultados = elemento("#resultados");
     resultados.replaceChildren();
-    for (const hallazgo of visibles) {
-      const categoria = categorias.find(c => c.id === hallazgo.categoriaId);
-      if (categoria) resultados.append(fila(hallazgo, categoria, url.searchParams));
+    for (const { hallazgo, categoria } of visibles) {
+      resultados.append(fila(hallazgo, categoria, url.searchParams));
     }
     elemento("#total").textContent = visibles.length === 1 ? "1 hallazgo" : visibles.length + " hallazgos";
     elemento("#limpiar").hidden = !consulta && !categoriaId;
@@ -104,6 +112,42 @@ function mostrarTextos(selector: string, valores: string[]) {
   elemento(selector).replaceChildren(...items);
 }
 
+// El contrato y la base solo admiten direcciones HTTP y HTTPS. Se abren aparte
+// para no perder el lugar de lectura en la ficha.
+function mostrarEnlaces(selector: string, urls: string[]) {
+  const items = urls.map(url => {
+    const enlace = document.createElement("a");
+    enlace.href = url;
+    enlace.textContent = url;
+    enlace.target = "_blank";
+    enlace.rel = "noopener noreferrer";
+    const item = document.createElement("li");
+    item.append(enlace);
+    return item;
+  });
+  elemento(selector).replaceChildren(...items);
+}
+
+function prepararMarkdown(ficha: Ficha, categoria: Categoria) {
+  const texto = fichaAMarkdown(ficha, categoria);
+  const copiar = elemento<HTMLButtonElement>("#copiar-markdown");
+  copiar.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(texto);
+      copiar.textContent = "Copiado";
+    } catch {
+      copiar.textContent = "No se pudo copiar. Descarga el archivo";
+    }
+  });
+  elemento("#descargar-markdown").addEventListener("click", () => {
+    const enlace = document.createElement("a");
+    enlace.href = URL.createObjectURL(new Blob([texto], { type: "text/markdown" }));
+    enlace.download = nombreDeArchivo(ficha);
+    enlace.click();
+    URL.revokeObjectURL(enlace.href);
+  });
+}
+
 function mostrarFicha(ficha: Ficha, categoria: Categoria, origen?: Categoria) {
   document.title = ficha.nombre + " · Hallazgos";
   const volver = elemento<HTMLAnchorElement>("#volver");
@@ -120,7 +164,8 @@ function mostrarFicha(ficha: Ficha, categoria: Categoria, origen?: Categoria) {
   elemento("#descripcion").textContent = ficha.descripcion;
   elemento("#impacto").textContent = ficha.impactoTecnico;
   mostrarTextos("#recomendaciones", ficha.recomendaciones);
-  mostrarTextos("#fuentes", ficha.referencias);
+  mostrarEnlaces("#fuentes", ficha.referencias);
+  prepararMarkdown(ficha, categoria);
 
   const codigo = elemento("#codigo");
   const copiar = elemento<HTMLButtonElement>("#copiar");
@@ -139,7 +184,7 @@ function mostrarFicha(ficha: Ficha, categoria: Categoria, origen?: Categoria) {
     codigo.textContent = ejemplo.contenido;
     copiar.textContent = "Copiar código";
     elemento("#titulo-referencias").textContent = "Referencias de " + lenguaje;
-    mostrarTextos("#fuentes-ejemplo", ejemplo.referencias);
+    mostrarEnlaces("#fuentes-ejemplo", ejemplo.referencias);
   });
   elemento("#detalle").hidden = false;
 }

@@ -80,6 +80,14 @@ export function mostrarFormulario(categorias: Categoria[], categoria?: Categoria
     }
   }
   const editor = crearEditores(ficha);
+
+  // Se compara con el contenido inicial para avisar solo si hay algo que perder.
+  const contenidoActual = () => JSON.stringify(leerFormulario(formulario));
+  const contenidoInicial = contenidoActual();
+  let guardado = false;
+  window.addEventListener("beforeunload", evento => {
+    if (!guardado && contenidoActual() !== contenidoInicial) evento.preventDefault();
+  });
   const aviso = elemento("#aviso");
   const guardar = elemento<HTMLButtonElement>('[type="submit"]', formulario);
   guardar.textContent = ficha ? "Guardar cambios" : "Guardar hallazgo";
@@ -149,6 +157,7 @@ export function mostrarFormulario(categorias: Categoria[], categoria?: Categoria
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(datos),
       });
+      guardado = true;
       location.replace(conConsulta(rutaFicha(guardada.id), consulta));
     } catch (error) {
       guardar.disabled = false;

@@ -1,7 +1,7 @@
 import type { Categoria, Ficha } from "../../api/contrato.ts";
+import { lenguajes, type Lenguaje } from "./lenguajes.ts";
 
-export const lenguajes = ["Java", "C#", "PHP", "TypeScript"] as const;
-export type Lenguaje = typeof lenguajes[number];
+export { lenguajes, type Lenguaje };
 
 export function elemento<T extends HTMLElement = HTMLElement>(selector: string, raiz: ParentNode = document): T {
   const encontrado = raiz.querySelector<T>(selector);

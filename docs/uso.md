@@ -6,6 +6,10 @@
 
 Desde cualquiera de los cuatro Top 10, abre **Hallazgos relacionados** en la categoría y selecciona una ficha. El enlace de regreso vuelve a la categoría y recupera el desplegable y la posición de lectura en la misma pestaña. Para filtrar y buscar, elige **Abrir catálogo de la categoría** o entra por **Hallazgos** en el menú. Al volver de una ficha se recuperan la consulta y el filtro. Las migas de pan permiten saltar a una sección anterior del recorrido.
 
+El buscador revisa el nombre, la descripción, el impacto, las recomendaciones, la categoría, los ejemplos y el número de CWE. Escribe una o varias palabras en cualquier orden. Cada una debe coincidir con el inicio de una palabra de la ficha.
+
+En una ficha, las referencias se abren en otra pestaña. Usa **Copiar como Markdown** o **Descargar .md** para llevar la ficha a un reporte o un ticket. Si sales del formulario con cambios sin guardar, el navegador pide confirmación.
+
 Copia la dirección del navegador para compartir una consulta o una ficha con alguien que use el mismo entorno.
 
 1. Selecciona **Agregar hallazgo** o abre una ficha y elige **Editar hallazgo**. Al agregar desde una categoría, el formulario la selecciona automáticamente.
