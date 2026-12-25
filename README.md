@@ -62,3 +62,7 @@ El instalador prepara la configuración y carga los 142 hallazgos en el primer a
 | [API](docs/api.md) · [Base de datos](docs/base-de-datos.md) | Rutas, contrato de las fichas e importación de la investigación. |
 | [Mantenimiento](docs/mantenimiento.md) | Respaldos, restauración, actualización de fichas y exportación. |
 | [Seguridad](docs/seguridad.md) · [Pruebas](docs/pruebas.md) | Alcance del despliegue local, análisis y validaciones. |
+
+## Licencia
+
+Se distribuye bajo la [licencia MIT](LICENSE).
