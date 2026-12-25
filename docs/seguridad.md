@@ -6,7 +6,7 @@
 
 La aplicación está pensada para uso local. La API permite consultar y editar el catálogo sin autenticación ni autorización. Compose publica la aplicación y PostgreSQL en la interfaz de loopback. Mantén ese alcance al desplegar.
 
-El instalador genera la contraseña de PostgreSQL en un archivo `.env` privado. Conserva el archivo con el volumen y los respaldos fuera del control de versiones. Quien administra Docker puede inspeccionar las variables de los contenedores. Consulta la [configuración de credenciales](operacion.md#configuración) si necesitas usar un archivo montado para los servicios Node.
+El instalador genera la contraseña de PostgreSQL en un archivo `.env` privado. Conserva el archivo con el volumen y los respaldos fuera del control de versiones. Quien administra Docker puede inspeccionar las variables de los contenedores. Consulta la [configuración de credenciales](instalacion.md#configuración) si necesitas usar un archivo montado para los servicios Node.
 
 Aunque el uso sea local, el navegador también visita otros sitios. Por eso la aplicación rechaza nombres de equipo ajenos y escrituras de otro origen, y envía cabeceras CSP, `nosniff` y de referencia. Las [reglas están en un solo módulo](../api/proteccion.ts). No sustituyen a la autenticación.
 

@@ -92,7 +92,11 @@ ALTER TABLE hallazgo ADD COLUMN IF NOT EXISTS estandares text[] NOT NULL DEFAULT
 ALTER TABLE hallazgo ADD COLUMN IF NOT EXISTS severidad text NOT NULL DEFAULT ''
   CHECK (severidad IN ('', 'baja', 'media', 'alta', 'critica'));
 ALTER TABLE hallazgo ADD COLUMN IF NOT EXISTS estado text NOT NULL DEFAULT 'publicada'
-  CHECK (estado IN ('borrador', 'publicada', 'archivada'));
+  CHECK (estado IN ('borrador', 'publicada'));
+-- El estado "archivada" se retiró: esas fichas pasan a borrador.
+UPDATE hallazgo SET estado = 'borrador' WHERE estado = 'archivada';
+ALTER TABLE hallazgo DROP CONSTRAINT IF EXISTS hallazgo_estado_check;
+ALTER TABLE hallazgo ADD CONSTRAINT hallazgo_estado_check CHECK (estado IN ('borrador', 'publicada'));
 
 ALTER TABLE hallazgo ADD COLUMN IF NOT EXISTS deteccion text NOT NULL DEFAULT '';
 ALTER TABLE hallazgo ADD COLUMN IF NOT EXISTS ejemplo_vulnerable text NOT NULL DEFAULT '';

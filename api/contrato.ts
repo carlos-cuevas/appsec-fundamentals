@@ -50,7 +50,7 @@ const ejemplo = z.strictObject({
 });
 
 export const severidades = ["baja", "media", "alta", "critica"] as const;
-export const estados = ["borrador", "publicada", "archivada"] as const;
+export const estados = ["borrador", "publicada"] as const;
 
 // Conserva los espacios y saltos de línea, y admite el campo vacío.
 const codigoOpcional = z.string().max(limites.codigo, excedeTexto(limites.codigo))

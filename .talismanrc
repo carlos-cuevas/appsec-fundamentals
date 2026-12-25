@@ -1,5 +1,7 @@
 # Excepciones por contenido para referencias públicas, ejemplos y variables de entorno revisados.
 fileignoreconfig:
+- filename: docs/instalacion.md
+  checksum: 745ee80e8161ef9c9e7a972a61d078554b1e5bb424c9660d684173af32db4665
 - filename: .github/workflows/seguridad.yml
   checksum: 38bc1aff2a057b944397b181955ca428bfb637e25e90a6b6771dc2836935db7c
 - filename: Dockerfile
@@ -9,7 +11,7 @@ fileignoreconfig:
 - filename: api/base.ts
   checksum: 04e10f1c2a441bb8f0c63cb95733cf37a1430a2c1c5e27440ef1097d83d7a6c1
 - filename: api/esquema.sql
-  checksum: e33ff996939c77f73b323633064abb7b570061bcc68f703f800faba953a75a5e
+  checksum: d7add2cbacf0b026a4263119f9085b25999d0343c6f0d9e99c3da6495c6e5efd
 - filename: compose.yaml
   checksum: ee6d5c6dd5da7e280ae2ce56e9d89801b7cb6c1f775fd9f9dee6f9ddd7d29cc7
 - filename: investigacion/propuestas-fase-9.json

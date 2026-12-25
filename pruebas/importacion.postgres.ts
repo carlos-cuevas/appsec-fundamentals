@@ -56,7 +56,7 @@ test("la actualización compara el origen, mantiene las ediciones y revierte lot
     await importarInvestigacion(base, [grupo]);
     // La clasificación y el estado son locales: una revisión no debe perderlos ni verlos como conflicto.
     const sinClasificar = await obtenerFicha(base, 1);
-    const primera = await editarFicha(base, 1, { ...sinClasificar, etiquetas: ["local"], estado: "archivada" });
+    const primera = await editarFicha(base, 1, { ...sinClasificar, etiquetas: ["local"], estado: "borrador" });
     const segunda = await obtenerFicha(base, 2);
     const tercera = await obtenerFicha(base, 3);
     const revision = structuredClone(grupo);

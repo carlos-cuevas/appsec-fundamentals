@@ -23,7 +23,7 @@ El objeto `ejemplos` admite las claves `Java`, `C#`, `PHP` y `TypeScript`, con a
 
 El nombre admite 200 caracteres. La descripción, el impacto técnico, el contexto y cada recomendación admiten 5000. El código de cada ejemplo admite 20 000 y cada URL 2048. Cada lista admite 50 elementos.
 
-Cada ficha admite además `cwe` (números), `etiquetas`, `estandares` (referencias ASVS o WSTG), `severidad` (`""`, `baja`, `media`, `alta` o `critica`) y `estado` (`borrador`, `publicada` o `archivada`). Son opcionales. Como `PUT` reemplaza la ficha, omitirlos en una edición restablece sus valores iniciales. Si `cwe` queda vacío, se toma de las referencias a `cwe.mitre.org`.
+Cada ficha admite además `cwe` (números), `etiquetas`, `estandares` (referencias ASVS o WSTG), `severidad` (`""`, `baja`, `media`, `alta` o `critica`) y `estado` (`borrador` o `publicada`). Son opcionales. Como `PUT` reemplaza la ficha, omitirlos en una edición restablece sus valores iniciales. Si `cwe` queda vacío, se toma de las referencias a `cwe.mitre.org`.
 
 También admite `deteccion`, `ejemploVulnerable`, `verificacion` y `categoriasSecundarias` (identificadores de categoría). `ejemplos` exige al menos un lenguaje.
 

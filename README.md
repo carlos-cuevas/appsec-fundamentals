@@ -56,7 +56,8 @@ El instalador prepara la configuración y carga los 142 hallazgos en el primer a
 | Guía | Contenido |
 |---|---|
 | [Uso de la aplicación](docs/uso.md) | Navegación, búsqueda, edición y calculadora. |
-| [Instalación y operación](docs/operacion.md) | Configuración, despliegue, actualizaciones y diagnóstico. |
+| [Manual de instalación](docs/instalacion.md) | Requisitos, instalación, configuración y actualización. |
+| [Operación y mantenimiento](docs/operacion.md) | Uso diario, despliegue de cambios y diagnóstico. |
 | [Arquitectura](docs/arquitectura.md) · [Desarrollo](docs/desarrollo.md) | Diagramas, estructura, compilación y entorno local. |
 | [API](docs/api.md) · [Base de datos](docs/base-de-datos.md) | Rutas, contrato de las fichas e importación de la investigación. |
 | [Mantenimiento](docs/mantenimiento.md) | Respaldos, restauración, actualización de fichas y exportación. |

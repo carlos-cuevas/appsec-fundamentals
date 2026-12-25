@@ -63,10 +63,8 @@ function estaEnCategoria(hallazgo: Ficha, categoriaId: number) {
   return !categoriaId || hallazgo.categoriaId === categoriaId || hallazgo.categoriasSecundarias.includes(categoriaId);
 }
 
-// Sin elegir un estado, las fichas archivadas quedan ocultas.
 function tieneEstado(hallazgo: Ficha, filtro: string) {
-  if (filtro === "todas") return true;
-  return filtro ? hallazgo.estado === filtro : hallazgo.estado !== "archivada";
+  return !filtro || hallazgo.estado === filtro;
 }
 
 async function mostrarLista(categorias: Categoria[], seleccion?: Categoria) {
