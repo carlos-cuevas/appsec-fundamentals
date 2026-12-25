@@ -2,7 +2,7 @@
 
 [![Estado del flujo Seguridad en develop](https://github.com/carlos-cuevas/appsec-fundamentals/actions/workflows/seguridad.yml/badge.svg?branch=develop)](https://github.com/carlos-cuevas/appsec-fundamentals/actions/workflows/seguridad.yml)
 
-Una aplicación de capacitación en seguridad para equipos de desarrollo. Explora los riesgos de OWASP, consulta cómo prevenirlos con ejemplos de programación segura y estima la severidad de un escenario con una calculadora interactiva.
+Una aplicación de capacitación en seguridad para equipos de AppSec. Explora los riesgos de OWASP, consulta cómo prevenirlos con ejemplos de programación segura y estima la severidad de un escenario con una calculadora interactiva.
 
 **142 hallazgos** · **40 categorías** · **568 ejemplos** en Java, C#, PHP y TypeScript.
 
